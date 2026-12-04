@@ -143,7 +143,7 @@ Dependencies := rec(
                    [ "Toposes", ">= 2023.03-05" ],
                    [ "FinSetsForCAP", ">= 2025.12-03" ],
                    [ "QuotientCategories", ">= 2025.12-02" ],
-                   [ "FpCategories", ">= 2026.12-05" ],
+                   [ "FpCategories", ">= 2026.12-06" ],
                    [ "FpLinearCategories", ">= 2026.12-02" ],
                    [ "QPA", ">= 2.0" ],
                    ],

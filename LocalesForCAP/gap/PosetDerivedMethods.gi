@@ -91,6 +91,51 @@ AddDerivationToCAP( SetOfGeneratingMorphismsOfCategory,
     
 end : CategoryFilter := cat -> HasIsPosetCategory( cat ) and IsPosetCategory( cat ) and HasIsFiniteCategory( cat ) and IsFiniteCategory( cat ) );
 
+##
+AddDerivationToCAP( DecompositionOfMorphismInFinitelyGeneratedCategory,
+        "DecompositionOfMorphismInFinitelyGeneratedCategory using SetOfGeneratingMorphismsOfCategory, IsEqualForObjects, and IsHomSetInhabited",
+        [ [ SetOfGeneratingMorphismsOfCategory, 1 ],
+          [ IsEqualForObjects, 10 ],
+          [ IsHomSetInhabited, 4 ] ],
+        
+  function( cat, mor )
+    local gmors, target, current, word, pos;
+    
+    gmors := SetOfGeneratingMorphismsOfCategory( cat );
+    
+    target := Target( mor );
+    
+    current := Source( mor );
+    
+    word := [ ];
+    
+    # Parallel morphisms in a poset are equal, so any chain of generating morphisms
+    # from the source to the target of `mor` represents `mor`.
+    # If `current` is strictly smaller than `target`, then the morphism from `current` to `target`
+    # is a nonempty composite of generating morphisms, so there is a generating morphism
+    # which starts in `current`, properly increases `current`, and ends below `target`.
+    # The loop terminates since the poset is finite.
+    while not IsEqualForObjects( cat, current, target ) do
+        
+        pos := PositionProperty( gmors, g ->
+                       IsEqualForObjects( cat, Source( g ), current ) and
+                       not IsEqualForObjects( cat, Target( g ), current ) and
+                       IsHomSetInhabited( cat, Target( g ), target ) );
+        
+        if pos = fail then
+            Error( "the generating morphisms do not generate the morphism `mor`\n" );
+        fi;
+        
+        Add( word, -1 + pos );
+        
+        current := Target( gmors[pos] );
+        
+    od;
+    
+    return word;
+    
+end : CategoryFilter := cat -> HasIsPosetCategory( cat ) and IsPosetCategory( cat ) and HasIsFiniteCategory( cat ) and IsFiniteCategory( cat ) );
+
 if IsPackageMarkedForLoading( "Digraphs", ">= 1.3.1" ) then
 
 ##

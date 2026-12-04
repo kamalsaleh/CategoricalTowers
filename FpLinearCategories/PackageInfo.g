@@ -84,8 +84,8 @@ PackageDoc := rec(
 
 Dependencies := rec(
   GAP := ">= 4.13.0",
-  NeededOtherPackages := [ [ "CAP", ">= 2026.12-07" ],
-                           [ "FpCategories", ">= 2026.09-02" ],
+  NeededOtherPackages := [ [ "CAP", ">= 2026.12-08" ],
+                           [ "FpCategories", ">= 2026.12-06" ],
                            [ "QuotientCategories", ">= 2026.04-01" ],
                            [ "LinearClosuresForCAP", ">= 2026.06-01" ],
                            [ "AdditiveClosuresForCAP", ">= 2026.04-02" ],

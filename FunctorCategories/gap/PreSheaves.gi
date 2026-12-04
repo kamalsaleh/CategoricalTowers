@@ -405,187 +405,64 @@ end );
 
 ##
 InstallMethod( WellDefinednessForObjectsCheckDataOrFail,
-    "for a path category",
-    [ IsPathCategory ],
-    
-  function ( B )
-    local is_respected;
-    
-    is_respected :=
-      function ( PSh, F, relations )
-        
-        return true;
-        
-      end;
-      
-    return Pair( [ ], is_respected );
-    
-end );
-
-##
-InstallMethod( WellDefinednessForObjectsCheckDataOrFail,
-    "for a quotient of a path category",
-    [ IsQuotientOfPathCategory ],
-    
-  function ( B )
-    local relations, is_respected;
-    
-    relations := DefiningRelations( OppositeOfObjectFiniteCategory( B ) );
-    
-    is_respected :=
-      function ( PSh, F, relations )
-        local D, values;
-        
-        D := Target( PSh );
-        values := ValuesOfPreSheaf( F );
-        F := CapFunctor( AmbientCategory( OppositeOfSource( PSh ) ), values[1], values[2], D );
-        
-        return ForAll( relations, m -> IsCongruentForMorphisms( D,
-                                            CallFuncListAtRuntime( ApplyFunctor, [ F, m[1] ] ),
-                                            CallFuncListAtRuntime( ApplyFunctor, [ F, m[2] ] ) ) );
-        
-      end;
-      
-    return Pair( relations, is_respected );
-    
-end );
-
-##
-InstallMethod( WellDefinednessForObjectsCheckDataOrFail,
-    "for an algebroid from data tables",
-    [ IsFpAlgebroidFromDataTables ],
-
-  function ( B )
-    local pairs, is_respected;
-    
-    pairs := IndicesPairsOfCompatibleMorphisms( UnderlyingQuiver( B ) );
-    
-    is_respected :=
-      function ( PSh, F, pairs )
-        local B, D, generating_morphisms;
-
-        B := Source( PSh );
-        D := Target( PSh );
-        generating_morphisms := SetOfGeneratingMorphisms( B );
-
-        return ForAll( pairs, p -> IsCongruentForMorphisms( D,
-                       F( PreCompose( B, generating_morphisms[p[1]], generating_morphisms[p[2]] ) ),
-                       PostCompose( D, F( generating_morphisms[p[1]] ), F( generating_morphisms[p[2]] ) ) ) );
-      
-      end;
-      
-    return Pair( pairs, is_respected );
-    
-end );
-
-##
-#= comment for Julia (requires Algebroids)
-if IsPackageMarkedForLoading( "Algebroids", ">= 2026.07-04" ) then
-
-InstallMethod( WellDefinednessForObjectsCheckDataOrFail,
-    "for a finitely presented category defined by a quiver algebra",
-    [ IsFpCategoryDefinedByQuiverAlgebra ],
-
-  function ( B )
-    local B_op, kq, A, relations, is_respected;
-    
-    B_op := OppositeOfObjectFiniteCategory( B );
-    
-    kq := UnderlyingQuiverAlgebra( B_op );
-    relations := RelationsOfFpCategoryDefinedByQuiverAlgebra( B_op );
-    A := kq;
-    
-    if IsQuotientOfPathAlgebra( A ) then
-      A := PathAlgebra( A );
-    fi;
-    
-    relations := List( relations, a -> List( a, ai -> PathAsAlgebraElement( A, ai ) ) );
-    is_respected := function ( PSh, F, relations )
-        local D, cell;
-    
-        D := Target( PSh );
-        cell := UnderlyingCapTwoCategoryCell( F );
-    
-        return ForAll( relations, m -> IsCongruentForMorphisms( D,
-                       ApplyToQuiverAlgebraElement( cell, m[1] ),
-                       ApplyToQuiverAlgebraElement( cell, m[2] ) ) );
-    
-    end;
-    
-    return Pair( relations, is_respected );
-    
-end );
-
-fi; # IsPackageMarkedForLoading( "Algebroids", ">= 2026.07-04" )
-# =#
-
-##
-#= comment for Julia (requires Algebroids)
-if IsPackageMarkedForLoading( "Algebroids", ">= 2026.07-04" ) then
-
-InstallMethod( WellDefinednessForObjectsCheckDataOrFail,
-    "for an algebroid defined by a quiver algebra",
-    [ IsFpAlgebroidDefinedByQuiverAlgebra ],
-    
-  function ( B )
-    local relations, is_respected;
-    
-    relations := List( RelationsOfAlgebroid( OppositeOfObjectFiniteCategory( B ) ), UnderlyingQuiverAlgebraElement );
-    is_respected := function ( PSh, F, relations )
-        local D, cell;
-        
-        D := Target( PSh );
-        cell := UnderlyingCapTwoCategoryCell( F );
-        
-        return ForAll( relations, m -> IsZeroForMorphisms( D, ApplyToQuiverAlgebraElement( cell, m ) ) );
-        
-    end;
-    
-    return Pair( relations, is_respected );
-    
-end );
-
-fi; # IsPackageMarkedForLoading( "Algebroids", ">= 2026.07-04" )
-# =#
-
-##
-InstallMethod( WellDefinednessForObjectsCheckDataOrFail,
     "for a category given by generators and relations",
     [ IsCapCategory ],
 
   function ( B )
-    local relations, is_respected;
+    local is_respected;
     
-    if HasSetOfDefiningRelationsAsUnresolvableAttribute( B ) then
+    if not ( CanCompute( B, "SetOfDefiningRelationsOfCategory" ) or
+             CanCompute( B, "SetOfDefiningLinearRelationsOfLinearCategory" ) ) then
         
-        relations := SetOfDefiningRelationsAsUnresolvableAttribute( B );
+        return fail;
         
-        is_respected := function ( PSh, F, relations )
-            local D, values, on_objs, on_mors, is_equal;
+    fi;
+    
+    ## A presheaf F is given by its values on the objects and on the generating morphisms of B.
+    ## These values define a presheaf if and only if they respect the defining relations of B.
+    ## The relations are computed when a presheaf is checked and not when the presheaf category is constructed.
+    is_respected :=
+      function ( PSh, F, data )
+        local B, D, values, value_on_word;
+        
+        B := Source( PSh );
+        D := Target( PSh );
+        
+        values := ValuesOfPreSheaf( F );
+        
+        ## F is contravariant, and the empty word is mapped to the identity morphism
+        value_on_word :=
+          function ( s, t, word )
             
-            D := Target( PSh );
-            values := ValuesOfPreSheaf( F );
-            on_objs := values[1];
-            on_mors := values[2];
-            
-            is_equal :=
-            function( pair )
-              
-              return IsCongruentForMorphisms( D,
-                       PreComposeList( D, on_objs[1 + pair[2]], List( Reversed( pair[3] ), i -> on_mors[1 + i] ), on_objs[1 + pair[1]] ),
-                       PreComposeList( D, on_objs[1 + pair[2]], List( Reversed( pair[4] ), i -> on_mors[1 + i] ), on_objs[1 + pair[1]] ) );
-              
-            end;
-            
-            return ForAll( relations, p -> is_equal( p ) );
+            return PostComposeList( D,
+                           values[1][1 + t],
+                           List( word, i -> values[2][1 + i] ),
+                           values[1][1 + s] );
             
         end;
         
-        return Pair( relations, is_respected );
+        if CanCompute( B, "SetOfDefiningRelationsOfCategory" ) then
+            
+            ## the two words of a relation are mapped to congruent morphisms
+            return ForAll( SetOfDefiningRelationsOfCategory( B ), relation ->
+                           IsCongruentForMorphisms( D,
+                                   value_on_word( relation[1], relation[2], relation[3] ),
+                                   value_on_word( relation[1], relation[2], relation[4] ) ) );
+            
+        fi;
         
-    else
-        return fail;
-    fi;
+        ## the linear combination of the words of a relation is mapped to the zero morphism
+        return ForAll( SetOfDefiningLinearRelationsOfLinearCategory( B ), relation ->
+                       IsZeroForMorphisms( D,
+                               LinearCombinationOfMorphisms( D,
+                                       values[1][1 + relation[2]],
+                                       relation[3],
+                                       List( relation[4], word -> value_on_word( relation[1], relation[2], word ) ),
+                                       values[1][1 + relation[1]] ) ) );
+        
+      end;
+      
+    return Pair( [ ], is_respected );
     
 end );
 
@@ -767,6 +644,7 @@ InstallGlobalFunction( ADD_CARTESIAN_CLOSED_STRUCTURE_TO_PRESHEAF_CATEGORY,
     if IsSkeletalCategoryOfFiniteSets( D ) and
        ## and requires (3) that the range category D of the presheaf category must coincide with
        ## the range category of the homomorphism structure of the source category B of the presheaf category
+       HasRangeCategoryOfHomomorphismStructure( B ) and
        IsIdenticalObj( D, RangeCategoryOfHomomorphismStructure( B ) ) then
         
         ## G^F × F → G
@@ -1240,7 +1118,7 @@ InstallGlobalFunction( ADD_ADMISSIBLE_ALGEBROID_STRUCTURE_TO_PRESHEAF_CATEGORY,
                 if IsEqualToIdentityMorphism( b ) then
                   return [];
                 else
-                  return List( DecompositionOfMorphismInAlgebroid( b )[1][2], g -> SafeUniquePosition( SetOfGeneratingMorphisms( B ), g ) );
+                  return 1 + DecompositionOfMorphismInFinitelyGeneratedLinearCategory( B, b )[2][1];
                 fi;
               end ) ) );
     
@@ -2492,6 +2370,108 @@ end ) );
 
 ##
 InstallMethodWithCache( PreSheaves,
+        "for a path category and a category",
+        [ IsPathCategory, IsCapCategory ],
+        
+  FunctionWithNamedArguments(
+  [
+    [ "FinalizeCategory", true ],
+    [ "overhead", true ],
+    [ "no_precompiled_code", false ],
+  ],
+  function( CAP_NAMED_ARGUMENTS, B, D )
+    
+    return PreSheavesOfFpEnrichedCategory( B, D : FinalizeCategory := CAP_NAMED_ARGUMENTS.FinalizeCategory, overhead := CAP_NAMED_ARGUMENTS.overhead, no_precompiled_code := CAP_NAMED_ARGUMENTS.no_precompiled_code );
+    
+end ) );
+
+##
+InstallMethodWithCache( PreSheaves,
+        "for a quotient of a path category and a category",
+        [ IsQuotientOfPathCategory, IsCapCategory ],
+        
+  FunctionWithNamedArguments(
+  [
+    [ "FinalizeCategory", true ],
+    [ "overhead", true ],
+    [ "no_precompiled_code", false ],
+  ],
+  function( CAP_NAMED_ARGUMENTS, B, D )
+    
+    return PreSheavesOfFpEnrichedCategory( B, D : FinalizeCategory := CAP_NAMED_ARGUMENTS.FinalizeCategory, overhead := CAP_NAMED_ARGUMENTS.overhead, no_precompiled_code := CAP_NAMED_ARGUMENTS.no_precompiled_code );
+    
+end ) );
+
+##
+InstallMethodWithCache( PreSheaves,
+        "for a linear closure of a path category and a category",
+        [ IsLinearClosureOfPathCategory, IsCapCategory ],
+        
+  FunctionWithNamedArguments(
+  [
+    [ "FinalizeCategory", true ],
+    [ "overhead", true ],
+    [ "no_precompiled_code", false ],
+  ],
+  function( CAP_NAMED_ARGUMENTS, B, D )
+    
+    return PreSheavesOfFpEnrichedCategory( B, D : FinalizeCategory := CAP_NAMED_ARGUMENTS.FinalizeCategory, overhead := CAP_NAMED_ARGUMENTS.overhead, no_precompiled_code := CAP_NAMED_ARGUMENTS.no_precompiled_code );
+    
+end ) );
+
+##
+InstallMethodWithCache( PreSheaves,
+        "for a linear closure of a quotient of a path category and a category",
+        [ IsLinearClosureOfQuotientOfPathCategory, IsCapCategory ],
+        
+  FunctionWithNamedArguments(
+  [
+    [ "FinalizeCategory", true ],
+    [ "overhead", true ],
+    [ "no_precompiled_code", false ],
+  ],
+  function( CAP_NAMED_ARGUMENTS, B, D )
+    
+    return PreSheavesOfFpEnrichedCategory( B, D : FinalizeCategory := CAP_NAMED_ARGUMENTS.FinalizeCategory, overhead := CAP_NAMED_ARGUMENTS.overhead, no_precompiled_code := CAP_NAMED_ARGUMENTS.no_precompiled_code );
+    
+end ) );
+
+##
+InstallMethodWithCache( PreSheaves,
+        "for a quotient category of a linear closure of a path category and a category",
+        [ IsQuotientCategoryOfLinearClosureOfPathCategory, IsCapCategory ],
+        
+  FunctionWithNamedArguments(
+  [
+    [ "FinalizeCategory", true ],
+    [ "overhead", true ],
+    [ "no_precompiled_code", false ],
+  ],
+  function( CAP_NAMED_ARGUMENTS, B, D )
+    
+    return PreSheavesOfFpEnrichedCategory( B, D : FinalizeCategory := CAP_NAMED_ARGUMENTS.FinalizeCategory, overhead := CAP_NAMED_ARGUMENTS.overhead, no_precompiled_code := CAP_NAMED_ARGUMENTS.no_precompiled_code );
+    
+end ) );
+
+##
+InstallMethodWithCache( PreSheaves,
+        "for a quotient category of a linear closure of a quotient of a path category and a category",
+        [ IsQuotientCategoryOfLinearClosureOfQuotientOfPathCategory, IsCapCategory ],
+        
+  FunctionWithNamedArguments(
+  [
+    [ "FinalizeCategory", true ],
+    [ "overhead", true ],
+    [ "no_precompiled_code", false ],
+  ],
+  function( CAP_NAMED_ARGUMENTS, B, D )
+    
+    return PreSheavesOfFpEnrichedCategory( B, D : FinalizeCategory := CAP_NAMED_ARGUMENTS.FinalizeCategory, overhead := CAP_NAMED_ARGUMENTS.overhead, no_precompiled_code := CAP_NAMED_ARGUMENTS.no_precompiled_code );
+    
+end ) );
+
+##
+InstallMethodWithCache( PreSheaves,
         "for a finite category and a category",
         [ FilterIntersection( IsCapCategory, IsFinite ), IsCapCategory ],
         
@@ -2803,6 +2783,23 @@ InstallMethodWithCache( PreSheaves,
         
     end, 1 );
     
+    ## the unique endomorphism is the identity morphism, which is represented by the empty word
+    AddDecompositionOfMorphismInFinitelyGeneratedCategory( PSh_I_I,
+      function( PSh_I_I, morphism )
+        
+        return CapJitTypedExpression( [ ], {} -> CAP_INTERNAL_GET_DATA_TYPE_FROM_STRING( "list_of_integers", PSh_I_I ) );
+        
+    end, 1 );
+    
+    ## the unique endomorphism is the zero morphism, which is represented by the empty linear combination
+    AddDecompositionOfMorphismInFinitelyGeneratedLinearCategory( PSh_I_I,
+      function( PSh_I_I, morphism )
+        
+        return Pair( CapJitTypedExpression( [ ], {} -> CAP_INTERNAL_GET_DATA_TYPE_FROM_STRING( "list_of_elements_of_commutative_semiring_of_linear_structure", PSh_I_I ) ),
+                     CapJitTypedExpression( [ ], {} -> CapJitDataTypeOfListOf( CAP_INTERNAL_GET_DATA_TYPE_FROM_STRING( "list_of_integers", PSh_I_I ) ) ) );
+        
+    end, 1 );
+    
     ##
     AddSetOfDefiningRelationsOfCategory( PSh_I_I,
       function( PSh_I_I )
@@ -2815,7 +2812,7 @@ InstallMethodWithCache( PreSheaves,
     AddSetOfDefiningLinearRelationsOfLinearCategory( PSh_I_I,
       function( PSh_I_I )
         
-        return CapJitTypedExpression( [ ], {} -> CAP_INTERNAL_GET_DATA_TYPE_FROM_STRING( "list_of_morphisms", PSh_I_I ) );
+        return CapJitTypedExpression( [ ], {} -> CAP_INTERNAL_GET_DATA_TYPE_FROM_STRING( "list_for_defining_linear_relations", PSh_I_I ) );
         
     end, 1 );
     
@@ -3197,7 +3194,7 @@ InstallMethodForCompilerForCAP( ApplyObjectInPreSheafCategoryOfFpEnrichedCategor
     
     return PostComposeList( D,
                    F_datum[1][VertexIndex( UnderlyingVertex( Target( morB ) ) )],
-                   ListOfValues( F_datum[2] ){1 + DecompositionIndicesOfMorphism( B, morB )},
+                   ListOfValues( F_datum[2] ){1 + DecompositionOfMorphismInFinitelyGeneratedCategory( B, morB )},
                    F_datum[1][VertexIndex( UnderlyingVertex( Source( morB ) ) )] );
     
 end );
@@ -3267,7 +3264,7 @@ InstallMethodForCompilerForCAP( ApplyObjectInPreSheafCategoryOfFpEnrichedCategor
     
     return PostComposeList( D,
                    F_datum[1][1 + IndexOfObject( Target( morB ) )],
-                   F_datum[2]{1 + DecompositionIndicesOfMorphism( B, morB )},
+                   F_datum[2]{1 + DecompositionOfMorphismInFinitelyGeneratedCategory( B, morB )},
                    F_datum[1][1 + IndexOfObject( Source( morB ) )] );
     
 end );
@@ -3313,7 +3310,7 @@ InstallMethod( ApplyObjectInPreSheafCategoryOfFpEnrichedCategoryToMorphism,
         [ IsCapCategory, IsPreSheafCategoryOfFpEnrichedCategory, IsObjectInPreSheafCategoryOfFpEnrichedCategory, IsCapCategoryMorphism ],
         
   function ( B, PSh, F, morB )
-    local D, pos, B_op, morB_op;
+    local D, pos, values, F_source, F_target, value_on_word, linear_combination;
     
     D := Target( PSh );
     
@@ -3326,29 +3323,43 @@ InstallMethod( ApplyObjectInPreSheafCategoryOfFpEnrichedCategoryToMorphism,
                        ApplyObjectInPreSheafCategoryOfFpEnrichedCategoryToObject( PSh, F, Source( morB ) ) );
     fi;
     
-    B_op := OppositeOfSource( PSh );
+    values := ValuesOfPreSheaf( F );
     
-    if WasCreatedAsOppositeCategory( B ) then
+    F_source := ApplyObjectInPreSheafCategoryOfFpEnrichedCategoryToObject( PSh, F, Source( morB ) );
+    F_target := ApplyObjectInPreSheafCategoryOfFpEnrichedCategoryToObject( PSh, F, Target( morB ) );
+    
+    ## F is contravariant, and the empty word is mapped to the identity morphism
+    value_on_word :=
+      function ( word )
         
-        morB_op := MorphismConstructor( B_op,
-                           SetOfObjects( B_op )[SafeUniquePositionProperty( SetOfObjects( B ), obj -> IsEqualForObjects( B, obj, Target( morB ) ) )],
-                           MorphismDatum( B_op, MorphismDatum( B, morB ) ),
-                           SetOfObjects( B_op )[SafeUniquePositionProperty( SetOfObjects( B ), obj -> IsEqualForObjects( B, obj, Source( morB ) ) )] );
+        return PostComposeList( D,
+                       F_target,
+                       List( word, i -> values[2][1 + i] ),
+                       F_source );
         
-    else
+    end;
+    
+    if CanCompute( B, "DecompositionOfMorphismInFinitelyGeneratedCategory" ) then
         
-        morB_op := MorphismConstructor( B_op,
-                           SetOfObjects( B_op )[SafeUniquePositionProperty( SetOfObjects( B ), obj -> IsEqualForObjects( B, obj, Target( morB ) ) )],
-                           morB,
-                           SetOfObjects( B_op )[SafeUniquePositionProperty( SetOfObjects( B ), obj -> IsEqualForObjects( B, obj, Source( morB ) ) )] );
+        return value_on_word( DecompositionOfMorphismInFinitelyGeneratedCategory( B, morB ) );
+        
+    elif CanCompute( B, "DecompositionOfMorphismInFinitelyGeneratedLinearCategory" ) and
+         CanCompute( D, "LinearCombinationOfMorphisms" ) then
+        
+        linear_combination := DecompositionOfMorphismInFinitelyGeneratedLinearCategory( B, morB );
+        
+        ## the empty linear combination is mapped to the zero morphism
+        return LinearCombinationOfMorphisms( D,
+                       F_target,
+                       linear_combination[1],
+                       List( linear_combination[2], value_on_word ),
+                       F_source );
         
     fi;
     
-    return CallFuncListAtRuntime(
-                FunctorMorphismOperation( UnderlyingCapTwoCategoryCell( PSh, F ) ),
-                [ ApplyObjectInPreSheafCategoryOfFpEnrichedCategoryToObject( PSh, F, Target( morB ) ),
-                  morB_op,
-                  ApplyObjectInPreSheafCategoryOfFpEnrichedCategoryToObject( PSh, F, Source( morB ) ) ] );
+    Error( "cannot apply the presheaf `F` to the morphism `morB`, which is neither a generating morphism nor an identity morphism: ",
+           "either `DecompositionOfMorphismInFinitelyGeneratedCategory` must be computable in the source category `B`, or ",
+           "`DecompositionOfMorphismInFinitelyGeneratedLinearCategory` must be computable in `B` and `LinearCombinationOfMorphisms` in the target category of `PSh`\n" );
     
 end );
 

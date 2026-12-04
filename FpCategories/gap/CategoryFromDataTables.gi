@@ -641,51 +641,11 @@ InstallOtherMethod( CreateFunctor,
     AddMorphismFunction( F,
       function ( F_s, mor, F_t )
         
-        return PreComposeList( D, F_s, imgs_of_gmors{1 + DecompositionIndicesOfMorphism( C, mor )}, F_t );
+        return PreComposeList( D, F_s, imgs_of_gmors{1 + DecompositionOfMorphismInFinitelyGeneratedCategory( C, mor )}, F_t );
         
     end );
     
     return F;
-    
-end );
-
-##
-InstallOtherMethod( DecompositionIndicesOfMorphism,
-        "for a category from data tables and a morphism therein",
-        [ IsCategoryFromDataTables, IsMorphismInCategoryFromDataTables ],
-        
-  function( C, mor )
-    local s, t;
-    
-    #% CAP_JIT_DROP_NEXT_STATEMENT
-    if not IsIdenticalObj( C, CapCategory( mor ) ) then
-        Error( "`mor` is not a morphism in the category `C`\n" );
-    fi;
-    
-    s := IndexOfObject( Source( mor ) );
-    t := IndexOfObject( Target( mor ) );
-    
-    return DecompositionIndicesOfAllMorphisms( C )[1 + t][1 + s][1 + HomStructure( mor )(0)];
-    
-end );
-
-##
-InstallMethod( DecompositionOfMorphismInCategory,
-        "for a morphism in a category from data tables",
-        [ IsMorphismInCategoryFromDataTables ],
-        
-  function( mor )
-    local C, dec;
-    
-    C := CapCategory( mor );
-    
-    dec := SetOfGeneratingMorphisms( C ){1 + DecompositionIndicesOfMorphism( C, mor )};
-    
-    if ForAny( dec, IsEqualToIdentityMorphism ) then
-        Error( "one of the generating morphisms is an identity morphism\n" );
-    fi;
-    
-    return dec;
     
 end );
 
@@ -710,9 +670,10 @@ InstallOtherMethod( OppositeMorphismInOppositeCategoryFromDataTables,
     s := IndexOfObject( Source( mor ) );
     t := IndexOfObject( Target( mor ) );
     
+    ## the i-th generating morphism of C_op is the opposite of the i-th generating morphism of C
     return PreComposeList( C_op,
                    SetOfObjects( C_op )[1 + t],
-                   SetOfGeneratingMorphisms( C_op ){1 + Reversed( DecompositionIndicesOfMorphism( C, mor ) )},
+                   SetOfGeneratingMorphisms( C_op ){1 + Reversed( DecompositionOfMorphismInFinitelyGeneratedCategory( C, mor ) )},
                    SetOfObjects( C_op )[1 + s] );
     
 end );
@@ -827,7 +788,7 @@ InstallMethod( ViewString,
             pos := labels[1][pos];
         else
             pos := JoinStringsWithSeparator(
-                           List( DecompositionIndicesOfMorphism( C, mor ), i -> labels[2][1 + i] ),
+                           List( DecompositionOfMorphismInFinitelyGeneratedCategory( C, mor ), i -> labels[2][1 + i] ),
                            "*" );
         fi;
     fi;

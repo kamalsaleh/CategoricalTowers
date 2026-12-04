@@ -190,7 +190,7 @@ DeclareOperation( "AssignSetOfGeneratingMorphisms",
 #!  The relations of the finitely presented category <A>C</A> corresponding to
 #!  <C>RelationsOfAlgebra( UnderlyingQuiverAlgebra( <A>C</A> ) )</C>.
 #! @Arguments C
-#! @Returns a &QPA; path algebra
+#! @Returns a list of pairs of &QPA; paths
 DeclareAttribute( "RelationsOfFpCategoryDefinedByQuiverAlgebra",
         IsFpCategoryDefinedByQuiverAlgebra );
 
@@ -259,12 +259,6 @@ DeclareAttribute( "Parity",
 #! @Returns a &CAP; category
 DeclareOperation( "POW",
         [ IsFpCategoryDefinedByQuiverAlgebra, IsInt ] );
-
-DeclareAttribute( "DecompositionIndicesOfMorphism",
-        IsMorphismInFpCategoryDefinedByQuiverAlgebra );
-
-DeclareAttribute( "DecompositionOfMorphismInCategory",
-        IsMorphismInFpCategoryDefinedByQuiverAlgebra );
 
 DeclareAttribute( "DecompositionIndicesOfAllMorphisms",
         IsFpCategoryDefinedByQuiverAlgebra );

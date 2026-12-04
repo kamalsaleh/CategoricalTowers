@@ -98,6 +98,14 @@ InstallOtherMethod( QuotientCategory,
         
     end );
     
+    ## any representative yields a word, so use the given one
+    AddDecompositionOfMorphismInFinitelyGeneratedCategory( quo_C,
+      function( quo_C, mor )
+        
+        return List( MorphismIndices( MorphismDatum( quo_C, mor ) ), i -> -1 + Int( i ) );
+        
+    end );
+    
     if HasFiniteNumberOfMacaulayMorphisms( C, leading_monomials ) then
         
         SetIsFiniteCategory( quo_C, true );
@@ -412,37 +420,6 @@ InstallOtherMethod( CreateFunctor,
     end );
     
     return F;
-    
-end );
-
-##
-InstallOtherMethod( DecompositionIndicesOfMorphism,
-        "for a quotient of a path category and a morphism therein",
-        [ IsQuotientOfPathCategory, IsQuotientOfPathCategoryMorphism ],
-        
-  function( C, mor )
-    
-    return DecompositionIndicesOfMorphism( AmbientCategory( C ), MorphismDatum( C, mor ) );
-    
-end );
-
-##
-InstallMethod( DecompositionOfMorphismInCategory,
-        "for a morphism in a quotient of a path category",
-        [ IsQuotientOfPathCategoryMorphism ],
-        
-  function( mor )
-    local C, dec;
-    
-    C := CapCategory( mor );
-    
-    dec := SetOfGeneratingMorphisms( C ){1 + DecompositionIndicesOfMorphism( C, mor )};
-    
-    if ForAny( dec, IsEqualToIdentityMorphism ) then
-        Error( "one of the generating morphisms is an identity morphism\n" );
-    fi;
-    
-    return dec;
     
 end );
 

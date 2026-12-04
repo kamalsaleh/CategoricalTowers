@@ -198,39 +198,6 @@ InstallMethod( BijectionBetweenPairsAndElementaryTensors,
 end );
 
 ##
-InstallMethod( DecompositionOfMorphismInAlgebroid,
-        "for a morphism in an algebroid",
-        [ IsMorphismInFpAlgebroidDefinedByQuiverAlgebra ],
-        
-  function( mor )
-    local B, func;
-    
-    B := CapCategory( mor );
-    
-    mor := UnderlyingQuiverAlgebraElement( mor );
-    
-    mor := DecomposeQuiverAlgebraElement( mor );
-    
-    func :=
-      function( a )
-        return List( a,
-                     function( f )
-                       f := B.(String( f ));
-                       if IsCapCategoryObject( f ) then
-                           return IdentityMorphism( f );
-                       fi;
-                       return f;
-                     end );
-        
-      end;
-    
-    mor[2] := List( mor[2], func );
-    
-    return ListN( mor[1], mor[2], function( r, s ) return [ r, s ]; end );
-    
-end );
-
-##
 InstallMethod( DecompositionOfMorphismInSquareOfAlgebroid,
         "for a morphism in an algebroid",
         [ IsMorphismInFpAlgebroidDefinedByQuiverAlgebra ],
@@ -535,6 +502,48 @@ InstallGlobalFunction( ADD_FUNCTIONS_FOR_ALGEBROID,
     end );
     
     ##
+    AddDecompositionOfMorphismInFinitelyGeneratedLinearCategory( category,
+      function( category, mor )
+        local arrows, cmp;
+        
+        arrows := Arrows( UnderlyingQuiver( category ) );
+        
+        cmp := DecomposeQuiverAlgebraElement( UnderlyingQuiverAlgebraElement( mor ) );
+        
+        ## the i-th generating morphism corresponds to the i-th arrow of the underlying quiver,
+        ## and a path of length zero is decomposed as the list consisting of its vertex
+        return Pair( cmp[1],
+                     List( cmp[2], path ->
+                           List( Filtered( path, a -> not IsQuiverVertex( a ) ),
+                                 a -> -1 + SafePosition( arrows, a ) ) ) );
+        
+    end );
+    
+    ## the relations of the underlying quiver algebra are uniform elements of the path algebra,
+    ## they are decomposed like the morphisms of the algebroid
+    AddSetOfDefiningLinearRelationsOfLinearCategory( category,
+      function( category )
+        local vertices;
+        
+        vertices := Vertices( UnderlyingQuiver( category ) );
+        
+        return List( RelationsOfAlgebroid( category ),
+                     function( relation )
+                       local linear_combination;
+                       
+                       linear_combination := DecompositionOfMorphismInFinitelyGeneratedLinearCategory( category, relation );
+                       
+                       return NTuple( 4,
+                                      -1 + SafePosition( vertices, UnderlyingVertex( Source( relation ) ) ),
+                                      -1 + SafePosition( vertices, UnderlyingVertex( Target( relation ) ) ),
+                                      linear_combination[1],
+                                      linear_combination[2] );
+                       
+                     end );
+        
+    end );
+    
+    ##
     AddIsWellDefinedForObjects( category,
       function( category, o )
         local v;
@@ -730,6 +739,17 @@ InstallMethodForCompilerForCAP( SetOfGeneratingMorphisms,
   function( cat )
     
     return SetOfGeneratingMorphismsAsUnresolvableAttribute( cat );
+    
+end );
+
+##
+InstallMethodForCompilerForCAP( SetOfDefiningLinearRelations,
+        "for an algebroid",
+        [ IsFpAlgebroidDefinedByQuiverAlgebra ],
+        
+  function( cat )
+    
+    return SetOfDefiningLinearRelationsAsUnresolvableAttribute( cat );
     
 end );
 
@@ -2373,15 +2393,23 @@ BindGlobal( "_MorphismInAlgebroid_CellAsEvaluatableString",
         
     fi;
     
-    decomp := DecompositionOfMorphismInAlgebroid( mor );
+    decomp := DecompositionOfMorphismInFinitelyGeneratedLinearCategory( C, mor );
     
-    if Length( decomp ) = 1 then
+    if Length( decomp[1] ) = 1 then
         
-        decomp := decomp[1];
+        ## the pair consisting of the single coefficient and the single word
+        decomp := Pair( decomp[1][1], decomp[2][1] );
         
-        if Length( decomp[2] ) = 1 then
+        if IsEmpty( decomp[2] ) then
             
-            cmp := CellAsEvaluatableString( decomp[2][1], list_of_evaluatable_strings );
+            cmp := Concatenation(
+                           "IdentityMorphism( ", cat, ", ",
+                           CellAsEvaluatableString( Source( mor ), list_of_evaluatable_strings ),
+                           " )" );
+            
+        elif Length( decomp[2] ) = 1 then
+            
+            cmp := CellAsEvaluatableString( SetOfGeneratingMorphisms( C )[1 + decomp[2][1]], list_of_evaluatable_strings );
             
         else
             
@@ -2389,8 +2417,8 @@ BindGlobal( "_MorphismInAlgebroid_CellAsEvaluatableString",
                            "PreComposeList( ", cat, ", ",
                            CellAsEvaluatableString( Source( mor ), list_of_evaluatable_strings ),
                            ", [ ",
-                           JoinStringsWithSeparator( List( decomp[2], gen_mor ->
-                                   CellAsEvaluatableString( gen_mor, list_of_evaluatable_strings ) ), ", " ),
+                           JoinStringsWithSeparator( List( decomp[2], i ->
+                                   CellAsEvaluatableString( SetOfGeneratingMorphisms( C )[1 + i], list_of_evaluatable_strings ) ), ", " ),
                            " ], ",
                            CellAsEvaluatableString( Target( mor ), list_of_evaluatable_strings ),
                            " )" );
@@ -2466,14 +2494,8 @@ InstallMethod( DataTablesOfLinearCategory,
                 List( gmors, m -> LabelAsLaTeXString( First( Paths( UnderlyingQuiverAlgebraElement( m ) ) ) ) ) ) ) ),
         
         List( objs, s -> List( objs, t -> List( BasisOfExternalHom( B, s, t ), m ->
-          Concatenation( List( DecompositionOfMorphismInAlgebroid( m ),
-            function ( dec )
-              if Length( dec[2] ) = 1 and IsEqualToIdentityMorphism( dec[2][1] ) then
-                  return CapJitTypedExpression( [ ], { } -> CapJitDataTypeOfListOf( IsInt ) );
-              else
-                  return List( dec[2], gmor -> Position( gmors, gmor ) );
-              fi;
-            end  ) ) ) ) ),
+          Concatenation( List( DecompositionOfMorphismInFinitelyGeneratedLinearCategory( B, m )[2],
+            word -> List( word, i -> Position( support_gmors, 1 + i ) ) ) ) ) ) ),
         
         List( objs, o -> List( gmors, m ->
           EntriesOfHomalgMatrixAsListList( UnderlyingMatrix( HomomorphismStructureOnMorphisms( B, IdentityMorphism( B, o ), m ) ) ) ) ),
