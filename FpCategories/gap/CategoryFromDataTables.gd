@@ -91,12 +91,6 @@ CapJitAddTypeSignature( "IndicesOfGeneratingMorphisms", [ IsCategoryFromDataTabl
     
 end );
 
-DeclareAttribute( "DecompositionIndicesOfMorphism",
-        IsMorphismInCategoryFromDataTables );
-
-DeclareAttribute( "DecompositionOfMorphismInCategory",
-        IsMorphismInCategoryFromDataTables );
-
 DeclareAttribute( "OppositeMorphismInOppositeCategoryFromDataTables",
         IsMorphismInCategoryFromDataTables );
 
