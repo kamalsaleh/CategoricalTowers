@@ -260,12 +260,6 @@ DeclareAttribute( "Parity",
 DeclareOperation( "POW",
         [ IsFpCategoryDefinedByQuiverAlgebra, IsInt ] );
 
-DeclareAttribute( "DecompositionIndicesOfMorphism",
-        IsMorphismInFpCategoryDefinedByQuiverAlgebra );
-
-DeclareAttribute( "DecompositionOfMorphismInCategory",
-        IsMorphismInFpCategoryDefinedByQuiverAlgebra );
-
 DeclareAttribute( "DecompositionIndicesOfAllMorphisms",
         IsFpCategoryDefinedByQuiverAlgebra );
 

@@ -4,6 +4,54 @@
 # Implementations
 #
 
+####################################
+#
+# Deprecated legacy operations:
+#
+####################################
+
+#= comment for Julia
+## DecompositionOfMorphismInCategory( [C, ]mor ) returns the word in the old format:
+## the list of the generating morphisms at the positions listed in the word
+BindGlobal( "DecompositionOfMorphismInCategory",
+  function( args... )
+    local mor, C;
+    
+    Print( "WARNING: DecompositionOfMorphismInCategory is deprecated and will not be supported after 2027.12.04. Please use DecompositionOfMorphismInFinitelyGeneratedCategory instead.\n" );
+    
+    mor := Last( args );
+    
+    C := CapCategory( mor );
+    
+    if Length( args ) = 2 and not IsIdenticalObj( C, args[1] ) then
+        Error( "`mor` is not a morphism in the category `C`\n" );
+    fi;
+    
+    return SetOfGeneratingMorphisms( C ){1 + DecompositionOfMorphismInFinitelyGeneratedCategory( C, mor )};
+    
+end );
+
+## DecompositionIndicesOfMorphism( [C, ]mor ) returns the word in the old format:
+## the list of the 0-based positions in SetOfGeneratingMorphisms( C )
+BindGlobal( "DecompositionIndicesOfMorphism",
+  function( args... )
+    local mor, C;
+    
+    Print( "WARNING: DecompositionIndicesOfMorphism is deprecated and will not be supported after 2027.12.04. Please use DecompositionOfMorphismInFinitelyGeneratedCategory instead.\n" );
+    
+    mor := Last( args );
+    
+    C := CapCategory( mor );
+    
+    if Length( args ) = 2 and not IsIdenticalObj( C, args[1] ) then
+        Error( "`mor` is not a morphism in the category `C`\n" );
+    fi;
+    
+    return DecompositionOfMorphismInFinitelyGeneratedCategory( C, mor );
+    
+end );
+# =#
+
 ## using InstallMethodForCompilerForCAP with IsFinitelyPresentedCategory
 ## leads to a no-method-found-error when executing
 ## FunctorCategories/examples/PrecompilePreSheavesOfAlgebroidFromDataTablesInCategoryOfRows.g
