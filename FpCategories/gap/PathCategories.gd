@@ -149,12 +149,6 @@ CapJitAddTypeSignature( "MorphismIndices", [ IsPathCategoryMorphism ], CapJitDat
 #! @Returns a positive integer
 DeclareAttribute( "MorphismLabel", IsPathCategoryMorphism );
 
-DeclareAttribute( "DecompositionIndicesOfMorphism",
-        IsPathCategoryMorphism );
-
-DeclareAttribute( "DecompositionOfMorphismInCategory",
-        IsPathCategoryMorphism );
-
 #! @Description
 #!  The input is a path category <A>C</A> and a list of morphisms <A>mors</A> in <A>C</A>
 #!  (<A>mors</A> is usually the leading terms of a Groebner basis).

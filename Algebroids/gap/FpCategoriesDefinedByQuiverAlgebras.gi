@@ -210,67 +210,6 @@ InstallMethod( IndicesOfGeneratingMorphisms,
   IndicesOfGeneratingMorphismsFromHomStructure );
 
 ##
-InstallOtherMethodForCompilerForCAP( DecompositionIndicesOfMorphism,
-        "for a f.p category and a morphism therein",
-        [ IsFpCategoryDefinedByQuiverAlgebra, IsMorphismInFpCategoryDefinedByQuiverAlgebra ],
-        
-  function( C, mor )
-    local cmp, gmors;
-    
-    #% CAP_JIT_DROP_NEXT_STATEMENT
-    if not IsIdenticalObj( C, CapCategory( mor ) ) then
-        Error( "`mor` is not a morphism in the category `C`\n" );
-    fi;
-    
-    if IsEqualToIdentityMorphism( C, mor ) then
-        return CapJitTypedExpression( [ ], { } -> CapJitDataTypeOfListOf( IsInt ) );
-    fi;
-    
-    cmp := DecomposeQuiverAlgebraElement( UnderlyingQuiverAlgebraElement( mor ) );
-    
-    #% CAP_JIT_DROP_NEXT_STATEMENT
-    Assert( 0, ForAll( cmp[1], IsOne ) );
-    
-    #% CAP_JIT_DROP_NEXT_STATEMENT
-    Assert( 0, Length( cmp[2] ) = 1 );
-    
-    #% CAP_JIT_DROP_NEXT_STATEMENT
-    if ForAny( cmp[2][1], IsCapCategoryObject ) then
-        Error( "one of the generating morphisms is an identity morphism\n" );
-    fi;
-    
-    gmors := List( SetOfGeneratingMorphisms( C ), p -> BasisPathOfPathAlgebraBasisElement( UnderlyingQuiverAlgebraElement( p ) ) );
-    
-    return List( cmp[2][1], g -> -1 + SafePosition( gmors, g ) );
-    
-end );
-
-##
-InstallMethod( DecompositionIndicesOfMorphism,
-        "for a morphism in a f.p category",
-        [ IsMorphismInFpCategoryDefinedByQuiverAlgebra ],
-        
-  function( mor )
-    
-    return DecompositionIndicesOfMorphism( CapCategory( mor ), mor );
-    
-end );
-
-##
-InstallMethod( DecompositionOfMorphismInCategory,
-        "for a morphism in a f.p category",
-        [ IsMorphismInFpCategoryDefinedByQuiverAlgebra ],
-        
-  function( mor )
-    local C;
-    
-    C := CapCategory( mor );
-    
-    return SetOfGeneratingMorphisms( C ){1 + DecompositionIndicesOfMorphism( mor )};
-    
-end );
-
-##
 InstallMethod( DecompositionIndicesOfAllMorphismsFromHomStructure,
         "for a f.p category",
         [ IsFpCategoryDefinedByQuiverAlgebra and IsFiniteCategory ],

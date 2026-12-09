@@ -424,37 +424,6 @@ InstallOtherMethod( CreateFunctor,
 end );
 
 ##
-InstallOtherMethod( DecompositionIndicesOfMorphism,
-        "for a quotient of a path category and a morphism therein",
-        [ IsQuotientOfPathCategory, IsQuotientOfPathCategoryMorphism ],
-        
-  function( C, mor )
-    
-    return DecompositionIndicesOfMorphism( AmbientCategory( C ), MorphismDatum( C, mor ) );
-    
-end );
-
-##
-InstallMethod( DecompositionOfMorphismInCategory,
-        "for a morphism in a quotient of a path category",
-        [ IsQuotientOfPathCategoryMorphism ],
-        
-  function( mor )
-    local C, dec;
-    
-    C := CapCategory( mor );
-    
-    dec := SetOfGeneratingMorphisms( C ){1 + DecompositionIndicesOfMorphism( C, mor )};
-    
-    if ForAny( dec, IsEqualToIdentityMorphism ) then
-        Error( "one of the generating morphisms is an identity morphism\n" );
-    fi;
-    
-    return dec;
-    
-end );
-
-##
 InstallMethod( DecompositionIndicesOfAllMorphismsFromHomStructure,
         "for a quotient of a path category",
         [ IsQuotientOfPathCategory ],

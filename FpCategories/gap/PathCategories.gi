@@ -353,37 +353,6 @@ InstallMethodForCompilerForCAP( SetOfDefiningRelations,
 end );
 
 ##
-InstallOtherMethod( DecompositionIndicesOfMorphism,
-        "for a path category and a morphism therein",
-        [ IsPathCategory, IsPathCategoryMorphism ],
-        
-  function( C, mor )
-    
-    return -1 + MorphismDatum( C, mor )[2];
-    
-end );
-
-##
-InstallMethod( DecompositionOfMorphismInCategory,
-        "for a morphism in a path category",
-        [ IsPathCategoryMorphism ],
-        
-  function( mor )
-    local C, dec;
-    
-    C := CapCategory( mor );
-    
-    dec := SetOfGeneratingMorphisms( C ){1 + DecompositionIndicesOfMorphism( C, mor )};
-    
-    if ForAny( dec, IsEqualToIdentityMorphism ) then
-        Error( "one of the generating morphisms is an identity morphism\n" );
-    fi;
-    
-    return dec;
-    
-end );
-
-##
 InstallMethod( ExternalHomsWithGivenLengthDataOp,
         [ IsPathCategory, IsBigInt ],
   

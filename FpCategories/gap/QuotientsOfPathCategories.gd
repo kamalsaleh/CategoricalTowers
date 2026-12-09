@@ -84,12 +84,6 @@ DeclareOperation( "AssignSetOfObjects", [ IsQuotientOfPathCategory, IsString ] )
 #! @Returns nothing
 DeclareOperation( "AssignSetOfGeneratingMorphisms", [ IsQuotientOfPathCategory, IsString ] );
 
-DeclareAttribute( "DecompositionIndicesOfMorphism",
-        IsQuotientOfPathCategoryMorphism );
-
-DeclareAttribute( "DecompositionOfMorphismInCategory",
-        IsQuotientOfPathCategoryMorphism );
-
 ####################################
 #
 #! @Section Constructors

@@ -650,46 +650,6 @@ InstallOtherMethod( CreateFunctor,
 end );
 
 ##
-InstallOtherMethod( DecompositionIndicesOfMorphism,
-        "for a category from data tables and a morphism therein",
-        [ IsCategoryFromDataTables, IsMorphismInCategoryFromDataTables ],
-        
-  function( C, mor )
-    local s, t;
-    
-    #% CAP_JIT_DROP_NEXT_STATEMENT
-    if not IsIdenticalObj( C, CapCategory( mor ) ) then
-        Error( "`mor` is not a morphism in the category `C`\n" );
-    fi;
-    
-    s := IndexOfObject( Source( mor ) );
-    t := IndexOfObject( Target( mor ) );
-    
-    return DecompositionIndicesOfAllMorphisms( C )[1 + t][1 + s][1 + HomStructure( mor )(0)];
-    
-end );
-
-##
-InstallMethod( DecompositionOfMorphismInCategory,
-        "for a morphism in a category from data tables",
-        [ IsMorphismInCategoryFromDataTables ],
-        
-  function( mor )
-    local C, dec;
-    
-    C := CapCategory( mor );
-    
-    dec := SetOfGeneratingMorphisms( C ){1 + DecompositionIndicesOfMorphism( C, mor )};
-    
-    if ForAny( dec, IsEqualToIdentityMorphism ) then
-        Error( "one of the generating morphisms is an identity morphism\n" );
-    fi;
-    
-    return dec;
-    
-end );
-
-##
 InstallOtherMethod( OppositeMorphismInOppositeCategoryFromDataTables,
         "for a category from data tables and a morphism therein",
         [ IsCategoryFromDataTables, IsCategoryFromDataTables, IsMorphismInCategoryFromDataTables ],
