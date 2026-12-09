@@ -244,6 +244,8 @@ Perform( SetOfGeneratingMorphisms( A_ab ), Display );
 #! <1*b:(u) → (v)>
 A_ab.("a") = 3 * A_ab.("b");
 #! true
+IsAdmissibleAlgebroid( A_ab );
+#! false
 SetOfDefiningLinearRelations( A_ab );
 #! [ [ 0, 1, [ 1, -3 ], [ [ 0 ], [ 1 ] ] ] ]
 #! @EndExample

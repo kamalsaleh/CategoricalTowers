@@ -60,6 +60,8 @@ HomomorphismStructureOnObjectsRanks( A ) =
 SetOfDefiningLinearRelations( A ) =
   SetOfDefiningLinearRelationsOfLinearCategory( B );
 #! true
+IsAdmissibleAlgebroid( A );
+#! false
 A_fail := AlgebroidFromDataTables(
                   Concatenation( data_tables{[ 1 .. 6 ]}, [ fail ] ) );;
 Perform( SetOfDefiningLinearRelations( A_fail ), Display );
@@ -136,8 +138,6 @@ Display( HomomorphismStructureOnObjectsRanks( A ) );
 #! [ [ 1, 1, 0 ], [ 0, 1, 0 ], [ 0, 0, 0 ] ]
 data_tables[6];
 #! fail
-HasIsAdmissibleAlgebroid( A );
-#! true
 IsAdmissibleAlgebroid( A );
 #! false
 add_A := AdditiveClosure( A );;
