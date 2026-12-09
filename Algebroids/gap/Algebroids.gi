@@ -2475,7 +2475,7 @@ InstallMethod( DataTablesOfLinearCategory,
     fi;
     
     return
-      NTuple( 6,
+      NTuple( 7,
         
         CommutativeSemiringOfLinearCategory( B ),
         
@@ -2503,7 +2503,9 @@ InstallMethod( DataTablesOfLinearCategory,
         List( objs, o -> List( gmors, m ->
           EntriesOfHomalgMatrixAsListList( UnderlyingMatrix( HomomorphismStructureOnMorphisms( B, m, IdentityMorphism( B, o ) ) ) ) ) ),
         
-        is_admissible );
+        is_admissible,
+        
+        DEFINING_LINEAR_RELATIONS_FOR_DATA_TABLES_OF_LINEAR_CATEGORY( B, support_objs, support_gmors ) );
         
 end );
 
