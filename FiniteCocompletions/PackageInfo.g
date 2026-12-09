@@ -10,7 +10,7 @@ SetPackageInfo( rec(
 
 PackageName := "FiniteCocompletions",
 Subtitle := "Finite (co)product/(co)limit (co)completions",
-Version := "2026.12-04",
+Version := "2026.12-05",
 Date := ~.Version{[ 1 .. 10 ]},
 Date := (function ( ) if IsBound( GAPInfo.SystemEnvironment.GAP_PKG_RELEASE_DATE ) then return GAPInfo.SystemEnvironment.GAP_PKG_RELEASE_DATE; else return Concatenation( ~.Version{[ 1 .. 4 ]}, "-", ~.Version{[ 6, 7 ]}, "-01" ); fi; end)( ),
 License := "GPL-2.0-or-later",
@@ -99,7 +99,7 @@ Dependencies := rec(
                    [ "QuotientCategories", ">= 2026.12-02" ],
                    [ "LocalesForCAP", ">= 2026.12-08" ],
                    [ "FpCategories", ">= 2026.12-07" ],
-                   [ "PresheafCategories", ">= 2026.12-03" ],
+                   [ "PresheafCategories", ">= 2026.12-04" ],
                    ],
   SuggestedOtherPackages := [ ],
   ExternalConditions := [ ],
