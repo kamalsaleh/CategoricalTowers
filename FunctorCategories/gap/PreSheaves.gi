@@ -644,6 +644,7 @@ InstallGlobalFunction( ADD_CARTESIAN_CLOSED_STRUCTURE_TO_PRESHEAF_CATEGORY,
     if IsSkeletalCategoryOfFiniteSets( D ) and
        ## and requires (3) that the range category D of the presheaf category must coincide with
        ## the range category of the homomorphism structure of the source category B of the presheaf category
+       HasRangeCategoryOfHomomorphismStructure( B ) and
        IsIdenticalObj( D, RangeCategoryOfHomomorphismStructure( B ) ) then
         
         ## G^F × F → G
@@ -2354,6 +2355,108 @@ end ) );
 InstallMethodWithCache( PreSheaves,
         "for a category form data tables and a category",
         [ IsCategoryFromDataTables, IsCapCategory ],
+        
+  FunctionWithNamedArguments(
+  [
+    [ "FinalizeCategory", true ],
+    [ "overhead", true ],
+    [ "no_precompiled_code", false ],
+  ],
+  function( CAP_NAMED_ARGUMENTS, B, D )
+    
+    return PreSheavesOfFpEnrichedCategory( B, D : FinalizeCategory := CAP_NAMED_ARGUMENTS.FinalizeCategory, overhead := CAP_NAMED_ARGUMENTS.overhead, no_precompiled_code := CAP_NAMED_ARGUMENTS.no_precompiled_code );
+    
+end ) );
+
+##
+InstallMethodWithCache( PreSheaves,
+        "for a path category and a category",
+        [ IsPathCategory, IsCapCategory ],
+        
+  FunctionWithNamedArguments(
+  [
+    [ "FinalizeCategory", true ],
+    [ "overhead", true ],
+    [ "no_precompiled_code", false ],
+  ],
+  function( CAP_NAMED_ARGUMENTS, B, D )
+    
+    return PreSheavesOfFpEnrichedCategory( B, D : FinalizeCategory := CAP_NAMED_ARGUMENTS.FinalizeCategory, overhead := CAP_NAMED_ARGUMENTS.overhead, no_precompiled_code := CAP_NAMED_ARGUMENTS.no_precompiled_code );
+    
+end ) );
+
+##
+InstallMethodWithCache( PreSheaves,
+        "for a quotient of a path category and a category",
+        [ IsQuotientOfPathCategory, IsCapCategory ],
+        
+  FunctionWithNamedArguments(
+  [
+    [ "FinalizeCategory", true ],
+    [ "overhead", true ],
+    [ "no_precompiled_code", false ],
+  ],
+  function( CAP_NAMED_ARGUMENTS, B, D )
+    
+    return PreSheavesOfFpEnrichedCategory( B, D : FinalizeCategory := CAP_NAMED_ARGUMENTS.FinalizeCategory, overhead := CAP_NAMED_ARGUMENTS.overhead, no_precompiled_code := CAP_NAMED_ARGUMENTS.no_precompiled_code );
+    
+end ) );
+
+##
+InstallMethodWithCache( PreSheaves,
+        "for a linear closure of a path category and a category",
+        [ IsLinearClosureOfPathCategory, IsCapCategory ],
+        
+  FunctionWithNamedArguments(
+  [
+    [ "FinalizeCategory", true ],
+    [ "overhead", true ],
+    [ "no_precompiled_code", false ],
+  ],
+  function( CAP_NAMED_ARGUMENTS, B, D )
+    
+    return PreSheavesOfFpEnrichedCategory( B, D : FinalizeCategory := CAP_NAMED_ARGUMENTS.FinalizeCategory, overhead := CAP_NAMED_ARGUMENTS.overhead, no_precompiled_code := CAP_NAMED_ARGUMENTS.no_precompiled_code );
+    
+end ) );
+
+##
+InstallMethodWithCache( PreSheaves,
+        "for a linear closure of a quotient of a path category and a category",
+        [ IsLinearClosureOfQuotientOfPathCategory, IsCapCategory ],
+        
+  FunctionWithNamedArguments(
+  [
+    [ "FinalizeCategory", true ],
+    [ "overhead", true ],
+    [ "no_precompiled_code", false ],
+  ],
+  function( CAP_NAMED_ARGUMENTS, B, D )
+    
+    return PreSheavesOfFpEnrichedCategory( B, D : FinalizeCategory := CAP_NAMED_ARGUMENTS.FinalizeCategory, overhead := CAP_NAMED_ARGUMENTS.overhead, no_precompiled_code := CAP_NAMED_ARGUMENTS.no_precompiled_code );
+    
+end ) );
+
+##
+InstallMethodWithCache( PreSheaves,
+        "for a quotient category of a linear closure of a path category and a category",
+        [ IsQuotientCategoryOfLinearClosureOfPathCategory, IsCapCategory ],
+        
+  FunctionWithNamedArguments(
+  [
+    [ "FinalizeCategory", true ],
+    [ "overhead", true ],
+    [ "no_precompiled_code", false ],
+  ],
+  function( CAP_NAMED_ARGUMENTS, B, D )
+    
+    return PreSheavesOfFpEnrichedCategory( B, D : FinalizeCategory := CAP_NAMED_ARGUMENTS.FinalizeCategory, overhead := CAP_NAMED_ARGUMENTS.overhead, no_precompiled_code := CAP_NAMED_ARGUMENTS.no_precompiled_code );
+    
+end ) );
+
+##
+InstallMethodWithCache( PreSheaves,
+        "for a quotient category of a linear closure of a quotient of a path category and a category",
+        [ IsQuotientCategoryOfLinearClosureOfQuotientOfPathCategory, IsCapCategory ],
         
   FunctionWithNamedArguments(
   [
