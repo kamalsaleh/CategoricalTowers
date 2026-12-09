@@ -1031,44 +1031,6 @@ INSTALL_DOT_METHOD( IsFpAlgebroidFromDataTables );
 # =#
 
 ##
-InstallMethod( DecompositionIndicesOfMorphismInAlgebroid,
-          [ IsMorphismInFpAlgebroidFromDataTables ],
-  
-  function ( mor )
-    local A, s, t, indices;
-    
-    A := CapCategory( mor );
-    
-    s := ObjectIndex( Source( mor ) );
-    t := ObjectIndex( Target( mor ) );
-    
-    indices := IndicesOfSupportMorphisms( mor );
-    
-    return TransposedMat( [ CoefficientsList( mor ){indices}, DecompositionIndicesOfBasesElements( A )[s][t]{indices} ] );
-    
-end );
-
-##
-InstallMethod( DecompositionOfMorphismInAlgebroid,
-          [ IsMorphismInFpAlgebroidFromDataTables ],
-  
-  function ( mor )
-    local A, s, t;
-    
-    A := CapCategory( mor );
-    
-    return List( DecompositionIndicesOfMorphismInAlgebroid( mor ),
-                    function ( p )
-                      if IsEmpty( p[2] ) then
-                        return Pair( p[1], [ IdentityMorphism( A, Source( mor ) ) ] );
-                      else
-                        return Pair( p[1], SetOfGeneratingMorphisms( A ){ p[2] } );
-                      fi;
-                    end );
-    
-end );
-
-##
 InstallOtherMethod( BasesElements,
           [ IsFpAlgebroidFromDataTables ],
   
