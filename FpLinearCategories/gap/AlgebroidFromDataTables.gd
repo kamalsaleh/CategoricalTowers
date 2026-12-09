@@ -331,26 +331,6 @@ DeclareAttribute( "CoefficientsOfSupportMorphisms", IsMorphismInFpAlgebroidFromD
 DeclareAttribute( "SupportMorphisms", IsMorphismInFpAlgebroidFromDataTables );
 
 #! @Description
-#!  The argument is a morphism <A>alpha</A> in an algebroid $A$ (over a commutative ring $k$).
-#!  The output is a list of pairs $L=[[c_1,l_1],..,[c_n,l_n]]$ where for each $i=1,\dots,n$,
-#!  $c_i$ is a non-zero element in $k$ and $l_i$ is either a list containing an identity morphism or a list of (precomposable) generating morphisms such that
-#!  <A>alpha</A> = $c_1\cdot\mathrm{PreCompose}(l_1)+..+c_n\cdot\mathrm{PreCompose}(l_n)$.
-#! @Arguments alpha
-#! @Returns a list of pairs
-DeclareAttribute( "DecompositionOfMorphismInAlgebroid",
-        IsMorphismInFpAlgebroidFromDataTables );
-
-#! @Description
-#!  The argument is a morphism <A>alpha</A> in an algebroid $A$ (over a commutative ring $k$).
-#!  The output is a list of pairs $L=[[c_1,l_1],..,[c_n,l_n]]$ where for each $i=1,\dots,n$,
-#!  $c_i$ is a non-zero element in $k$ and $l_i$ is either the empty-list or a list of **indices** of (precomposable) generating morphisms.
-#!  The output can be used to compute <C>DecompositionOfMorphismInAlgebroid</C>(<A>alpha</A>).
-#! @Arguments alpha
-#! @Returns a list of pairs
-DeclareAttribute( "DecompositionIndicesOfMorphismInAlgebroid",
-        IsMorphismInFpAlgebroidFromDataTables );
-
-#! @Description
 #!  The arguments are two algebroids <A>A</A> and <A>B</A>.
 #!  The output is the tensor product algebroid <A>A</A>$\otimes$<A>B</A>.
 #! @Arguments A, B

@@ -265,9 +265,6 @@ DeclareOperation( "POW",
 DeclareAttribute( "BijectionBetweenPairsAndElementaryTensors",
         IsQuiverAlgebra );
 
-DeclareAttribute( "DecompositionOfMorphismInAlgebroid",
-        IsMorphismInFpAlgebroidDefinedByQuiverAlgebra );
-
 DeclareAttribute( "DecompositionOfMorphismInSquareOfAlgebroid",
         IsMorphismInFpAlgebroidDefinedByQuiverAlgebra );
 
