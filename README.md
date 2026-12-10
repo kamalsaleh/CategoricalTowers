@@ -3,6 +3,21 @@
 
 ### Towers of category constructors
 
+### Refreshing example outputs
+
+Preview updated AutoDoc `@Example` outputs with
+`python3 dev/update_example_outputs.py path/to/example.g ...` (one or more
+example files; the `DEFAULT_EXAMPLES` list inside the script is always
+processed in addition). Add `--write` to
+apply the displayed diff, and review it before committing. The command runs
+the examples in a fresh GAP process; it preserves documentation outside the
+example blocks and stops without writing if GAP reports an error. It uses
+AutoDoc's continuation convention and supports `@Example`/`@BeginExample`
+blocks (not example sessions). Output is captured at GAP's default test
+screen width of 80 (override with `--width`, at the risk of diverging from
+the extracted tests); if GAP wraps a line inside a multibyte character, the
+file is written byte-faithfully and a warning is printed.
+
 | Build Status | Code Coverage |
 | ------------ | ------------- |
 | [![Build Status][tests-img]][tests-url] | [![Code Coverage][codecov-img]][codecov-url] |
