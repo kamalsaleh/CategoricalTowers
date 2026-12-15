@@ -15,3 +15,4 @@ ReadPackage( "FpLinearCategories", "gap/AlgebroidFromDataTables.gi" );
 ReadPackage( "FpLinearCategories", "gap/DataTablesOfLinearCategories.gi" );
 
 ReadPackage( "FpLinearCategories", "gap/Tools.gi");
+ReadPackage( "FpLinearCategories", "gap/GabrielQuiver.gi" );

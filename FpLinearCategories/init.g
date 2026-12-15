@@ -8,3 +8,4 @@ ReadPackage( "FpLinearCategories", "gap/LinearClosuresOfPathCategoriesAndTheirQu
 ReadPackage( "FpLinearCategories", "gap/GroebnerBasesForLinearClosuresOfPathCategories.gd" );
 
 ReadPackage( "FpLinearCategories", "gap/AlgebroidFromDataTables.gd" );
+ReadPackage( "FpLinearCategories", "gap/GabrielQuiver.gd" );
