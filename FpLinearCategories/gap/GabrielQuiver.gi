@@ -1,0 +1,272 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+# Extend a basis in one Hom, retaining the original morphisms and their
+# words. Only the auxiliary rows used for elimination are normalized.
+BindGlobal( "FP_LINEAR_CATEGORY_EXTEND_PATH_BASIS",
+  function ( basis, path )
+    local x, b, a, pivot;
+
+    x := CoefficientsList( path.morphism );
+    for b in basis do
+        a := x[b.pivot];
+        if not IsZero( a ) then
+            x := ListN( x, b.row, { c, d } -> c - a * d );
+        fi;
+    od;
+    pivot := PositionProperty( x, c -> not IsZero( c ) );
+    if pivot = fail then
+        return basis;
+    fi;
+    a := x[pivot]^-1;
+    return Concatenation( basis, [ rec( morphism := path.morphism, word := path.word,
+                                       pivot := pivot, row := List( x, c -> a * c ) ) ] );
+end );
+
+# Return the subsequence of candidates extending the given independent list.
+BindGlobal( "FP_LINEAR_CATEGORY_COMPLEMENT",
+  function ( basis, candidates )
+    local entries, extended;
+
+    entries := List( Concatenation( basis, candidates ), f -> rec( morphism := f, word := [] ) );
+    extended := Iterated( Concatenation( [ [] ], entries ), FP_LINEAR_CATEGORY_EXTEND_PATH_BASIS );
+    return List( [ Length( basis ) + 1 .. Length( extended ) ], i -> extended[i].morphism );
+end );
+
+# In a split local algebra of dimension d, f = lambda * id + u with u^d = 0.
+# The trace of left multiplication is d * lambda. If d vanishes in k,
+# a p-power q >= d gives f^q = lambda^q * id instead.
+BindGlobal( "FP_LINEAR_CATEGORY_RESIDUE",
+  function ( A, f, basis, idpos, k )
+    local d, p, q, power, a, degree, e;
+
+    d := Length( basis );
+    p := Characteristic( k );
+    if p = 0 or d mod p <> 0 then
+        return Sum( [ 1 .. d ], i -> CoefficientsList( PreCompose( A, f, basis[i] ) )[i] )
+               * ( d * One( k ) )^-1;
+    fi;
+
+    power := f;
+    q := 1;
+    e := 0;
+    while q < d do
+        power := PreComposeList( A, ListWithIdenticalEntries( p, power ) );
+        q := q * p;
+        e := e + 1;
+    od;
+    a := CoefficientsList( power )[idpos];
+    if a^q = a then
+        return a;
+    fi;
+    if IsFFE( a ) then
+        degree := DegreeFFE( a );
+        return a^(p^((-e) mod degree));
+    fi;
+    Error( "the scalar requires inverse Frobenius over the coefficient field" );
+end );
+
+# Verify the candidate ideal before returning any result. Closure of J under
+# multiplication suffices since the other basis vectors are vertex identities.
+# A nilpotent ideal with quotient k^n is necessarily the Jacobson radical.
+InstallMethod( FP_LINEAR_CATEGORY_RADICAL_POWERS,
+        [ IsFpAlgebroidFromDataTables ],
+  function ( A )
+    local k, indices, bases, dec, known, positions, radical, factors, powers,
+          prev, next, products, dimension, component, incoming, arrows;
+
+    k := CommutativeSemiringOfLinearCategory( A );
+    if not IsFieldForHomalg( k ) then
+        Error( "the coefficient ring must be a field" );
+    fi;
+    bases := BasesElements( A );
+    indices := [ 1 .. Length( bases ) ];
+    dec := DecompositionIndicesOfBasesElements( A );
+    known := HasIsAdmissibleAlgebroid( A ) and IsAdmissibleAlgebroid( A );
+    positions := List( indices, i -> Position( dec[i][i], [] ) );
+    if fail in positions then
+        Error( "a zero object cannot be a vertex of a split basic algebroid" );
+    fi;
+
+    component := function ( i, j )
+        local pos, basis, rest;
+
+        if i <> j then
+            return bases[i][j];
+        fi;
+        pos := positions[i];
+        basis := bases[i][i];
+        rest := basis{Difference( [ 1 .. Length( basis ) ], [ pos ] )};
+        if known then
+            return rest;
+        fi;
+        return List( rest, f -> f - FP_LINEAR_CATEGORY_RESIDUE( A, f, basis, pos, k ) * basis[pos] );
+    end;
+    radical := List( indices, i -> List( indices, j -> component( i, j ) ) );
+
+    # In an admissible presentation every positive-length path ends in an
+    # arrow. Hence J^n times the arrows already spans J^(n+1).
+    if known then
+        arrows := SetOfGeneratingMorphisms( A );
+        factors := List( indices, i -> List( indices, j ->
+            Filtered( arrows, f -> ObjectIndex( Source( f ) ) = i and ObjectIndex( Target( f ) ) = j ) ) );
+    else
+        factors := radical;
+    fi;
+
+    incoming := List( indices, j -> Filtered( indices, h -> not IsEmpty( factors[h][j] ) ) );
+    dimension := table -> Sum( table, row -> Sum( row, Length ) );
+    powers := [ radical ];
+    prev := radical;
+    products := function ( i, j )
+        local middle;
+
+        middle := Filtered( incoming[j], h -> not IsEmpty( prev[i][h] ) );
+        return Concatenation( List( middle, h -> Concatenation( List( prev[i][h],
+            f -> List( factors[h][j], g -> PreCompose( A, f, g ) ) ) ) ) );
+    end;
+    while dimension( prev ) > 0 do
+        next := List( indices, i -> List( indices, j ->
+            FP_LINEAR_CATEGORY_COMPLEMENT( [], products( i, j ) ) ) );
+        # Only diagonal components can fail closure.
+        if not known and Length( powers ) = 1 and ForAny( indices, i ->
+            not IsEmpty( FP_LINEAR_CATEGORY_COMPLEMENT( radical[i][i], next[i][i] ) ) ) then
+            Error( "the proposed radical is not closed under composition" );
+        fi;
+        if dimension( next ) >= dimension( prev ) then
+            Error( "the radical candidate is not nilpotent: expected a split basic algebroid" );
+        fi;
+        powers := Concatenation( powers, [ next ] );
+        prev := next;
+    od;
+    return powers;
+end );
+
+InstallMethod( RadicalOfLinearCategory,
+        [ IsFpAlgebroidFromDataTables ],
+  A -> PowerOfRadicalOfLinearCategory( A, 1 ) );
+
+InstallMethod( PowerOfRadicalOfLinearCategoryOp,
+        [ IsFpAlgebroidFromDataTables, IsInt ],
+  function ( A, n )
+    local powers;
+
+    if n < 0 then
+        Error( "the exponent must be nonnegative" );
+    fi;
+    if n = 0 then
+        return Concatenation( List( BasesElements( A ), Concatenation ) );
+    fi;
+    powers := FP_LINEAR_CATEGORY_RADICAL_POWERS( A );
+    return Concatenation( List( powers[Minimum( n, Length( powers ) )], Concatenation ) );
+end );
+
+InstallMethod( MinimalSetOfGeneratingMorphisms,
+        [ IsFpAlgebroidFromDataTables ],
+  function ( A )
+    local powers, radical, square;
+
+    powers := FP_LINEAR_CATEGORY_RADICAL_POWERS( A );
+    if Length( powers ) = 1 then
+        return [];
+    fi;
+    radical := powers[1];
+    square := powers[2];
+    return Concatenation( ListN( square, radical, { s, r } ->
+        Concatenation( ListN( s, r, FP_LINEAR_CATEGORY_COMPLEMENT ) ) ) );
+end );
+
+InstallMethod( GabrielQuiver,
+        [ IsFpAlgebroidFromDataTables ],
+  function ( A )
+    local labels, arrows, names;
+
+    labels := LabelsOfObjects( UnderlyingQuiver( A ) );
+    arrows := MinimalSetOfGeneratingMorphisms( A );
+    names := List( [ 1 .. Length( arrows ) ], function ( i )
+        local name;
+
+        name := Concatenation( "a", String( i ) );
+        while name in labels do
+            name := Concatenation( "a", name );
+        od;
+        return name;
+    end );
+    return FinQuiver( [ "Q", [ Length( labels ), labels ],
+        [ Length( arrows ), List( arrows, f -> ObjectIndex( Source( f ) ) ),
+          List( arrows, f -> ObjectIndex( Target( f ) ) ), names ] ] );
+end );
+
+InstallMethod( MinimalPresentationOfAlgebroid,
+        [ IsFpAlgebroidFromDataTables ],
+  function ( A )
+    local k, objs, q, arrows, indices, sources, targets, incoming, path_bases,
+          paths, words, inverse, coordinates,
+          post, pre, B;
+
+    k := CommutativeSemiringOfLinearCategory( A );
+    objs := SetOfObjects( A );
+    q := GabrielQuiver( A );
+    arrows := MinimalSetOfGeneratingMorphisms( A );
+    indices := [ 1 .. Length( arrows ) ];
+    sources := IndicesOfSources( q );
+    targets := IndicesOfTargets( q );
+    incoming := List( [ 1 .. Length( objs ) ], j -> Positions( targets, j ) );
+
+    # Breadth-first traversal from each vertex. Extend only newly independent
+    # paths, since every extension of a dependent path is already spanned.
+    path_bases := List( [ 1 .. Length( objs ) ], function ( i )
+        local row, frontier, extend, updated;
+
+        row := List( [ 1 .. Length( objs ) ], function ( j )
+            if i <> j then
+                return [];
+            fi;
+            return FP_LINEAR_CATEGORY_EXTEND_PATH_BASIS( [],
+                rec( morphism := IdentityMorphism( A, objs[i] ), word := [] ) );
+        end );
+        frontier := row;
+        extend := h -> List( frontier[sources[h]], b ->
+            rec( morphism := PreCompose( A, b.morphism, arrows[h] ),
+                 word := Concatenation( b.word, [ h ] ) ) );
+        while ForAny( frontier, l -> not IsEmpty( l ) ) do
+            updated := List( [ 1 .. Length( objs ) ], j ->
+                Iterated( Concatenation( [ row[j] ], Concatenation( List( incoming[j], extend ) ) ),
+                          FP_LINEAR_CATEGORY_EXTEND_PATH_BASIS ) );
+            frontier := ListN( row, updated, { old, new } -> new{[ Length( old ) + 1 .. Length( new ) ]} );
+            row := updated;
+        od;
+        return row;
+    end );
+    paths := List( path_bases, row -> List( row, basis -> List( basis, b -> b.morphism ) ) );
+    words := List( path_bases, row -> List( row, basis -> List( basis, b -> b.word ) ) );
+
+    if List( paths, row -> List( row, Length ) ) <> HomomorphismStructureOnObjectsRanks( A ) then
+        Error( "the chosen arrows do not generate the algebroid" );
+    fi;
+
+    # Rows of M are the new basis in old coordinates, so x_new = x_old M^-1.
+    inverse := List( paths, row -> List( row, function ( basis )
+        local d, M;
+
+        d := Length( basis );
+        if d = 0 then
+            return [];
+        fi;
+        M := HomalgMatrix( List( basis, CoefficientsList ), d, d, k );
+        return EntriesOfHomalgMatrixAsListList( RightDivide( HomalgIdentityMatrix( d, k ), M ) );
+    end ) );
+    coordinates := function ( f )
+        local matrix, x;
+
+        matrix := inverse[ObjectIndex( Source( f ) )][ObjectIndex( Target( f ) )];
+        x := CoefficientsList( f );
+        return List( [ 1 .. Length( x ) ], j -> Sum( [ 1 .. Length( x ) ], i -> x[i] * matrix[i][j] ) );
+    end;
+    post := List( paths, row -> List( indices, h ->
+        List( row[sources[h]], f -> coordinates( PreCompose( A, f, arrows[h] ) ) ) ) );
+    pre := List( [ 1 .. Length( objs ) ], j -> List( indices, h ->
+        List( paths[targets[h]][j], f -> coordinates( PreCompose( A, arrows[h], f ) ) ) ) );
+    B := AlgebroidFromDataTables( NTuple( 7, k, q, words, post, pre, true, fail ) );
+    SetRealizationFunctorOfMinimalPresentation( B, CreateFunctor( B, objs, arrows, A ) );
+    return B;
+end );
