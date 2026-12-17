@@ -4,12 +4,24 @@
 # Implementations
 #
 
+# Invert in the specified coefficient ring, not merely in an ambient field.
+BindGlobal( "FP_LINEAR_CATEGORIES_INVERSE_OF_UNIT_LEADING_COEFFICIENT",
+  function ( kC, c )
+
+    if not IsUnit( UnderlyingRing( kC ), c ) then
+        Error( "Groebner basis: leading coefficient is not a unit in the underlying ring" );
+    fi;
+
+    return Inverse( c );
+
+end );
+
 ##
 InstallMethod( ReductionOfMorphism,
           [ IsLinearClosure, IsLinearClosureMorphism, IsDenseList ],
   
   function ( kC, f, G )
-    local C, one, leading_coeffs_G, leading_morphs_G, leading_morphs_G_datum, leading_morphs_G_datum_i, position_of_leading_morphism, r, leading_coeff_f, leading_morph_f, leading_morph_f_datum, i, p, c_i, u_i, v_i, t, leading_term_f;
+    local C, one, inverse_leading_coeffs_G, leading_morphs_G, leading_morphs_G_datum, leading_morphs_G_datum_i, position_of_leading_morphism, r, leading_coeff_f, leading_morph_f, leading_morph_f_datum, i, p, c_i, u_i, v_i, t, leading_term_f;
     
     C := UnderlyingCategory( kC );
     
@@ -17,7 +29,7 @@ InstallMethod( ReductionOfMorphism,
     
     G := Filtered( G, g -> not IsZeroForMorphisms( kC, g ) );
 
-    leading_coeffs_G := List( G, g -> CoefficientsList( g )[1] );
+    inverse_leading_coeffs_G := List( G, g -> FP_LINEAR_CATEGORIES_INVERSE_OF_UNIT_LEADING_COEFFICIENT( kC, CoefficientsList( g )[1] ) );
     leading_morphs_G := List( G, g -> SupportMorphisms( g )[1] );
     leading_morphs_G_datum := List( leading_morphs_G, m -> MorphismDatum( C, m ) );
 
@@ -53,7 +65,7 @@ InstallMethod( ReductionOfMorphism,
             
             p := position_of_leading_morphism( i );
             
-            c_i := leading_coeff_f / leading_coeffs_G[i];
+            c_i := leading_coeff_f * inverse_leading_coeffs_G[i];
             
             u_i := MorphismConstructor( C,
                             ObjectDatum( kC, Source( f ) ),
@@ -113,8 +125,8 @@ InstallOtherMethod( NewRelation,
     leading_coeff_h := CoefficientsList( h )[1];
     
     return SubtractionForMorphisms( kC,
-                MultiplyWithElementOfCommutativeSemiringForMorphisms( kC, Inverse( leading_coeff_g ), PreComposeList( kC, [ l_leading_morph_g, g, r_leading_morph_g ] ) ),
-                MultiplyWithElementOfCommutativeSemiringForMorphisms( kC, Inverse( leading_coeff_h ), PreComposeList( kC, [ l_leading_morph_h, h, r_leading_morph_h ] ) ) );
+                MultiplyWithElementOfCommutativeSemiringForMorphisms( kC, FP_LINEAR_CATEGORIES_INVERSE_OF_UNIT_LEADING_COEFFICIENT( kC, leading_coeff_g ), PreComposeList( kC, [ l_leading_morph_g, g, r_leading_morph_g ] ) ),
+                MultiplyWithElementOfCommutativeSemiringForMorphisms( kC, FP_LINEAR_CATEGORIES_INVERSE_OF_UNIT_LEADING_COEFFICIENT( kC, leading_coeff_h ), PreComposeList( kC, [ l_leading_morph_h, h, r_leading_morph_h ] ) ) );
     
 end );
 
@@ -130,6 +142,12 @@ InstallMethod( GroebnerBasis,
     # Compute a Gröbner basis
     
     gb := Filtered( relations, g -> not IsZeroForMorphisms( kC, g ) );
+
+    # Check even generators with no overlaps. Completion may later create
+    # nonunit leading coefficients, which must be checked again.
+    for g in gb do
+        FP_LINEAR_CATEGORIES_INVERSE_OF_UNIT_LEADING_COEFFICIENT( kC, CoefficientsList( g )[1] );
+    od;
     
     indices := UnorderedTuples( [ 1 .. Length( gb ) ], 2 );
     
@@ -148,7 +166,7 @@ InstallMethod( GroebnerBasis,
             
             if not IsZeroForMorphisms( kC, g ) then
               
-              Add( gb, Inverse( CoefficientsList( g )[1] ) * g ); # one can also add g without normalization
+              Add( gb, FP_LINEAR_CATEGORIES_INVERSE_OF_UNIT_LEADING_COEFFICIENT( kC, CoefficientsList( g )[1] ) * g ); # one can also add g without normalization
               
               new_indices := List( [ 1 .. Length( gb ) ], i -> [ i, Length( gb ) ] );
               
@@ -180,7 +198,7 @@ InstallMethod( ReducedGroebnerBasisWithGivenGroebnerBasis,
     local reduced_gb, i, r;
     
     reduced_gb := List( Filtered( gb, g -> not IsZeroForMorphisms( kC, g ) ),
-                       g -> MultiplyWithElementOfCommutativeSemiringForMorphisms( kC, Inverse( CoefficientsList( g )[1] ), g ) );
+                       g -> MultiplyWithElementOfCommutativeSemiringForMorphisms( kC, FP_LINEAR_CATEGORIES_INVERSE_OF_UNIT_LEADING_COEFFICIENT( kC, CoefficientsList( g )[1] ), g ) );
     
     i := 1;
     
@@ -194,7 +212,7 @@ InstallMethod( ReducedGroebnerBasisWithGivenGroebnerBasis,
           
       elif not IsEqualForMorphisms( kC, r, reduced_gb[i] ) then
           
-          reduced_gb[i] := MultiplyWithElementOfCommutativeSemiringForMorphisms( kC, Inverse( CoefficientsList( r )[1] ), r );
+          reduced_gb[i] := MultiplyWithElementOfCommutativeSemiringForMorphisms( kC, FP_LINEAR_CATEGORIES_INVERSE_OF_UNIT_LEADING_COEFFICIENT( kC, CoefficientsList( r )[1] ), r );
           
           i := 1;
           
