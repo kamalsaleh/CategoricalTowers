@@ -23,6 +23,8 @@ InstallOtherMethod( ReductionOfMorphism,
     
     Q := UnderlyingQuiver( C );
     
+    G := Filtered( G, g -> not IsEqualForMorphisms( C, g[1], g[2] ) );
+
     G_datum := List( G, g -> Pair( MorphismLength( g[1] ), MorphismIndices( g[1] ) ) );
     
     predicate := { mor_1, mor_2 } -> MorphismIndices( mor_1 ) = MorphismIndices( mor_2 );
@@ -179,6 +181,7 @@ InstallMethod( GroebnerBasis,
     local gb, indices, rels, i, g1, g2, new_rels;
     
     gb := List( [ 1 .. Length( relations ) ], i -> List( [ 1, 2 ], j -> relations[i][j] ) );
+    gb := Filtered( gb, g -> not IsEqualForMorphisms( C, g[1], g[2] ) );
     
     for i in [ 1 .. Length( gb ) ] do
         gb[i] := SortedList( gb[i], { g1, g2 } -> IsAscendingForMorphisms( C, g2, g1 ) );

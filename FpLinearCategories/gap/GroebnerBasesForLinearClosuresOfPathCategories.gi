@@ -9,15 +9,31 @@ InstallMethod( ReductionOfMorphism,
           [ IsLinearClosure, IsLinearClosureMorphism, IsDenseList ],
   
   function ( kC, f, G )
-    local C, one, leading_coeffs_G, leading_morphs_G, leading_morphs_G_datum, leading_morphs_G_datum_i, r, leading_coeff_f, leading_morph_f, leading_morph_f_datum, i, p, c_i, u_i, v_i, t, leading_term_f;
+    local C, one, leading_coeffs_G, leading_morphs_G, leading_morphs_G_datum, leading_morphs_G_datum_i, position_of_leading_morphism, r, leading_coeff_f, leading_morph_f, leading_morph_f_datum, i, p, c_i, u_i, v_i, t, leading_term_f;
     
     C := UnderlyingCategory( kC );
     
     one := One( UnderlyingRing( kC ) );
     
+    G := Filtered( G, g -> not IsZeroForMorphisms( kC, g ) );
+
     leading_coeffs_G := List( G, g -> CoefficientsList( g )[1] );
     leading_morphs_G := List( G, g -> SupportMorphisms( g )[1] );
     leading_morphs_G_datum := List( leading_morphs_G, m -> MorphismDatum( C, m ) );
+
+    position_of_leading_morphism := function ( j )
+
+        if IsEmpty( leading_morphs_G_datum[j][2] ) then
+            # An identity divides a path at every occurrence of its vertex,
+            # including the target and the intermediate vertices.
+            return Position( Concatenation( [ ObjectIndex( Source( leading_morph_f ) ) ],
+                                            IndicesOfTargets( UnderlyingQuiver( C ) ){leading_morph_f_datum[2]} ),
+                             ObjectIndex( Source( leading_morphs_G[j] ) ) );
+        fi;
+
+        return PositionSublist( leading_morph_f_datum[2], leading_morphs_G_datum[j][2] );
+
+    end;
     
     r := ZeroMorphism( kC, Source(f), Target(f) );
     
@@ -29,15 +45,13 @@ InstallMethod( ReductionOfMorphism,
         leading_morph_f_datum := MorphismDatum( C, leading_morph_f );
         
         i := PositionProperty( [ 1 .. Length( leading_morphs_G_datum ) ],
-                     j -> PositionSublist( leading_morph_f_datum[2], leading_morphs_G_datum[j][2] ) <> fail and
-                          ( leading_morphs_G_datum[j][2] <> [] or
-                            ObjectDatum( C, Source( leading_morphs_G[j] ) ) = ObjectDatum( C, Source( leading_morph_f ) ) ) );
+                     j -> position_of_leading_morphism( j ) <> fail );
         
         if i <> fail then
             
             leading_morphs_G_datum_i := leading_morphs_G_datum[i];
             
-            p := PositionSublist( leading_morph_f_datum[2], leading_morphs_G_datum_i[2] );
+            p := position_of_leading_morphism( i );
             
             c_i := leading_coeff_f / leading_coeffs_G[i];
             
@@ -115,7 +129,7 @@ InstallMethod( GroebnerBasis,
     
     # Compute a Gröbner basis
     
-    gb := ShallowCopy( relations );
+    gb := Filtered( relations, g -> not IsZeroForMorphisms( kC, g ) );
     
     indices := UnorderedTuples( [ 1 .. Length( gb ) ], 2 );
     
@@ -165,7 +179,8 @@ InstallMethod( ReducedGroebnerBasisWithGivenGroebnerBasis,
   function ( kC, gb )
     local reduced_gb, i, r;
     
-    reduced_gb := ShallowCopy( gb );
+    reduced_gb := List( Filtered( gb, g -> not IsZeroForMorphisms( kC, g ) ),
+                       g -> MultiplyWithElementOfCommutativeSemiringForMorphisms( kC, Inverse( CoefficientsList( g )[1] ), g ) );
     
     i := 1;
     
