@@ -2,15 +2,17 @@
 
 InstallMethod( FUNCTOR_CATEGORIES_MORITA_DATA, [ IsFpAlgebroidFromDataTables ],
   function ( A )
-    local data, B, PA, PB, U, V, F, G, vertices, reps, parts, embedding, on_vertices,
-          in_rows, restrict, summands, diagram, blocks;
+    local data, B, PA, PB, U, V, F, G, unit, counit, vertices, reps, parts, embedding, on_vertices,
+          in_rows, restrict, summands, diagram, blocks, assemble, extract;
 
     data := FP_LINEAR_MORITA_DATA( A );
     B := data.basic;
     PA := PreSheaves( A );
     if IsIdenticalObj( A, B ) then
         F := IdentityFunctor( PA );
-        return rec( forward := F, backward := F );
+        unit := NaturalTransformation( F, F );
+        AddNaturalTransformationFunction( unit, { s, M, t } -> IdentityMorphism( PA, M ) );
+        return rec( forward := F, backward := F, unit := unit, counit := unit );
     fi;
 
     PB := PreSheaves( B );
@@ -62,7 +64,33 @@ InstallMethod( FUNCTOR_CATEGORIES_MORITA_DATA, [ IsFpAlgebroidFromDataTables ],
         List( vertices, x -> in_rows( U, DirectSumFunctorial( V,
             diagram( Source( eta ), x ), List( summands( x ), b -> eta( b ) ),
             diagram( Range( eta ), x ) ) ) ), t ) );
-    return rec( forward := F, backward := G );
+
+    # M(x) -> direct sum of the images, one for each occurrence.
+    assemble := function ( M, x )
+        local maps;
+        maps := List( parts[ObjectIndex( x )], z -> PreCompose( U,
+            M( z.inclusion ), CoastrictionToImage( U, M( reps[z.index] ) ) ) );
+        return UniversalMorphismIntoDirectSum( U, List( maps, Range ), M( x ), maps );
+    end;
+    unit := NaturalTransformation( IdentityFunctor( PA ), PreCompose( F, G ) );
+    AddNaturalTransformationFunction( unit, { s, M, t } ->
+        CreatePreSheafMorphismByValues( PA, s, List( vertices, x -> assemble( M, x ) ), t ) );
+
+    # The first occurrence of a representative uses the idempotent itself
+    # as both inclusion and projection, even for repeated summands.
+    extract := function ( N, GN, j )
+        local e, x, pos, projection;
+        e := reps[j];
+        x := Source( e );
+        pos := PositionProperty( parts[ObjectIndex( x )], z -> z.index = j );
+        projection := ProjectionInFactorOfDirectSum( V, diagram( N, x ), pos );
+        return PreCompose( V, in_rows( V, ImageEmbedding( U, GN( e ) ) ), projection );
+    end;
+    counit := NaturalTransformation( PreCompose( G, F ), IdentityFunctor( PB ) );
+    AddNaturalTransformationFunction( counit, { s, N, t } ->
+        CreatePreSheafMorphismByValues( PB, s,
+            List( [ 1 .. Length( reps ) ], j -> extract( N, ApplyFunctor( G, N ), j ) ), t ) );
+    return rec( forward := F, backward := G, unit := unit, counit := counit );
 end );
 
 InstallMethod( MoritaEquivalenceToPreSheavesOfBasicAlgebroid, [ IsFpAlgebroidFromDataTables ],
@@ -70,3 +98,9 @@ InstallMethod( MoritaEquivalenceToPreSheavesOfBasicAlgebroid, [ IsFpAlgebroidFro
 
 InstallMethod( MoritaEquivalenceFromPreSheavesOfBasicAlgebroid, [ IsFpAlgebroidFromDataTables ],
     A -> FUNCTOR_CATEGORIES_MORITA_DATA( A ).backward );
+
+InstallMethod( UnitOfMoritaEquivalenceOfPreSheaves, [ IsFpAlgebroidFromDataTables ],
+    A -> FUNCTOR_CATEGORIES_MORITA_DATA( A ).unit );
+
+InstallMethod( CounitOfMoritaEquivalenceOfPreSheaves, [ IsFpAlgebroidFromDataTables ],
+    A -> FUNCTOR_CATEGORIES_MORITA_DATA( A ).counit );

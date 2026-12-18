@@ -59,6 +59,24 @@ fp := ApplyFunctor( F, p );;
 #! the corresponding value of $N$. Contravariance reverses the order
 #! of the block indices since $N(a)$ goes from $N(y)$ to $N(x)$
 #! for $a:x \to y$ in the additive closure.
+#! The unit gives an explicit isomorphism from $S$ to $G(F(S))$.
+#! The counit gives one from $F(G(N))$ to $N$. The two ways of
+#! cancelling a round trip agree by the triangle identities.
+
+#! @Example
+unit := UnitOfMoritaEquivalenceOfPreSheaves( A );;
+counit := CounitOfMoritaEquivalenceOfPreSheaves( A );;
+N := ApplyFunctor( F, S );;
+u := ApplyNaturalTransformation( unit, S );;
+c := ApplyNaturalTransformation( counit, N );;
+[ IsIsomorphism( u ), IsIsomorphism( c ) ];
+#! [ true, true ]
+IsOne( PreCompose( PB, ApplyFunctor( F, u ), c ) );
+#! true
+v := ApplyNaturalTransformation( unit, ApplyFunctor( G, N ) );;
+IsOne( PreCompose( PA, v, ApplyFunctor( G, c ) ) );
+#! true
+#! @EndExample
 
 #! A nonsplit quotient over the dual numbers.
 #! Take two copies of the unique object of $R = k[z]/(z^2)$.
@@ -105,6 +123,21 @@ hd := ApplyFunctor( H, d );;
 #! @Example
 ForAll( BasisOfExternalHom( PC, Range( h ), Source( h ) ),
     f -> IsZeroForMorphisms( PreCompose( f, h ) ) );
+#! true
+#! @EndExample
+
+#! Transport the quotient back. Naturality of the counit identifies
+#! the resulting map with the original quotient, including its target.
+
+#! @Example
+K := MoritaEquivalenceToPreSheavesOfBasicAlgebroid( C );;
+eps := CounitOfMoritaEquivalenceOfPreSheaves( C );;
+s := ApplyNaturalTransformation( eps, Source( q ) );;
+t := ApplyNaturalTransformation( eps, Range( q ) );;
+[ IsIsomorphism( s ), IsIsomorphism( t ) ];
+#! [ true, true ]
+IsCongruentForMorphisms( PL, PreCompose( PL, ApplyFunctor( K, h ), t ),
+    PreCompose( PL, s, q ) );
 #! true
 #! @EndExample
 
