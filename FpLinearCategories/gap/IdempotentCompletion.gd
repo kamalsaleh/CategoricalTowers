@@ -46,5 +46,22 @@ DeclareAttribute( "EmbeddingFunctorIntoIdempotentCompletion", IsCapCategory );
 DeclareAttribute( "SplittingOfIdempotent", IsCapCategoryMorphism );
 DeclareOperation( "SplittingOfIdempotent", [ IsCapCategory, IsCapCategoryMorphism ] );
 
+#! @Description
+#!  Extend $F:C\to D$ to the idempotent completion of $C$ by sending
+#!  $(X,e)$ to a chosen splitting of $F(e)$. The range must support
+#!  <C>SplittingOfIdempotent</C> on these idempotents. This realizes
+#!  the universal property of the completion for idempotent-complete
+#!  targets. The extension is unique up to natural isomorphism.
+#! @Arguments F
+#! @Returns a CAP functor
+DeclareAttribute( "ExtendFunctorFromIdempotentCompletion", IsCapFunctor );
+
+#! @Description
+#!  Send $F:C\to D$ to the functor between Karoubi envelopes taking
+#!  $(X,e)$ to $(F(X),F(e))$. No splittings in $D$ are needed.
+#! @Arguments F
+#! @Returns a CAP functor
+DeclareAttribute( "ExtendFunctorToIdempotentCompletions", IsCapFunctor );
+
 #! @Section Splitting the vertex of a matrix algebra
 #! @InsertChunk IdempotentCompletionOfMatrixAlgebra

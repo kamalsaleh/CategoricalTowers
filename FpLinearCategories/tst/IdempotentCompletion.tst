@@ -32,10 +32,15 @@ gap> check_karoubi := function ( k )
 >     Assert( 0, PreCompose( d.projection, d.inclusion ) = ApplyFunctor( emb, es[1] ) );
 >     B := AlgebroidFromDataTables( DataTablesOfLinearCategory( K, [ P ] ) );
 >     Assert( 0, Dimension( B ) = 1 );
+>     H := ExtendFunctorToIdempotentCompletions( IdentityFunctor( A ) );
+>     Assert( 0, ApplyFunctor( H, P ) = P and ApplyFunctor( H, b[1] ) = b[1] );
+>     H := ExtendFunctorFromIdempotentCompletion( emb );
+>     Assert( 0, ApplyFunctor( H, P ) = P and ApplyFunctor( H, b[1] ) = b[1] );
 > end;;
 gap> check_karoubi( HomalgFieldOfRationals( ) );
 gap> check_karoubi( HomalgRingOfIntegers( 2 ) );
 
+# The extension into rows takes an idempotent to its image.
 gap> C := CategoryOfRows( HomalgFieldOfRationals( ) );;
 gap> K := IdempotentCompletion( C );;
 gap> v := 2 / C;; e := PrimitiveIdempotentsOfObject( v )[1];;
@@ -43,6 +48,15 @@ gap> IsWellDefined( ObjectConstructor( K, [ v, e + e ] ) );
 false
 gap> P := ObjectConstructor( K, [ v, e ] );;
 gap> S := DirectSum( K, [ P, P ] );;
+gap> i := InjectionOfCofactorOfDirectSum( K, [ P, P ], 1 );;
+gap> p := ProjectionInFactorOfDirectSum( K, [ P, P ], 1 );;
+gap> G := ExtendFunctorFromIdempotentCompletion( IdentityFunctor( C ) );;
+gap> List( [ P, S ], X -> RankOfObject( ApplyFunctor( G, X ) ) );
+[ 1, 2 ]
+gap> PreCompose( ApplyFunctor( G, i ), ApplyFunctor( G, p ) ) = IdentityMorphism( ApplyFunctor( G, P ) );
+true
+gap> ApplyFunctor( G, PreCompose( p, i ) ) = PreCompose( ApplyFunctor( G, p ), ApplyFunctor( G, i ) );
+true
 gap> IsZeroForObjects( DirectSum( K, [] ) );
 true
 
