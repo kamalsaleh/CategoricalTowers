@@ -194,6 +194,15 @@ InstallMethod( AlgebroidFromDataTables,
     SetIsLinearCategoryOverCommutativeRingWithFinitelyGeneratedFreeExternalHoms( A, true );
     SetIsObjectFiniteCategory( A, true );
     
+    if HasIsFieldForHomalg( ring ) and IsFieldForHomalg( ring ) then
+        SetFilterObj( A, IsFpAlgebroidFromDataTablesOverField );
+        # The precompiled Hom structure uses dense lists where GaussForHomalg
+        # expects sparse matrices for lifts and syzygies over finite fields.
+        if IsHomalgInternalRingRep( ring ) and IsFFE( One( ring ) ) then
+            A!.compiler_hints.precompiled_towers := [];
+        fi;
+    fi;
+
     SetCategoryDatum( A, input_data );
     SetCommutativeSemiringOfLinearCategory( A, input_data[1] );
     SetUnderlyingQuiver( A, q );

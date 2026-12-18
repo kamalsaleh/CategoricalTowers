@@ -68,7 +68,7 @@ end );
 # Verify the candidate ideal before returning any result. Closure of J under
 # multiplication suffices since the other basis vectors are vertex identities.
 # A nilpotent ideal with quotient k^n is necessarily the Jacobson radical.
-InstallMethod( FP_LINEAR_CATEGORY_RADICAL_POWERS,
+InstallMethod( FP_LINEAR_CATEGORY_RADICAL_POWERS_OR_FAIL,
         [ IsFpAlgebroidFromDataTables ],
   function ( A )
     local k, indices, bases, dec, known, positions, radical, factors, powers,
@@ -84,7 +84,7 @@ InstallMethod( FP_LINEAR_CATEGORY_RADICAL_POWERS,
     known := HasIsAdmissibleAlgebroid( A ) and IsAdmissibleAlgebroid( A );
     positions := List( indices, i -> Position( dec[i][i], [] ) );
     if fail in positions then
-        Error( "a zero object cannot be a vertex of a split basic algebroid" );
+        return fail;
     fi;
 
     component := function ( i, j )
@@ -130,15 +130,36 @@ InstallMethod( FP_LINEAR_CATEGORY_RADICAL_POWERS,
         # Only diagonal components can fail closure.
         if not known and Length( powers ) = 1 and ForAny( indices, i ->
             not IsEmpty( FP_LINEAR_CATEGORY_COMPLEMENT( radical[i][i], next[i][i] ) ) ) then
-            Error( "the proposed radical is not closed under composition" );
+            return fail;
         fi;
         if dimension( next ) >= dimension( prev ) then
-            Error( "the radical candidate is not nilpotent: expected a split basic algebroid" );
+            return fail;
         fi;
         powers := Concatenation( powers, [ next ] );
         prev := next;
     od;
     return powers;
+end );
+
+InstallMethod( IsSplitBasicAlgebroid,
+        [ IsFpAlgebroidFromDataTables ],
+  function ( A )
+    if HasIsBasicAlgebroid( A ) and not IsBasicAlgebroid( A ) then
+        return false;
+    fi;
+    if not IsFieldForHomalg( CommutativeSemiringOfLinearCategory( A ) ) then
+        Error( "the coefficient ring must be a field" );
+    fi;
+    return ( HasIsAdmissibleAlgebroid( A ) and IsAdmissibleAlgebroid( A ) )
+           or FP_LINEAR_CATEGORY_RADICAL_POWERS_OR_FAIL( A ) <> fail;
+end );
+
+BindGlobal( "FP_LINEAR_CATEGORY_RADICAL_POWERS",
+  function ( A )
+    if not IsSplitBasicAlgebroid( A ) then
+        Error( "the radical computation requires a split basic algebroid" );
+    fi;
+    return FP_LINEAR_CATEGORY_RADICAL_POWERS_OR_FAIL( A );
 end );
 
 InstallMethod( RadicalOfLinearCategory,
