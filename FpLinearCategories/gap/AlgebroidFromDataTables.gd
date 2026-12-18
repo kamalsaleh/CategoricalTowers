@@ -93,8 +93,8 @@ DeclareCategory( "IsMorphismInFpAlgebroidFromDataTables",
 #!    the constructor raises an error otherwise.
 #!  * <A>data_tables</A>[6]: <C>true</C> or <C>false</C> if the admissibility of the algebroid is known, and <C>fail</C> otherwise.
 #!    When not <C>fail</C>, this value is used to set the property <C>IsAdmissibleAlgebroid</C> on the resulting algebroid.
-#!    An algebroid with a zero object is never admissible: if the data tables contain a zero object,
-#!    then the constructor sets <C>IsAdmissibleAlgebroid</C> to <C>false</C> and raises an error if this entry is <C>true</C>.
+#!    An algebroid with a zero object is never admissible:
+#!    the constructor raises an error if this entry is <C>true</C> although the data tables contain a zero object.
 #!  * <A>data_tables</A>[7]: a presentation of $A$ by defining linear relations among the generating morphisms, or <C>fail</C>.
 #!    The presentation is given in the output format of <C>SetOfDefiningLinearRelationsOfLinearCategory</C>, i.e.,
 #!    as a list of quadruples $[ s, t, [ c_1, \ldots, c_n ], [ w_1, \ldots, w_n ] ]$ where
@@ -326,6 +326,10 @@ DeclareAttribute( "AssociatedMorphismIntoAlgebroidAsObjectInPreSheavesCategory",
 #!  remain linear independent in the quotient category $C/\mathfrak{m}^2$;
 #!  (2) $\mathfrak{m}^i=0$ for some $i\in\mathbb{N}$,
 #!  where $\mathfrak{m}^i=$<C>PowerOfArrowIdeal</C>(<A>A</A>,$i$).
+#!  In particular, <A>A</A> is not admissible if it has a zero object or
+#!  if for some objects $s$ and $t$ the generating morphisms from $s$ to $t$, together with the identity morphism of $s$ if $s=t$,
+#!  are linearly dependent, e.g., if a generating morphism is zero or is a multiple of another generating morphism.
+#!  These cases are detected without computing the quotient category.
 #! @Arguments A, i
 #! @Returns a list
 DeclareProperty( "IsAdmissibleAlgebroid", IsFpAlgebroidFromDataTables );
