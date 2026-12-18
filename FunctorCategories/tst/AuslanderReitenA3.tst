@@ -17,4 +17,6 @@ gap> ForAll( [ 1 .. Length( tau ) ], r -> IsIsomorphism( isos[r] ) and
 >     not IsSplitEpimorphism( right[nonproj[r]] ) and
 >     IsZeroForMorphisms( C, PreCompose( C, left[r], right[nonproj[r]] ) ) );
 true
+gap> List( L, M -> IrreducibleMorphismsEndingIn( C, L, M ) ) = List( indices, incoming );
+true
 gap> STOP_TEST( "AuslanderReitenA3.tst", 1 );

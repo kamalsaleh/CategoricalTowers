@@ -12,3 +12,4 @@ ReadPackage( "FpLinearCategories", "gap/GabrielQuiver.gd" );
 ReadPackage( "FpLinearCategories", "gap/KrullSchmidt.gd" );
 ReadPackage( "FpLinearCategories", "gap/MoritaEquivalence.gd" );
 ReadPackage( "FpLinearCategories", "gap/IdempotentCompletion.gd" );
+ReadPackage( "FpLinearCategories", "gap/AuslanderReiten.gd" );
