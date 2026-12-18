@@ -10,6 +10,20 @@ BindGlobal( "FC_AR_COVER", function ( C, M )
     return EpimorphismFromProjectiveCoverObject( C, M );
 end );
 
+InstallMethodWithCache( AuslanderReitenTranslate, [ IsPreSheafCategory, IsObjectInPreSheafCategory ],
+  function ( C, M )
+    local A, u, d;
+
+    A := Source( C );
+    u := KernelEmbedding( C, FC_AR_COVER( C, M ) );
+    if IsZeroForObjects( C, Source( u ) ) then
+        return fail;
+    fi;
+    d := PreCompose( C, FC_AR_COVER( C, Source( u ) ), u );
+    return KernelObject( C, ApplyFunctor( NakayamaRightAdjoint( A ),
+        ApplyFunctor( IsbellLeftAdjoint( A ), d ) ) );
+end );
+
 # Representatives in Hom(Omega M,N) modulo maps extending to P_0.
 BindGlobal( "FC_AR_EXT_REPRESENTATIVES", function ( C, u, N )
     local restrictions, image;
@@ -39,6 +53,41 @@ InstallMethod( BasisOfExtOneByProjectiveCover,
     p := FC_AR_COVER( C, M );
     u := KernelEmbedding( C, p );
     return List( FC_AR_EXT_REPRESENTATIVES( C, u, N ), f -> FC_AR_PUSHOUT( C, p, u, f ) );
+end );
+
+InstallMethodWithCache( AlmostSplitSequenceEndingIn, [ IsPreSheafCategory, IsObjectInPreSheafCategory ],
+  function ( C, M )
+    local N, p, u, tables, B, radical, f, next;
+
+    N := AuslanderReitenTranslate( C, M );
+    if N = fail then
+        return fail;
+    fi;
+    p := FC_AR_COVER( C, M );
+    u := KernelEmbedding( C, p );
+    if not IsIndecomposable( M ) then
+        Error( "an almost split sequence must end in an indecomposable object" );
+    fi;
+    tables := DataTablesOfLinearCategory( C, [ N ] );
+    B := AlgebroidFromDataTables( tables );
+    if not IsSplitBasicAlgebroid( B ) then
+        Error( "expected an indecomposable translate with split residue field" );
+    fi;
+    radical := List( RadicalOfLinearCategory( B ), a -> tables[8].embedding_on_morphisms( N, a, N ) );
+
+    # Follow nonzero radical multiples into the socle of Ext^1(M,N).
+    # Nilpotence guarantees termination. Coliftability detects zero classes.
+    f := First( BasisOfExternalHom( C, Source( u ), N ), g -> not IsColiftable( C, u, g ) );
+    if f = fail then
+        Error( "no nonzero extension class for the given translate" );
+    fi;
+    while true do
+        next := First( radical, a -> not IsColiftable( C, u, PreCompose( C, f, a ) ) );
+        if next = fail then
+            return Immutable( FC_AR_PUSHOUT( C, p, u, f ) );
+        fi;
+        f := PreCompose( C, f, next );
+    od;
 end );
 
 InstallMethod( DimensionOfExtByProjectiveCovers,

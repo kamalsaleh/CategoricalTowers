@@ -3,6 +3,29 @@
 #! @Section Auslander-Reiten theory and extensions
 
 #! @Description
+#!  Compute $D\operatorname{Tr} M$ without a list of indecomposables.
+#!  For the minimal projective presentation $P_1\xrightarrow{d}P_0\to M$
+#!  take the kernel of $\nu(d)$, where $\nu$ is the Nakayama functor.
+#!  Return <K>fail</K> for projectives, as in the list-based operation.
+#!  The methods in this section use finite-dimensional presheaves over
+#!  an admissible algebroid over a field. Check <C>IsAdmissibleAlgebroid( A )</C>
+#!  before constructing <C>C := PreSheaves( A )</C> to install projective covers.
+#! @Arguments C, M
+#! @Returns a presheaf or fail
+DeclareOperation( "AuslanderReitenTranslate", [ IsPreSheafCategory, IsObjectInPreSheafCategory ] );
+
+#! @Description
+#!  For indecomposable <A>M</A> return the maps of the almost split sequence
+#!  ending in <A>M</A>, or <K>fail</K> for projectives. For $N=\tau M$,
+#!  find a nonzero class in the socle of $\operatorname{Ext}^1(M,N)$
+#!  under the action of $\operatorname{End}(N)$ by pushout.
+#!  This requires a split local endomorphism algebra and does not
+#!  require finite representation type.
+#! @Arguments C, M
+#! @Returns a pair of morphisms or fail
+DeclareOperation( "AlmostSplitSequenceEndingIn", [ IsPreSheafCategory, IsObjectInPreSheafCategory ] );
+
+#! @Description
 #!  Return representatives of a basis of $\operatorname{Ext}^1(M,N)$.
 #!  Each pair $[i,p]$ gives a short exact sequence
 #!  $0\to N\xrightarrow{i}E\xrightarrow{p}M\to 0$.
