@@ -27,6 +27,19 @@ ar := AlmostSplitSequenceEndingIn( C, S[3] );;
 [ dimvec( Source( ar[2] ) ), IsProjective( Source( ar[2] ) ), IsSplitEpimorphism( ar[2] ) ];
 #! [ [ 0, 1, 1 ], true, false ]
 #! @EndExample
+#! To discover all vertices start with the injectives and close under
+#! predecessors. A nonzero map from an omitted indecomposable into an
+#! injective would factor through arbitrarily long paths of radical maps
+#! among the discovered objects. When the search closes, the endomorphism
+#! algebra of their finite direct sum has nilpotent radical, ruling this out.
+#! @Example
+L := IndecomposableObjectsByAuslanderReiten( C );;
+SortedList( List( L, dimvec ) );
+#! [ [ 0, 0, 1 ], [ 0, 1, 0 ], [ 0, 1, 1 ], [ 1, 0, 0 ], [ 1, 1, 0 ] ]
+Q := AuslanderReitenQuiver( C );;
+[ NumberOfObjects( Q ), NumberOfMorphisms( Q ) ];
+#! [ 5, 4 ]
+#! @EndExample
 #! Compute the Ext matrices with the first argument indexing the rows.
 #! The two arrows occur in degree one and the defining relation in
 #! degree two. The projective dimensions of the simples are $0,1,2$.
