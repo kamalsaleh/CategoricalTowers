@@ -258,3 +258,32 @@ InstallMethod( SplittingOfIdempotent, [ IsCapCategory, IsCapCategoryMorphism ],
     fi;
     return rec( summand := Source( i ), inclusion := i, projection := p );
 end );
+
+InstallMethod( ExtendFunctorFromIdempotentCompletion, [ IsCapFunctor ],
+  function ( F )
+    local K, D, G, split;
+
+    K := IdempotentCompletion( SourceOfFunctor( F ) );
+    D := RangeOfFunctor( F );
+    G := CapFunctor( "Extension from the idempotent completion", K, D );
+    split := X -> SplittingOfIdempotent( ApplyFunctor( F, ObjectDatum( K, X )[2] ) );
+    AddObjectFunction( G, X -> split( X ).summand );
+    AddMorphismFunction( G, { S, f, T } -> PreCompose( D,
+        PreCompose( D, split( Source( f ) ).inclusion, ApplyFunctor( F, UnderlyingMorphism( f ) ) ),
+        split( Range( f ) ).projection ) );
+    return G;
+end );
+
+InstallMethod( ExtendFunctorToIdempotentCompletions, [ IsCapFunctor ],
+  function ( F )
+    local K, L, G;
+
+    K := IdempotentCompletion( SourceOfFunctor( F ) );
+    L := IdempotentCompletion( RangeOfFunctor( F ) );
+    G := CapFunctor( "Functor on idempotent completions", K, L );
+    AddObjectFunction( G, X -> ObjectConstructor( L, [ ApplyFunctor( F, ObjectDatum( K, X )[1] ),
+        ApplyFunctor( F, ObjectDatum( K, X )[2] ) ] ) );
+    AddMorphismFunction( G, { S, f, T } ->
+        MorphismConstructor( L, S, ApplyFunctor( F, UnderlyingMorphism( f ) ), T ) );
+    return G;
+end );
