@@ -50,4 +50,13 @@ DeclareAttribute( "MinimalPresentationOfAlgebroid", IsFpAlgebroidFromDataTables 
 #! @Returns a CAP functor
 DeclareAttribute( "RealizationFunctorOfMinimalPresentation", IsFpAlgebroidFromDataTables );
 
+#! @Description
+#!  Return the inverse of <C>RealizationFunctorOfMinimalPresentation</C>(<A>B</A>).
+#!  For <C>B := MinimalPresentationOfAlgebroid( A )</C>, this functor
+#!  sends each object of $A$ to the object of $B$ with the same index
+#!  and expresses morphisms in the chosen path bases of $B$.
+#! @Arguments B
+#! @Returns a CAP functor from the original algebroid to its minimal presentation
+DeclareAttribute( "InverseOfRealizationFunctorOfMinimalPresentation", IsFpAlgebroidFromDataTables );
+
 DeclareAttribute( "FP_LINEAR_CATEGORY_RADICAL_POWERS", IsFpAlgebroidFromDataTables );
