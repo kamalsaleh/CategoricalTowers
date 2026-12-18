@@ -3,8 +3,35 @@
 #! @Section The radical and the Gabriel quiver
 
 #! @Description
+#!  Test whether the objects are nonzero, pairwise non-isomorphic and have
+#!  local endomorphism algebras. Thus the given vertices must already
+#!  correspond to primitive idempotents. The residue division algebras
+#!  need not equal the coefficient field.
+#!  For nonsplit inputs the fallback uses GAP matrix algebras over internal
+#!  finite fields or the rationals. A general division algebra test for
+#!  noncommutative simple rational factors of dimension greater than four
+#!  is not provided. Undecided cases raise an error.
+#! @Arguments A
+#! @Returns a boolean
+DeclareProperty( "IsBasicAlgebroid", IsFpAlgebroidFromDataTables );
+
+#! @Description
+#!  Test whether <A>A</A> is basic and each residue division algebra is
+#!  the coefficient field $k$. Equivalently, modulo the radical each
+#!  vertex has endomorphism algebra $k$ and all other homs vanish.
+#!  Admissibility over a field implies this property.
+#! @Arguments A
+#! @Returns a boolean
+DeclareProperty( "IsSplitBasicAlgebroid", IsFpAlgebroidFromDataTables );
+
+# Admissibility also applies to data tables over general rings.
+DeclareFilter( "IsFpAlgebroidFromDataTablesOverField" );
+InstallTrueMethod( IsSplitBasicAlgebroid, IsFpAlgebroidFromDataTablesOverField and IsAdmissibleAlgebroid );
+InstallTrueMethod( IsBasicAlgebroid, IsSplitBasicAlgebroid );
+
+#! @Description
 #!  Return a basis of the Jacobson radical $J$ as a flat list of morphisms.
-#!  The operations in this section assume a finite-dimensional split basic
+#!  The radical and Gabriel quiver operations assume a finite-dimensional split basic
 #!  algebroid over a field, with one nonzero primitive object per isomorphism
 #!  class. Thus the quotient by $J$ has only scalar endomorphisms and zero
 #!  off-diagonal homs. The given presentation need not be admissible.
@@ -59,4 +86,4 @@ DeclareAttribute( "RealizationFunctorOfMinimalPresentation", IsFpAlgebroidFromDa
 #! @Returns a CAP functor from the original algebroid to its minimal presentation
 DeclareAttribute( "InverseOfRealizationFunctorOfMinimalPresentation", IsFpAlgebroidFromDataTables );
 
-DeclareAttribute( "FP_LINEAR_CATEGORY_RADICAL_POWERS", IsFpAlgebroidFromDataTables );
+DeclareAttribute( "FP_LINEAR_CATEGORY_RADICAL_POWERS_OR_FAIL", IsFpAlgebroidFromDataTables );
