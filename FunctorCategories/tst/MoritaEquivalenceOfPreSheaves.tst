@@ -2,7 +2,7 @@
 gap> LoadPackage( "FunctorCategories", false );;
 gap> START_TEST( "MoritaEquivalenceOfPreSheaves.tst" );
 gap> check_morita := function ( A )
->     local B, PA, PB, F, G, Y, Z, check_A, check_B, a, b;
+>     local B, PA, PB, F, G, unit, counit, Y, Z, check_A, check_B, a, b;
 >     B := BasicAlgebroid( A );
 >     PA := PreSheaves( A );
 >     PB := PreSheaves( B );
@@ -12,17 +12,27 @@ gap> check_morita := function ( A )
 >     Assert( 0, IsIdenticalObj( SourceOfFunctor( G ), PB ) and IsIdenticalObj( RangeOfFunctor( G ), PA ) );
 >     Assert( 0, not HasEmbeddingFunctorOfBasicAlgebroid( A ) );
 >     Assert( 0, not HasMoritaEquivalenceToBasicAlgebroid( A ) and not HasMoritaEquivalenceFromBasicAlgebroid( A ) );
+>     unit := M -> ApplyNaturalTransformation( UnitOfMoritaEquivalenceOfPreSheaves( A ), M );
+>     counit := N -> ApplyNaturalTransformation( CounitOfMoritaEquivalenceOfPreSheaves( A ), N );
 >     check_A := function ( f )
->         local M, g;
+>         local M, u, g;
 >         M := Source( f );
+>         u := unit( M );
 >         g := ApplyFunctor( F, f );
->         Assert( 0, IsWellDefined( g ) );
+>         Assert( 0, IsWellDefined( g ) and IsWellDefined( u ) and IsIsomorphism( u ) );
+>         Assert( 0, IsCongruentForMorphisms( PA, PreCompose( PA, u, ApplyFunctor( G, g ) ),
+>             PreCompose( PA, f, unit( Range( f ) ) ) ) );
+>         Assert( 0, IsOne( PreCompose( PB, ApplyFunctor( F, u ), counit( Source( g ) ) ) ) );
 >     end;
 >     check_B := function ( g )
->         local N, f;
+>         local N, c, f;
 >         N := Source( g );
+>         c := counit( N );
 >         f := ApplyFunctor( G, g );
->         Assert( 0, IsWellDefined( f ) );
+>         Assert( 0, IsWellDefined( f ) and IsWellDefined( c ) and IsIsomorphism( c ) );
+>         Assert( 0, IsCongruentForMorphisms( PB, PreCompose( PB, c, g ),
+>             PreCompose( PB, ApplyFunctor( F, f ), counit( Range( g ) ) ) ) );
+>         Assert( 0, IsOne( PreCompose( PA, unit( Source( f ) ), ApplyFunctor( G, c ) ) ) );
 >     end;
 >     Y := YonedaEmbeddingOfSourceCategory( PA );
 >     Z := YonedaEmbeddingOfSourceCategory( PB );
