@@ -148,5 +148,70 @@ InstallMethod( PrimitiveIdempotentsOfObject,
     return result;
 end );
 
+InstallMethod( KrullSchmidtDecomposition,
+        [ IsCapCategory, IsCapCategoryObject ],
+  function ( C, M )
+    local es, splittings;
+
+    es := PrimitiveIdempotentsOfObject( M );
+    splittings := List( es, SplittingOfIdempotent );
+    return rec( idempotents := es, summands := List( splittings, s -> s.summand ),
+                embeddings := List( splittings, s -> s.inclusion ),
+                projections := List( splittings, s -> s.projection ) );
+end );
+
+InstallMethod( IndecomposableSummands, [ IsCapCategory, IsCapCategoryObject ],
+  function ( C, M )
+    return KrullSchmidtDecomposition( M ).summands;
+end );
+
+InstallMethod( IsIndecomposable, [ IsCapCategory, IsCapCategoryObject ],
+  function ( C, M )
+    return Length( IndecomposableSummands( M ) ) = 1;
+end );
+
 InstallMethod( PrimitiveIdempotentsOfObject, [ IsCapCategoryObject ],
     M -> PrimitiveIdempotentsOfObject( CapCategory( M ), M ) );
+
+InstallMethod( KrullSchmidtDecomposition, [ IsCapCategoryObject ],
+    M -> KrullSchmidtDecomposition( CapCategory( M ), M ) );
+
+InstallMethod( IndecomposableSummands, [ IsCapCategoryObject ],
+    M -> IndecomposableSummands( CapCategory( M ), M ) );
+
+InstallMethod( IsIndecomposable, [ IsCapCategoryObject ],
+    M -> IsIndecomposable( CapCategory( M ), M ) );
+
+# In an additive closure a formal sum already comes with splitting maps.
+# A nonprimitive idempotent on a single entry need not split here.
+InstallMethod( IsIndecomposable, [ IsAdditiveClosureCategory, IsAdditiveClosureObject ],
+  function ( D, M )
+    local C;
+
+    C := UnderlyingCategory( D );
+    if CanCompute( C, "IsZeroForObjects" ) and
+       Number( ObjectList( M ), x -> not IsZeroForObjects( C, x ) ) > 1 then
+        return false;
+    fi;
+    TryNextMethod( );
+end );
+
+InstallMethod( KrullSchmidtDecomposition, [ IsAdditiveClosureCategory, IsAdditiveClosureObject ],
+  function ( D, M )
+    local objects, diagram, indices, embeddings, projections;
+
+    objects := ObjectList( M );
+    if Length( objects ) < 2 or not CanCompute( D, "IsZeroForObjects" ) then
+        TryNextMethod( );
+    fi;
+    diagram := List( objects, x -> ObjectConstructor( D, [ x ] ) );
+    indices := Filtered( [ 1 .. Length( diagram ) ], i -> not IsZeroForObjects( D, diagram[i] ) );
+    if not ForAll( indices, i -> Length( PrimitiveIdempotentsOfObject( diagram[i] ) ) = 1 ) then
+        TryNextMethod( );
+    fi;
+
+    embeddings := List( indices, i -> InjectionOfCofactorOfDirectSumWithGivenDirectSum( D, diagram, i, M ) );
+    projections := List( indices, i -> ProjectionInFactorOfDirectSumWithGivenDirectSum( D, diagram, i, M ) );
+    return rec( idempotents := ListN( projections, embeddings, { p, e } -> PreCompose( D, p, e ) ),
+                summands := diagram{indices}, embeddings := embeddings, projections := projections );
+end );
