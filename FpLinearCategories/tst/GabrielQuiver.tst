@@ -5,9 +5,23 @@ gap> START_TEST( "GabrielQuiver.tst" );
 
 # Check all hom dimensions, ranks, identities and composable basis pairs.
 gap> check_presentation := function ( A )
->     local B, F, objs, s, t, u, basis, images, d, f, g;
+>     local B, F, G, check_inverse, objs, s, t, u, basis, images, d, f, g;
 >     B := MinimalPresentationOfAlgebroid( A );
 >     F := RealizationFunctorOfMinimalPresentation( B );
+>     G := InverseOfRealizationFunctorOfMinimalPresentation( B );
+>     check_inverse := function ( C, U, V )
+>         local x, y, h;
+>         for x in SetOfObjects( C ) do
+>             Assert( 0, ApplyFunctor( V, ApplyFunctor( U, x ) ) = x );
+>             for y in SetOfObjects( C ) do
+>                 for h in Concatenation( BasisOfExternalHom( C, x, y ), [ ZeroMorphism( C, x, y ) ] ) do
+>                     Assert( 0, ApplyFunctor( V, ApplyFunctor( U, h ) ) = h );
+>                 od;
+>             od;
+>         od;
+>     end;
+>     check_inverse( A, G, F );
+>     check_inverse( B, F, G );
 >     objs := SetOfObjects( B );
 >     Assert( 0, IsAdmissibleAlgebroid( B ) );
 >     Assert( 0, Length( objs ) = Length( SetOfObjects( A ) ) );
@@ -65,6 +79,11 @@ gap> List( PowerOfRadicalOfLinearCategory( A, 2 ), CoefficientsList );
 [ [ 1, -2, 1 ] ]
 gap> check_presentation( A );
 gap> B := MinimalPresentationOfAlgebroid( A );;
+gap> G := InverseOfRealizationFunctorOfMinimalPresentation( B );;
+gap> CoefficientsList( ApplyFunctor( G, A.x ) );
+[ 1, 1, 0 ]
+gap> CoefficientsList( ApplyFunctor( G, PreCompose( A.x, A.x ) ) );
+[ 1, 2, 1 ]
 gap> SetOfDefiningLinearRelationsOfLinearCategory( B );
 [ [ 0, 0, [ 1 ], [ [ 0, 0, 0 ] ] ] ]
 gap> List( [ 0 .. 3 ], i -> Length( PowerOfRadicalOfLinearCategory( B, i ) ) );
@@ -101,4 +120,25 @@ gap> RadicalOfLinearCategory( A );
 gap> check_presentation( A );
 gap> q := FinQuiver( [ "Q", [ 0, [] ], [ 0, [], [], [] ] ] );;
 gap> check_presentation( AlgebroidFromDataTables( [ k, q, [], [], [] ] ) );
+
+# All nine positive-length paths were supplied as arrows, including composites.
+gap> L := k[PathCategory( FinQuiver( "q(u,v,w,z)[a:u->v,b:u->v,c:v->w,d:w->z]" ) )];;
+gap> A := AlgebroidFromDataTables( DataTablesOfLinearCategory( L, [ L.u, L.v, L.w, L.z ] ) );;
+gap> Length( SetOfGeneratingMorphisms( A ) );
+9
+gap> List( [ 0 .. 4 ], i -> Length( PowerOfRadicalOfLinearCategory( A, i ) ) );
+[ 13, 9, 5, 2, 0 ]
+gap> q := GabrielQuiver( A );;
+gap> [ IndicesOfSources( q ), IndicesOfTargets( q ) ];
+[ [ 1, 1, 2, 3 ], [ 2, 2, 3, 4 ] ]
+gap> check_presentation( A );
+gap> SetOfDefiningLinearRelationsOfLinearCategory( MinimalPresentationOfAlgebroid( A ) );
+[  ]
+
+# Isolated vertices and the empty quiver.
+gap> A := AlgebroidFromDataTables( DataTablesOfLinearCategory( L, [ L.u ] ) );;
+gap> RadicalOfLinearCategory( A );
+[  ]
+gap> check_presentation( A );
+gap> check_presentation( AlgebroidFromDataTables( DataTablesOfLinearCategory( L, [] ) ) );
 gap> STOP_TEST( "GabrielQuiver.tst", 1 );

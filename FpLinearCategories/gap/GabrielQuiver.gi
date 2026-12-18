@@ -196,17 +196,36 @@ InstallMethod( GabrielQuiver,
           List( arrows, f -> ObjectIndex( Target( f ) ) ), names ] ] );
 end );
 
+# Rows of M are the new basis in old coordinates, so x_new = x_old M^-1.
+BindGlobal( "FP_LINEAR_COORDINATES_IN_BASIS",
+  function ( k, basis )
+    local d, M, inverse;
+
+    d := Length( basis );
+    if d = 0 then
+        return f -> [];
+    fi;
+    M := HomalgMatrix( List( basis, CoefficientsList ), d, d, k );
+    inverse := EntriesOfHomalgMatrixAsListList( RightDivide( HomalgIdentityMatrix( d, k ), M ) );
+    return function ( f )
+        local x;
+
+        x := CoefficientsList( f );
+        return List( [ 1 .. d ], j -> Sum( [ 1 .. d ], i -> x[i] * inverse[i][j] ) );
+    end;
+end );
+
 InstallMethod( MinimalPresentationOfAlgebroid,
         [ IsFpAlgebroidFromDataTables ],
   function ( A )
     local k, objs, q, arrows, indices, sources, targets, incoming, path_bases,
           paths, words, inverse, coordinates,
-          post, pre, B;
+          post, pre, B, G;
 
     k := CommutativeSemiringOfLinearCategory( A );
     objs := SetOfObjects( A );
-    q := GabrielQuiver( A );
     arrows := MinimalSetOfGeneratingMorphisms( A );
+    q := GabrielQuiver( A );
     indices := [ 1 .. Length( arrows ) ];
     sources := IndicesOfSources( q );
     targets := IndicesOfTargets( q );
@@ -244,29 +263,20 @@ InstallMethod( MinimalPresentationOfAlgebroid,
         Error( "the chosen arrows do not generate the algebroid" );
     fi;
 
-    # Rows of M are the new basis in old coordinates, so x_new = x_old M^-1.
-    inverse := List( paths, row -> List( row, function ( basis )
-        local d, M;
-
-        d := Length( basis );
-        if d = 0 then
-            return [];
-        fi;
-        M := HomalgMatrix( List( basis, CoefficientsList ), d, d, k );
-        return EntriesOfHomalgMatrixAsListList( RightDivide( HomalgIdentityMatrix( d, k ), M ) );
-    end ) );
-    coordinates := function ( f )
-        local matrix, x;
-
-        matrix := inverse[ObjectIndex( Source( f ) )][ObjectIndex( Target( f ) )];
-        x := CoefficientsList( f );
-        return List( [ 1 .. Length( x ) ], j -> Sum( [ 1 .. Length( x ) ], i -> x[i] * matrix[i][j] ) );
-    end;
+    inverse := List( paths, row -> List( row, basis -> FP_LINEAR_COORDINATES_IN_BASIS( k, basis ) ) );
+    coordinates := f -> inverse[ObjectIndex( Source( f ) )][ObjectIndex( Target( f ) )]( f );
     post := List( paths, row -> List( indices, h ->
         List( row[sources[h]], f -> coordinates( PreCompose( A, f, arrows[h] ) ) ) ) );
     pre := List( [ 1 .. Length( objs ) ], j -> List( indices, h ->
         List( paths[targets[h]][j], f -> coordinates( PreCompose( A, arrows[h], f ) ) ) ) );
     B := AlgebroidFromDataTables( NTuple( 7, k, q, words, post, pre, true, fail ) );
     SetRealizationFunctorOfMinimalPresentation( B, CreateFunctor( B, objs, arrows, A ) );
+
+    # Reuse the same change of basis as the composition tables.
+    G := CapFunctor( "Inverse of the realization of the minimal presentation", A, B );
+    AddObjectFunction( G, X -> SetOfObjects( B )[ObjectIndex( X )] );
+    AddMorphismFunction( G, { s, f, t } -> MorphismConstructor( B, s, coordinates( f ), t ) );
+    SetInverseOfRealizationFunctorOfMinimalPresentation( B, G );
+
     return B;
 end );
