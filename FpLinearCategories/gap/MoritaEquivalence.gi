@@ -135,3 +135,73 @@ InstallMethod( EmbeddingFunctorOfBasicAlgebroidIntoIdempotentCompletion, [ IsFpA
     AddMorphismFunction( embedding, data.coordinates.embedding_on_morphisms );
     return embedding;
 end );
+
+InstallMethod( EmbeddingFunctorOfBasicAlgebroid, [ IsFpAlgebroidFromDataTables ],
+  function ( A )
+    local B, P, J, embedding;
+
+    B := BasicAlgebroid( A );
+    if IsIdenticalObj( A, B ) then
+        return PreCompose( InclusionFunctorInAdditiveClosure( A ),
+            EmbeddingFunctorIntoFreydCategory( AdditiveClosure( A ) ) );
+    fi;
+
+    # Retain the presentation by 1-e only for the Freyd realization.
+    P := FreydCategory( AdditiveClosure( A ) );
+    J := EmbeddingFunctorOfBasicAlgebroidIntoIdempotentCompletion( A );
+    embedding := CapFunctor( "Embedding of the basic projectives", B, P );
+    AddObjectFunction( embedding, function ( X )
+        local e;
+        e := ObjectDatum( ApplyFunctor( J, X ) )[2];
+        return ObjectConstructor( P, AsAdditiveClosureMorphism( IdentityMorphism( A, Source( e ) ) - e ) );
+    end );
+    AddMorphismFunction( embedding, { s, f, t } -> MorphismConstructor( P, s,
+        AsAdditiveClosureMorphism( UnderlyingMorphism( ApplyFunctor( J, f ) ) ), t ) );
+    return embedding;
+end );
+
+InstallMethod( MoritaEquivalenceToBasicAlgebroid, [ IsFpAlgebroidFromDataTables ],
+  function ( A )
+    local B, P, Q, decompose, forward;
+
+    B := BasicAlgebroid( A );
+    P := FreydCategory( AdditiveClosure( A ) );
+    if IsIdenticalObj( A, B ) then
+        return IdentityFunctor( P );
+    fi;
+    Q := FreydCategory( AdditiveClosure( B ) );
+    decompose := ExtendFunctorWithAdditiveRangeToFunctorFromAdditiveClosureOfSource(
+        FunctorToAdditiveClosureOfBasicAlgebroid( A ) );
+
+    # Extend from projectives to all finitely presented modules. In the
+    # forward direction the image of a relation is already a presentation.
+    forward := CapFunctor( "Morita equivalence to the basic algebroid", P, Q );
+    AddObjectFunction( forward, X -> ObjectConstructor( Q, ApplyFunctor( decompose, RelationMorphism( X ) ) ) );
+    AddMorphismFunction( forward, { s, f, t } ->
+        MorphismConstructor( Q, s, ApplyFunctor( decompose, UnderlyingMorphism( f ) ), t ) );
+
+    return forward;
+end );
+
+InstallMethod( MoritaEquivalenceFromBasicAlgebroid, [ IsFpAlgebroidFromDataTables ],
+  function ( A )
+    local B, P, Q, realize, backward;
+
+    B := BasicAlgebroid( A );
+    P := FreydCategory( AdditiveClosure( A ) );
+    if IsIdenticalObj( A, B ) then
+        return IdentityFunctor( P );
+    fi;
+    Q := FreydCategory( AdditiveClosure( B ) );
+    realize := ExtendFunctorWithAdditiveRangeToFunctorFromAdditiveClosureOfSource(
+        EmbeddingFunctorOfBasicAlgebroid( A ) );
+
+    # The chosen summands in P are themselves presented objects.
+    backward := CapFunctor( "Morita equivalence from the basic algebroid", Q, P );
+    AddObjectFunction( backward, X -> CokernelObject( P, ApplyFunctor( realize, RelationMorphism( X ) ) ) );
+    AddMorphismFunction( backward, { s, f, t } -> CokernelObjectFunctorialWithGivenCokernelObjects( P,
+        s, ApplyFunctor( realize, RelationMorphism( Source( f ) ) ),
+        ApplyFunctor( realize, UnderlyingMorphism( f ) ),
+        ApplyFunctor( realize, RelationMorphism( Target( f ) ) ), t ) );
+    return backward;
+end );
