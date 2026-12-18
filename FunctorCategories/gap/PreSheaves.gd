@@ -100,6 +100,22 @@ DeclareAttribute( "YonedaEmbeddingDataOfSourceCategory",
 DeclareAttribute( "YonedaEmbedding",
         IsCapCategory );
 
+#! @Arguments A
+#! @Returns a &CAP; functor
+#! @Description
+#! Extends the Yoneda embedding of a finitely presented linear category
+#! $A$ to a fully faithful functor from the idempotent completion of
+#! its additive closure to <C>PreSheaves</C>(<A>A</A>).
+#! It sends $(U,e)$ to the image of the idempotent induced by $e$
+#! on the finite direct sum of representables corresponding to $U$.
+#! Its essential image consists of the finitely generated projectives.
+#! The Yoneda embedding, finite direct sums and splittings of the
+#! induced idempotents must be computable.
+DeclareAttribute( "EmbeddingFunctorOfProjectivesIntoPreSheaves",
+        FilterIntersection( IsCapCategory, IsFinitelyPresentedLinearCategory ) );
+
+#! @InsertChunk ProjectivesInPreSheaves
+
 #! @Arguments PSh
 #! @Returns a &CAP; functor
 DeclareAttribute( "YonedaEmbeddingOfSourceCategory",
