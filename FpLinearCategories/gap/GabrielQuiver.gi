@@ -192,12 +192,31 @@ InstallMethod( FP_LINEAR_PRIMITIVE_RADICAL,
     return List( indices, i -> List( indices, j -> component( i, j ) ) );
 end );
 
-BindGlobal( "FP_LINEAR_CATEGORY_RADICAL_POWERS",
+# One representative per intermediate isomorphism class suffices for
+# products. Restore multiplicities only when returning the requested layer.
+InstallMethod( FP_LINEAR_PRIMITIVE_RADICAL_POWERS,
+        [ IsFpAlgebroidFromDataTables ],
   function ( A )
-    if not IsSplitBasicAlgebroid( A ) then
-        Error( "the radical computation requires a split basic algebroid" );
+    local radical, powers;
+
+    radical := FP_LINEAR_PRIMITIVE_RADICAL( A );
+    powers := FP_LINEAR_RADICAL_POWERS_FROM_BASIS( A, radical, radical, false );
+    if powers = fail then
+        Error( "the radical on primitive summands is not nilpotent" );
     fi;
-    return FP_LINEAR_CATEGORY_RADICAL_POWERS_OR_FAIL( A );
+    return powers;
+end );
+
+# For each pair of copies s,t transport the basis of the corresponding
+# block via X -> P_s -> P_t -> Y. Orthogonality makes the sum direct.
+BindGlobal( "FP_LINEAR_LIFT_RADICAL_LAYER",
+  function ( A, layer )
+    local parts, block;
+
+    parts := FP_LINEAR_PRIMITIVE_CLASSES( A ).parts;
+    block := { s, t } -> List( layer[s.index][t.index],
+        f -> PreCompose( A, PreCompose( A, s.projection, f ), t.inclusion ) );
+    return Concatenation( List( parts, s -> Concatenation( List( parts, t -> block( s, t ) ) ) ) );
 end );
 
 InstallMethod( RadicalOfLinearCategory,
@@ -215,8 +234,21 @@ InstallMethod( PowerOfRadicalOfLinearCategoryOp,
     if n = 0 then
         return Concatenation( List( BasesElements( A ), Concatenation ) );
     fi;
-    powers := FP_LINEAR_CATEGORY_RADICAL_POWERS( A );
-    return Concatenation( List( powers[Minimum( n, Length( powers ) )], Concatenation ) );
+    if IsSplitBasicAlgebroid( A ) then
+        powers := FP_LINEAR_CATEGORY_RADICAL_POWERS_OR_FAIL( A );
+        return Concatenation( List( powers[Minimum( n, Length( powers ) )], Concatenation ) );
+    fi;
+    if not IsSplitAlgebroid( A ) then
+        Error( "the radical computation requires a split algebroid" );
+    fi;
+    if n = 1 then
+        return FP_LINEAR_LIFT_RADICAL_LAYER( A, FP_LINEAR_PRIMITIVE_RADICAL( A ) );
+    fi;
+    powers := FP_LINEAR_PRIMITIVE_RADICAL_POWERS( A );
+    if n >= Length( powers ) then
+        return [];
+    fi;
+    return FP_LINEAR_LIFT_RADICAL_LAYER( A, powers[n] );
 end );
 
 InstallMethod( MinimalSetOfGeneratingMorphisms,
@@ -224,7 +256,10 @@ InstallMethod( MinimalSetOfGeneratingMorphisms,
   function ( A )
     local powers, radical, square;
 
-    powers := FP_LINEAR_CATEGORY_RADICAL_POWERS( A );
+    if not IsSplitBasicAlgebroid( A ) then
+        Error( "minimal generators require a split basic algebroid" );
+    fi;
+    powers := FP_LINEAR_CATEGORY_RADICAL_POWERS_OR_FAIL( A );
     if Length( powers ) = 1 then
         return [];
     fi;
