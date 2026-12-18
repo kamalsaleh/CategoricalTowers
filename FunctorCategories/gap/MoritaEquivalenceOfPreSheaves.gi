@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+InstallMethod( FUNCTOR_CATEGORIES_MORITA_DATA, [ IsFpAlgebroidFromDataTables ],
+  function ( A )
+    local data, B, PA, PB, U, V, F, G, vertices, reps, parts, embedding, on_vertices,
+          in_rows, restrict, summands, diagram, blocks;
+
+    data := FP_LINEAR_MORITA_DATA( A );
+    B := data.basic;
+    PA := PreSheaves( A );
+    if IsIdenticalObj( A, B ) then
+        F := IdentityFunctor( PA );
+        return rec( forward := F, backward := F );
+    fi;
+
+    PB := PreSheaves( B );
+    U := Target( PA );
+    V := Target( PB );
+    vertices := SetOfObjects( A );
+    reps := data.representatives;
+    parts := data.parts;
+    embedding := EmbeddingFunctorOfBasicAlgebroidIntoIdempotentCompletion( A );
+    on_vertices := FunctorToAdditiveClosureOfBasicAlgebroid( A );
+
+    # The canonical row categories can be distinct even over the same field.
+    in_rows := { W, f } -> MorphismConstructor( W, RankOfObject( Source( f ) ) / W,
+        UnderlyingMatrix( f ), RankOfObject( Range( f ) ) / W );
+
+    # Restrict the contravariant action of the underlying arrow to the two images.
+    restrict := function ( M, a )
+        local h, e, f;
+        h := UnderlyingMorphism( ApplyFunctor( embedding, a ) );
+        e := reps[ObjectIndex( Source( a ) )];
+        f := reps[ObjectIndex( Range( a ) )];
+        return in_rows( V, PreCompose( U, ImageEmbedding( U, M( f ) ),
+            PreCompose( U, M( h ), CoastrictionToImage( U, M( e ) ) ) ) );
+    end;
+    F := CapFunctor( "Morita equivalence to presheaves on the basic algebroid", PA, PB );
+    AddObjectFunction( F, M -> CreatePreSheafByValues( PB,
+        List( reps, e -> RankOfObject( ImageObject( U, M( e ) ) ) / V ),
+        List( SetOfGeneratingMorphisms( B ), a -> restrict( M, a ) ) ) );
+    AddMorphismFunction( F, { s, eta, t } -> CreatePreSheafMorphismByValues( PB, s,
+        List( reps, e -> in_rows( V, ImageObjectFunctorial( U,
+            Source( eta )( e ), eta( Source( e ) ), Range( eta )( e ) ) ) ), t ) );
+
+    # Extend contravariantly to matrices of maps between direct sums.
+    summands := x -> ObjectList( ApplyFunctor( on_vertices, x ) );
+    diagram := { N, x } -> List( summands( x ), b -> N( b ) );
+    blocks := function ( N, a )
+        local m;
+        m := ApplyFunctor( on_vertices, a );
+        return in_rows( U, MorphismBetweenDirectSums( V,
+            diagram( N, Range( a ) ), List( [ 1 .. NrCols( m ) ], j ->
+                List( [ 1 .. NrRows( m ) ], i -> N( m[i,j] ) ) ),
+            diagram( N, Source( a ) ) ) );
+    end;
+    G := CapFunctor( "Morita equivalence from presheaves on the basic algebroid", PB, PA );
+    AddObjectFunction( G, N -> CreatePreSheafByValues( PA,
+        List( vertices, x -> RankOfObject( DirectSum( V, diagram( N, x ) ) ) / U ),
+        List( SetOfGeneratingMorphisms( A ), a -> blocks( N, a ) ) ) );
+    AddMorphismFunction( G, { s, eta, t } -> CreatePreSheafMorphismByValues( PA, s,
+        List( vertices, x -> in_rows( U, DirectSumFunctorial( V,
+            diagram( Source( eta ), x ), List( summands( x ), b -> eta( b ) ),
+            diagram( Range( eta ), x ) ) ) ), t ) );
+    return rec( forward := F, backward := G );
+end );
+
+InstallMethod( MoritaEquivalenceToPreSheavesOfBasicAlgebroid, [ IsFpAlgebroidFromDataTables ],
+    A -> FUNCTOR_CATEGORIES_MORITA_DATA( A ).forward );
+
+InstallMethod( MoritaEquivalenceFromPreSheavesOfBasicAlgebroid, [ IsFpAlgebroidFromDataTables ],
+    A -> FUNCTOR_CATEGORIES_MORITA_DATA( A ).backward );
