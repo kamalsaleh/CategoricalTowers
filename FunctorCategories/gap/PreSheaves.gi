@@ -2935,6 +2935,33 @@ InstallMethod( YonedaEmbedding,
 end );
 
 ##
+InstallMethod( EmbeddingFunctorOfProjectivesIntoPreSheaves,
+        [ FilterIntersection( IsCapCategory, IsFinitelyPresentedLinearCategory ) ],
+
+  function ( A )
+    local sums, retracts, embedding;
+
+    sums := ExtendFunctorWithAdditiveRangeToFunctorFromAdditiveClosureOfSource( YonedaEmbedding( A ) );
+    retracts := ExtendFunctorFromIdempotentCompletion( sums );
+
+    embedding := CapFunctor( "Embedding of finitely generated projectives into presheaves",
+                         SourceOfFunctor( retracts ), RangeOfFunctor( retracts ) );
+
+    # The generic splitting does not record projectivity of the summand.
+    AddObjectFunction( embedding, function ( P )
+        local M;
+
+        M := ApplyFunctor( retracts, P );
+        SetIsProjective( M, true );
+        return M;
+    end );
+
+    AddMorphismFunction( embedding, FunctorMorphismOperation( retracts ) );
+
+    return embedding;
+end );
+
+##
 InstallMethod( ImageOfYonedaEmbeddingOfSource,
         [ IsPreSheafCategoryOfFpEnrichedCategory ],
   
