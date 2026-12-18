@@ -21,3 +21,4 @@ ReadPackage( "FpLinearCategories", "gap/IdempotentCompletion.gi" );
 ReadPackage( "FpLinearCategories", "gap/KrullSchmidt.gi" );
 ReadPackage( "FpLinearCategories", "gap/MoritaEquivalence.gi" );
 ReadPackage( "FpLinearCategories", "gap/RadicalFiltration.gi" );
+ReadPackage( "FpLinearCategories", "gap/AuslanderReiten.gi" );

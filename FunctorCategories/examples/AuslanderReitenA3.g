@@ -113,4 +113,15 @@ path := { i, j, k } -> PreCompose( C, arrow( [ i, j ] ), arrow( [ j, k ] ) );;
   IsZeroForMorphisms( C, path( 4, 2, 5 ) ) ];
 #! [ true, true, true, false ]
 #! @EndExample
+
+#! The following calls perform these steps directly from $C$ and $L$.
+#! @Example
+AR := AuslanderReitenQuiver( C, L );;
+[ IndicesOfSources( AR ), IndicesOfTargets( AR ) ];
+#! [ [ 1, 2, 4, 4, 5, 6 ], [ 4, 5, 2, 6, 3, 5 ] ]
+List( IrreducibleMorphismsEndingIn( C, L, L[5] ), f -> Position( L, Source( f ) ) );
+#! [ 2, 6 ]
+List( IrreducibleMorphismsStartingIn( C, L, L[4] ), f -> Position( L, Range( f ) ) );
+#! [ 2, 6 ]
+#! @EndExample
 #! @EndChunk
