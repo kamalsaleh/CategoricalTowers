@@ -114,3 +114,14 @@ InstallMethod( ProjectionOntoSemisimpleQuotient,
     end );
     return F;
 end );
+
+InstallMethod( AssociatedGradedAlgebroid,
+        [ IsFpAlgebroidFromDataTables ],
+  function ( A )
+    local G, homs;
+
+    G := FP_LINEAR_FROM_RADICAL_FILTRATION( A, true );
+    homs := FP_LINEAR_RADICAL_FILTRATION( A );
+    SetDegreesOfBasesElements( G, List( homs, row -> List( row, h -> List( h.basis, b -> b.degree ) ) ) );
+    return G;
+end );

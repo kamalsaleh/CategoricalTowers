@@ -161,4 +161,22 @@ DeclareAttribute( "SemisimpleQuotient", IsFpAlgebroidFromDataTables );
 #! @Returns a CAP functor
 DeclareAttribute( "ProjectionOntoSemisimpleQuotient", IsFpAlgebroidFromDataTables );
 
+#! @Description
+#!  Construct $\operatorname{gr}_J(A)=\bigoplus_{n\geq 0}J^n/J^{n+1}$.
+#!  For representatives $f\in J^p$ and $g\in J^q$ the product is the
+#!  class of $gf$ modulo $J^{p+q+1}$. The degree-zero subcategory is
+#!  isomorphic to <C>SemisimpleQuotient( A )</C>. Use
+#!  <C>DegreesOfBasesElements</C> on the result to read the grading.
+#! @Arguments A
+#! @Returns an algebroid from data tables
+DeclareAttribute( "AssociatedGradedAlgebroid", IsFpAlgebroidFromDataTables );
+
+#! @Description
+#!  For the result of <C>AssociatedGradedAlgebroid</C>, entry
+#!  <C>[i][j][r]</C> is the degree of the corresponding morphism in
+#!  <C>BasesElements</C>. Degrees start at zero.
+#! @Arguments G
+#! @Returns a nested list of integers
+DeclareAttribute( "DegreesOfBasesElements", IsFpAlgebroidFromDataTables );
+
 DeclareAttribute( "FP_LINEAR_RADICAL_FILTRATION", IsFpAlgebroidFromDataTables );
