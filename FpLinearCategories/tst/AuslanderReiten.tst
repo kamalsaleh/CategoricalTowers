@@ -11,4 +11,6 @@ gap> [ NumberOfObjects( Q ), NumberOfMorphisms( Q ) ];
 [ 1, 0 ]
 gap> [ IrreducibleMorphismsEndingIn( C, L, line ), IrreducibleMorphismsStartingIn( C, L, line ) ];
 [ [ ], [ ] ]
+gap> [ AlmostSplitSequenceEndingIn( C, L, line ), AuslanderReitenTranslate( C, L, line ), MeshRelations( C, L ) ];
+[ fail, fail, [ ] ]
 gap> STOP_TEST( "AuslanderReiten.tst", 1 );

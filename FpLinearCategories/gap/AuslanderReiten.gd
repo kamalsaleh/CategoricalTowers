@@ -51,3 +51,17 @@ DeclareOperation( "AlmostSplitSequenceEndingIn", [ IsCapCategory, IsDenseList, I
 #! @Arguments C, L, X
 #! @Returns an object or fail
 DeclareOperation( "AuslanderReitenTranslate", [ IsCapCategory, IsDenseList, IsCapCategoryObject ] );
+
+#! @Description
+#!  For abelian <A>C</A>, return one record per nonprojective vertex
+#!  in vertex order. The fields <C>source</C> and <C>target</C> are the
+#!  indices of $\tau X$ and $X$. Each entry of <C>terms</C> is a pair
+#!  consisting of a coefficient and a path of one-based arrow indices
+#!  in traversal order in <C>AuslanderReitenQuiver</C>.
+#!  The weighted sum of these paths vanishes in <A>C</A>.
+#!  Expanding the components of the kernel embedding in a path basis
+#!  retains higher radical terms if needed. The first coefficient is
+#!  normalized to one. The choice of representatives and bases matters.
+#! @Arguments C, L
+#! @Returns a list of records
+DeclareOperation( "MeshRelations", [ IsCapCategory, IsDenseList ] );

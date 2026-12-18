@@ -92,3 +92,45 @@ InstallMethod( AuslanderReitenTranslate, [ IsAbelianCategory, IsDenseList, IsCap
     fi;
     return Source( sequence[1] );
 end );
+
+InstallMethod( MeshRelations, [ IsAbelianCategory, IsDenseList ],
+  function ( C, L )
+    local objects, data, B, vertices, sources, targets, inverse, mesh;
+
+    objects := Immutable( L );
+    data := FP_LINEAR_AR_DATA( C, objects );
+    B := data.algebra;
+    vertices := SetOfObjects( B );
+    sources := IndicesOfSources( data.quiver );
+    targets := IndicesOfTargets( data.quiver );
+    inverse := InverseOfRealizationFunctorOfMinimalPresentation( MinimalPresentationOfAlgebroid( B ) );
+
+    mesh := function ( j )
+        local sequence, i, incoming, factors, expand, terms, scale;
+
+        sequence := FP_LINEAR_AR_SEQUENCE( C, objects, j );
+        if sequence = fail then
+            return fail;
+        fi;
+        i := FP_LINEAR_AR_INDEX( C, data, Source( sequence[1] ) );
+        incoming := Positions( targets, j );
+        factors := objects{sources{incoming}};
+        # Expand each component of the kernel map, then append the
+        # corresponding incoming arrow. Their sum is the zero composite.
+        expand := function ( r )
+            local a, m, leg, f;
+
+            a := incoming[r];
+            m := sources[a];
+            leg := PreCompose( C, sequence[1], ProjectionInFactorOfDirectSum( C, factors, r ) );
+            f := MorphismConstructor( B, vertices[i], data.coordinates.inverse_on_morphisms( i, leg, m ), vertices[m] );
+            return List( DecompositionIndicesOfMorphismInAlgebroid( ApplyFunctor( inverse, f ) ),
+                term -> [ term[1], Concatenation( term[2], [ a ] ) ] );
+        end;
+        terms := Concatenation( List( [ 1 .. Length( incoming ) ], expand ) );
+        scale := terms[1][1]^-1;
+        return rec( source := i, target := j,
+                    terms := List( terms, t -> [ scale * t[1], t[2] ] ) );
+    end;
+    return Filtered( List( [ 1 .. Length( objects ) ], mesh ), m -> m <> fail );
+end );

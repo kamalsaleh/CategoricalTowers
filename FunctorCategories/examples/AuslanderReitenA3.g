@@ -115,6 +115,8 @@ path := { i, j, k } -> PreCompose( C, arrow( [ i, j ] ), arrow( [ j, k ] ) );;
 #! @EndExample
 
 #! The following calls perform these steps directly from $C$ and $L$.
+#! The middle mesh ends at $L_5$. Its two paths have arrow indices
+#! $(3,2)$ and $(4,6)$ in traversal order.
 #! @Example
 AR := AuslanderReitenQuiver( C, L );;
 [ IndicesOfSources( AR ), IndicesOfTargets( AR ) ];
@@ -128,5 +130,7 @@ IsZeroForMorphisms( C, PreCompose( C, seq[1], seq[2] ) );
 #! true
 List( nonproj, j -> Position( L, AuslanderReitenTranslate( C, L, L[j] ) ) );
 #! [ 1, 2, 4 ]
+List( MeshRelations( C, L ), r -> r.terms );
+#! [ [ [ 1, [ 1, 3 ] ] ], [ [ 1, [ 2, 5 ] ] ], [ [ 1, [ 3, 2 ] ], [ -1, [ 4, 6 ] ] ] ]
 #! @EndExample
 #! @EndChunk
