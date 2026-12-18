@@ -144,3 +144,61 @@ BindGlobal( "FP_LINEAR_CORNER_REPRESENTATION",
         SolutionMat( rows, coordinates( PreCompose( A, c, b ) ) ) ) );
     return rec( rows := rows, matrices := matrices );
 end );
+
+# For a primitive e, evaluate the radical of the regular representation
+# at the corner unit e to recover a basis in the original endomorphism space.
+InstallMethod( FP_LINEAR_SPLIT_CORNER_RADICAL_OR_FAIL,
+        [ IsMorphismInFpAlgebroidFromDataTables ],
+  function ( e )
+    local A, k, X, basis, combine, corner, E, J, unit;
+
+    A := CapCategory( e );
+    k := CommutativeSemiringOfLinearCategory( A );
+    X := Source( e );
+    basis := BasisOfExternalHom( A, X, X );
+    combine := row -> LinearCombinationOfMorphisms( A, X, row, basis, X );
+    corner := FP_LINEAR_CORNER_REPRESENTATION( A, e, basis, CoefficientsList, combine );
+    if Length( corner.rows ) = 1 then
+        return [];
+    fi;
+    E := AlgebraWithOne( k!.ring, corner.matrices, "basis" );
+    J := RadicalOfAlgebra( E );
+    if Dimension( E ) - Dimension( J ) <> 1 then
+        return fail;
+    fi;
+    unit := SolutionMat( corner.rows, CoefficientsList( e ) );
+    return List( Basis( J ), m -> combine( unit * m * corner.rows ) );
+end );
+
+# Every simple factor occurs in at least one vertex corner. Passing to
+# primitive corners removes the matrix multiplicities and retains precisely
+# the residue division algebras. Repeated summands do not affect this test.
+InstallMethod( IsSplitAlgebroid,
+        [ IsFpAlgebroidFromDataTables ],
+  function ( A )
+    local k, split_vertex;
+
+    k := CommutativeSemiringOfLinearCategory( A );
+    if not IsFieldForHomalg( k ) then
+        Error( "the coefficient ring must be a field" );
+    fi;
+    if HasIsBasicAlgebroid( A ) and IsBasicAlgebroid( A ) then
+        return IsSplitBasicAlgebroid( A );
+    fi;
+    if not IsHomalgInternalRingRep( k ) or
+       not ( IsFinite( k!.ring ) or IsIdenticalObj( k!.ring, Rationals ) ) then
+        if IsSplitBasicAlgebroid( A ) then
+            return true;
+        fi;
+        Error( "testing nonbasic algebroids requires an internal finite field or the rationals" );
+    fi;
+
+    split_vertex := function ( X )
+        if Length( BasisOfExternalHom( A, X, X ) ) <= 1 then
+            return true;
+        fi;
+        return ForAll( PrimitiveIdempotentsOfObject( X ),
+            e -> FP_LINEAR_SPLIT_CORNER_RADICAL_OR_FAIL( e ) <> fail );
+    end;
+    return ForAll( SetOfObjects( A ), split_vertex );
+end );
