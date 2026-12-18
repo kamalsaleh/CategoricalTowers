@@ -131,3 +131,16 @@ InstallMethod( IsBasicAlgebroid,
     fi;
     return true;
 end );
+
+# Work inside e End(X) e. The regular action on this corner is faithful,
+# and evaluating a projector at the corner unit recovers its coordinates.
+BindGlobal( "FP_LINEAR_CORNER_REPRESENTATION",
+  function ( A, e, basis, coordinates, combine )
+    local rows, corner, matrices;
+
+    rows := BaseMat( List( basis, b -> coordinates( PreCompose( A, PreCompose( A, e, b ), e ) ) ) );
+    corner := List( rows, combine );
+    matrices := List( corner, b -> List( corner, c ->
+        SolutionMat( rows, coordinates( PreCompose( A, c, b ) ) ) ) );
+    return rec( rows := rows, matrices := matrices );
+end );
