@@ -3,6 +3,27 @@
 #! @Section The radical and the Gabriel quiver
 
 #! @Description
+#!  Test whether the associated finite-dimensional algebra $\Lambda$ is
+#!  split over the coefficient field $k$, i.e., whether
+#!  $\Lambda/\operatorname{rad}(\Lambda)$ is a product of full matrix
+#!  algebras over $k$. Matrix factors of any size are allowed.
+#!  A vertex $X$ is primitive if its identity is nonzero and cannot be
+#!  written as a sum of two nonzero orthogonal idempotents. For example,
+#!  the unique vertex of $M_2(k)$ is not primitive since
+#!  $1=E_{11}+E_{22}$, although the algebra is split.
+#!  For each primitive summand $e$ of a vertex identity, the corner
+#!  $E=e\operatorname{End}(X)e$ must satisfy
+#!  $\dim_k(E/\operatorname{rad}(E))=1$. The summands need only exist
+#!  in the idempotent completion. Zero vertices contribute no summands.
+#!  The general method uses <C>PrimitiveIdempotentsOfObject</C> over
+#!  internal finite fields and the rationals. Undecided decompositions
+#!  raise an error. For a known basic algebroid the method only needs
+#!  <C>IsSplitBasicAlgebroid</C>.
+#! @Arguments A
+#! @Returns a boolean
+DeclareProperty( "IsSplitAlgebroid", IsFpAlgebroidFromDataTables );
+
+#! @Description
 #!  Test whether the objects are nonzero, pairwise non-isomorphic and have
 #!  local endomorphism algebras. Thus the given vertices must already
 #!  correspond to primitive idempotents. The residue division algebras
@@ -28,6 +49,8 @@ DeclareProperty( "IsSplitBasicAlgebroid", IsFpAlgebroidFromDataTables );
 DeclareFilter( "IsFpAlgebroidFromDataTablesOverField" );
 InstallTrueMethod( IsSplitBasicAlgebroid, IsFpAlgebroidFromDataTablesOverField and IsAdmissibleAlgebroid );
 InstallTrueMethod( IsBasicAlgebroid, IsSplitBasicAlgebroid );
+InstallTrueMethod( IsSplitAlgebroid, IsSplitBasicAlgebroid );
+InstallTrueMethod( IsSplitBasicAlgebroid, IsBasicAlgebroid and IsSplitAlgebroid );
 
 #! @Description
 #!  Return a basis of the Jacobson radical $J$ as a flat list of morphisms.
@@ -88,3 +111,4 @@ DeclareAttribute( "InverseOfRealizationFunctorOfMinimalPresentation", IsFpAlgebr
 
 DeclareAttribute( "FP_LINEAR_CATEGORY_RADICAL_POWERS_OR_FAIL", IsFpAlgebroidFromDataTables );
 DeclareAttribute( "FP_LINEAR_PRIMITIVE_CLASSES", IsFpAlgebroidFromDataTables );
+DeclareAttribute( "FP_LINEAR_SPLIT_CORNER_RADICAL_OR_FAIL", IsMorphismInFpAlgebroidFromDataTables );

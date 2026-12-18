@@ -67,4 +67,44 @@ gap> properties( quaternion( 2, 3 ) );
 [ true, false ]
 gap> properties( quaternion( 1, 1 ) );
 [ false, false ]
+
+# Splitness allows matrix factors, repeated objects and zero objects.
+gap> for F in [ k, HomalgRingOfIntegers( 2 ) ] do
+>     C := CategoryOfRows( F );
+>     u := ObjectConstructor( C, 1 );
+>     v := ObjectConstructor( C, 2 );
+>     for L in [ [], [ ObjectConstructor( C, 0 ) ], [ u, u ], [ v ] ] do
+>         A := AlgebroidFromDataTables( DataTablesOfLinearCategory( C, L ) );
+>         Assert( 0, IsSplitAlgebroid( A ) );
+>         Assert( 0, IsSplitBasicAlgebroid( A ) = IsEmpty( L ) );
+>     od;
+>     Assert( 0, Length( PrimitiveIdempotentsOfObject( A.X1 ) ) = 2 );
+>     Assert( 0, IsSplitAlgebroid( BasicAlgebroid( A ) ) );
+> od;
+
+# Split basic implies split, including when admissibility is known.
+gap> A := quadratic( k, 0, 0, true );;
+gap> [ HasIsSplitAlgebroid( A ), IsSplitAlgebroid( A ) ];
+[ true, true ]
+gap> A := quadratic( k, -1, 2, false );;
+gap> [ IsSplitAlgebroid( A ), IsBasicAlgebroid( A ), IsSplitBasicAlgebroid( A ) ];
+[ true, true, true ]
+
+# Q x Q is split at one nonprimitive vertex. A proper residue extension
+# remains nonsplit even when the vertex has several primitive summands.
+gap> A := quadratic( k, 0, 1, fail );;
+gap> [ IsBasicAlgebroid( A ), IsSplitAlgebroid( A ) ];
+[ false, true ]
+gap> m := [ [0,1,0], [0,0,1], [0,-1,0] ];;
+gap> A := AlgebroidFromDataTables( [ k, "q(u)[x:u->u]", [ [ [ [], [1], [1,1] ] ] ], [ [ m ] ], [ [ m ] ] ] );;
+gap> [ IsSplitAlgebroid( A ), IsBasicAlgebroid( A ) ];
+[ false, false ]
+gap> A := quadratic( k, -1, 0, fail );;
+gap> [ IsBasicAlgebroid( A ), IsSplitAlgebroid( A ) ];
+[ true, false ]
+gap> IsSplitAlgebroid( quadratic( HomalgRingOfIntegers( 2 ), 1, 1, fail ) );
+false
+gap> List( [ quaternion( -1, -1 ), quaternion( 1, 1 ) ], IsSplitAlgebroid );
+[ false, true ]
+
 gap> STOP_TEST( "BasicAlgebroids.tst", 1 );
