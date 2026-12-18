@@ -17,6 +17,16 @@ dimvec := M -> List( SetOfObjects( A ), x -> RankOfObject( M( x ) ) );;
 List( S, dimvec );
 #! [ [ 1, 0, 0 ], [ 0, 1, 0 ], [ 0, 0, 1 ] ]
 #! @EndExample
+#! We can translate an individual module before enumerating the
+#! indecomposables. For $S_3$ we obtain $\tau S_3\cong S_2$.
+#! The middle term of its almost split sequence is the projective $P_3$.
+#! @Example
+dimvec( AuslanderReitenTranslate( C, S[3] ) );
+#! [ 0, 1, 0 ]
+ar := AlmostSplitSequenceEndingIn( C, S[3] );;
+[ dimvec( Source( ar[2] ) ), IsProjective( Source( ar[2] ) ), IsSplitEpimorphism( ar[2] ) ];
+#! [ [ 0, 1, 1 ], true, false ]
+#! @EndExample
 #! Compute the Ext matrices with the first argument indexing the rows.
 #! The two arrows occur in degree one and the defining relation in
 #! degree two. The projective dimensions of the simples are $0,1,2$.
