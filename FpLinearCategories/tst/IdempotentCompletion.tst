@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+gap> LoadPackage( "FpLinearCategories", false );;
+gap> START_TEST( "IdempotentCompletion.tst" );
+
+# M_2(k) has one vertex. Its two primitive projectors split formally.
+gap> check_karoubi := function ( k )
+>     local C, A, K, emb, U, X, es, P, Q, b, d, B, H, L, V, parts;
+>     C := CategoryOfRows( k );
+>     A := AlgebroidFromDataTables( DataTablesOfLinearCategory( C, [ 2 / C ] ) );
+>     X := A.X1;
+>     K := IdempotentCompletion( A );
+>     emb := EmbeddingFunctorIntoIdempotentCompletion( A );
+>     Assert( 0, IsIdenticalObj( RangeOfFunctor( emb ), K ) );
+>     U := ApplyFunctor( emb, X );
+>     es := PrimitiveIdempotentsOfObject( X );
+>     P := ObjectConstructor( K, [ X, es[1] ] );
+>     Q := ObjectConstructor( K, [ X, es[2] ] );
+>     Assert( 0, IsWellDefined( P ) and IsWellDefined( Q ) and P <> Q );
+>     Assert( 0, ObjectDatum( K, P ) = [ X, es[1] ] );
+>     Assert( 0, MorphismDatum( K, IdentityMorphism( P ) ) = es[1] );
+>     Assert( 0, not IsWellDefined( MorphismConstructor( K, P, IdentityMorphism( X ), P ) ) );
+>     Assert( 0, IsZeroForObjects( ZeroObject( K ) ) );
+>     d := SplittingOfIdempotent( ApplyFunctor( emb, es[1] ) );
+>     Assert( 0, d.summand = P and IsWellDefined( d.projection ) and IsWellDefined( d.inclusion ) );
+>     Assert( 0, PreCompose( d.inclusion, d.projection ) = IdentityMorphism( P ) );
+>     Assert( 0, PreCompose( d.projection, d.inclusion ) = ApplyFunctor( emb, es[1] ) );
+> end;;
+gap> check_karoubi( HomalgFieldOfRationals( ) );
+gap> check_karoubi( HomalgRingOfIntegers( 2 ) );
+
+gap> C := CategoryOfRows( HomalgFieldOfRationals( ) );;
+gap> K := IdempotentCompletion( C );;
+gap> v := 2 / C;; e := PrimitiveIdempotentsOfObject( v )[1];;
+gap> IsWellDefined( ObjectConstructor( K, [ v, e + e ] ) );
+false
+gap> P := ObjectConstructor( K, [ v, e ] );;
+gap> S := DirectSum( K, [ P, P ] );;
+gap> IsZeroForObjects( DirectSum( K, [] ) );
+true
+
+# The underlying construction also applies to ordinary categories.
+gap> R := PathCategory( FinQuiver( "q(u,v)[a:u->v]" ) );;
+gap> F := EmbeddingFunctorIntoIdempotentCompletion( R );;
+gap> IsWellDefined( ApplyFunctor( F, R.a ) );
+true
+gap> STOP_TEST( "IdempotentCompletion.tst", 1 );

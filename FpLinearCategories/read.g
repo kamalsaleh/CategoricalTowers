@@ -17,4 +17,5 @@ ReadPackage( "FpLinearCategories", "gap/DataTablesOfLinearCategories.gi" );
 ReadPackage( "FpLinearCategories", "gap/Tools.gi");
 ReadPackage( "FpLinearCategories", "gap/GabrielQuiver.gi" );
 ReadPackage( "FpLinearCategories", "gap/BasicAlgebroids.gi" );
+ReadPackage( "FpLinearCategories", "gap/IdempotentCompletion.gi" );
 ReadPackage( "FpLinearCategories", "gap/KrullSchmidt.gi" );
