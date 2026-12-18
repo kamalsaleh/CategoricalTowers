@@ -54,13 +54,11 @@ InstallTrueMethod( IsSplitBasicAlgebroid, IsBasicAlgebroid and IsSplitAlgebroid 
 
 #! @Description
 #!  Return a basis of the Jacobson radical $J$ as a flat list of morphisms.
-#!  The input must be a finite-dimensional split algebroid over a field.
-#!  The given presentation need not be admissible. For nonbasic input
-#!  the method uses <C>PrimitiveIdempotentsOfObject</C> over internal
-#!  finite fields or the rationals. It computes the radical on one
-#!  representative of each isomorphism class of primitive summands.
-#!  All copies are restored in the original Hom-spaces. In particular,
-#!  isomorphisms between repeated nonzero objects do not belong to the radical.
+#!  The general method works over internal finite fields and the rationals
+#!  without assuming splitness or admissibility. It computes the radicals
+#!  of the endomorphism algebras and solves the linear conditions
+#!  $gf\in\operatorname{rad}\operatorname{End}(X)$ for every $g:Y\to X$.
+#!  For known split input the method can instead use primitive summands.
 #!  When the characteristic divides an endomorphism dimension, extracting
 #!  a scalar may require inverse Frobenius (supported for GAP finite field elements).
 #! @Arguments A
@@ -134,3 +132,16 @@ DeclareAttribute( "FP_LINEAR_PRIMITIVE_CLASSES", IsFpAlgebroidFromDataTables );
 DeclareAttribute( "FP_LINEAR_SPLIT_CORNER_RADICAL_OR_FAIL", IsMorphismInFpAlgebroidFromDataTables );
 DeclareAttribute( "FP_LINEAR_PRIMITIVE_RADICAL", IsFpAlgebroidFromDataTables );
 DeclareAttribute( "FP_LINEAR_PRIMITIVE_RADICAL_POWERS", IsFpAlgebroidFromDataTables );
+
+DeclareAttribute( "FP_LINEAR_GENERAL_RADICAL_POWERS", IsFpAlgebroidFromDataTables );
+
+#! @Section The radical filtration
+
+#! @Description
+#!  Return the least integer $n\geq 0$ such that $J^n=0$, where
+#!  $J$ is the Jacobson radical of <A>A</A> and $J^0$ is the entire
+#!  algebroid. The zero algebroid has length zero and every nonzero
+#!  semisimple algebroid has length one.
+#! @Arguments A
+#! @Returns an integer
+DeclareAttribute( "LoewyLength", IsFpAlgebroidFromDataTables );
