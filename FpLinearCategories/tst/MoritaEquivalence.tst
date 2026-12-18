@@ -36,16 +36,40 @@ gap> check_matrix := function ( k )
 >     B := BasicAlgebroid( A );
 >     check_corners( A );
 >     Assert( 0, not HasFreydCategory( AdditiveClosure( A ) ) and not HasFreydCategory( AdditiveClosure( B ) ) );
+>     Assert( 0, not HasMoritaEquivalenceToBasicAlgebroid( A ) and not HasMoritaEquivalenceFromBasicAlgebroid( A ) );
 >     Assert( 0, IsBasicAlgebroid( B ) and Dimension( B ) = 1 );
 >     Assert( 0, IsIdenticalObj( BasicAlgebroid( B ), B ) );
 >     D := FunctorToAdditiveClosureOfBasicAlgebroid( A );
+>     E := EmbeddingFunctorOfBasicAlgebroid( A );
 >     Assert( 0, ObjectList( ApplyFunctor( D, A.X1 ) ) = [ B.X1, B.X1 ] );
+>     Assert( 0, IsWellDefined( ApplyFunctor( E, B.X1 ) ) );
 >     for a in BasisOfExternalHom( A, A.X1, A.X1 ) do
 >         for b in BasisOfExternalHom( A, A.X1, A.X1 ) do
 >             Assert( 0, ApplyFunctor( D, PreCompose( a, b ) ) =
 >                 PreCompose( ApplyFunctor( D, a ), ApplyFunctor( D, b ) ) );
 >         od;
 >     od;
+>     F := MoritaEquivalenceToBasicAlgebroid( A );
+>     G := MoritaEquivalenceFromBasicAlgebroid( A );
+>     P := FreydCategory( AdditiveClosure( A ) );
+>     Q := FreydCategory( AdditiveClosure( B ) );
+>     Assert( 0, IsIdenticalObj( SourceOfFunctor( F ), P ) and IsIdenticalObj( RangeOfFunctor( F ), Q ) );
+>     Assert( 0, IsIdenticalObj( SourceOfFunctor( G ), Q ) and IsIdenticalObj( RangeOfFunctor( G ), P ) );
+>     x := AsFreydCategoryObject( AsAdditiveClosureObject( A.X1 ) );
+>     y := ApplyFunctor( F, x );
+>     z := ApplyFunctor( G, y );
+>     Assert( 0, IsWellDefined( y ) and IsWellDefined( z ) );
+>     f := AsFreydCategoryMorphism( AsAdditiveClosureMorphism( A.g1 ) );
+>     g := ApplyFunctor( G, ApplyFunctor( F, f ) );
+>     Assert( 0, IsWellDefined( g ) and not IsZeroForMorphisms( g ) );
+>     Assert( 0, IsZeroForMorphisms( PreCompose( g, g ) ) );
+>     if Characteristic( k ) = 0 then
+>         a := BasisOfExternalHom( P, x, z );
+>         Assert( 0, Length( a ) = 4 );
+>         Assert( 0, ForAny( Combinations( [1..4], 2 ), pair -> IsIsomorphism( Sum( a{pair} ) ) ) );
+>         b := AsFreydCategoryObject( AsAdditiveClosureObject( B.X1 ) );
+>         Assert( 0, ForAny( BasisOfExternalHom( Q, b, ApplyFunctor( F, ApplyFunctor( G, b ) ) ), IsIsomorphism ) );
+>     fi;
 > end;;
 gap> k := HomalgFieldOfRationals( );;
 gap> check_matrix( k );
@@ -76,6 +100,14 @@ gap> B := BasicAlgebroid( A );;
 gap> check_corners( A );
 gap> [ Dimension( B ), Length( SetOfObjects( B ) ) ];
 [ 2, 1 ]
+gap> F := MoritaEquivalenceToBasicAlgebroid( A );;
+gap> G := MoritaEquivalenceFromBasicAlgebroid( A );;
+gap> x := FreydCategoryObject( AsAdditiveClosureMorphism( A.g1 ) );;
+gap> z := ApplyFunctor( G, ApplyFunctor( F, x ) );;
+gap> List( BasisOfExternalHom( x, z ), IsIsomorphism );
+[ true ]
+gap> IsCongruentForMorphisms( IdentityMorphism( z ), ApplyFunctor( G, ApplyFunctor( F, IdentityMorphism( x ) ) ) );
+true
 
 # Zero objects disappear. Already basic nonsplit algebroids are preserved.
 gap> C := CategoryOfRows( k );;

@@ -18,6 +18,24 @@
 #! @Returns an algebroid from data tables
 DeclareAttribute( "BasicAlgebroid", IsFpAlgebroidFromDataTables );
 
+#! @Description
+#!  For $B=$<C>BasicAlgebroid( A )</C>, return the equivalence from
+#!  <C>FreydCategory( AdditiveClosure( A ) )</C> to
+#!  <C>FreydCategory( AdditiveClosure( B ) )</C> on finitely presented
+#!  right modules. Each representable is sent to the direct sum specified
+#!  by its decomposition, including multiplicities.
+#! @Arguments A
+#! @Returns a CAP functor
+DeclareAttribute( "MoritaEquivalenceToBasicAlgebroid", IsFpAlgebroidFromDataTables );
+
+#! @Description
+#!  Return the quasi-inverse of <C>MoritaEquivalenceToBasicAlgebroid( A )</C>.
+#!  On projectives it sends each vertex of the basic algebroid to the
+#!  corresponding indecomposable summand of a representable of <A>A</A>.
+#! @Arguments A
+#! @Returns a CAP functor
+DeclareAttribute( "MoritaEquivalenceFromBasicAlgebroid", IsFpAlgebroidFromDataTables );
+
 DeclareAttribute( "FP_LINEAR_MORITA_DATA", IsFpAlgebroidFromDataTables );
 
 #! @Description
@@ -35,3 +53,10 @@ DeclareAttribute( "FunctorToAdditiveClosureOfBasicAlgebroid", IsFpAlgebroidFromD
 #! @Arguments A
 #! @Returns a CAP functor
 DeclareAttribute( "EmbeddingFunctorOfBasicAlgebroidIntoIdempotentCompletion", IsFpAlgebroidFromDataTables );
+
+#! @Description
+#!  Embed <C>BasicAlgebroid( A )</C> into <C>FreydCategory( AdditiveClosure( A ) )</C>
+#!  as the chosen indecomposable projectives.
+#! @Arguments A
+#! @Returns a CAP functor
+DeclareAttribute( "EmbeddingFunctorOfBasicAlgebroid", IsFpAlgebroidFromDataTables );
