@@ -22,4 +22,18 @@ DeclareAttribute( "MoritaEquivalenceToPreSheavesOfBasicAlgebroid", IsFpAlgebroid
 #! @Returns a CAP functor
 DeclareAttribute( "MoritaEquivalenceFromPreSheavesOfBasicAlgebroid", IsFpAlgebroidFromDataTables );
 
+#! @Description
+#!  Return the natural isomorphism from the identity on
+#!  <C>PreSheaves( A )</C> to $G F$ induced by the chosen decompositions.
+#! @Arguments A
+#! @Returns a CAP natural transformation
+DeclareAttribute( "UnitOfMoritaEquivalenceOfPreSheaves", IsFpAlgebroidFromDataTables );
+
+#! @Description
+#!  Return the natural isomorphism from $F G$ to the identity on
+#!  <C>PreSheaves( BasicAlgebroid( A ) )</C>.
+#! @Arguments A
+#! @Returns a CAP natural transformation
+DeclareAttribute( "CounitOfMoritaEquivalenceOfPreSheaves", IsFpAlgebroidFromDataTables );
+
 DeclareAttribute( "FUNCTOR_CATEGORIES_MORITA_DATA", IsFpAlgebroidFromDataTables );
