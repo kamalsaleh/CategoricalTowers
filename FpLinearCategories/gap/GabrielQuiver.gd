@@ -145,3 +145,20 @@ DeclareAttribute( "FP_LINEAR_GENERAL_RADICAL_POWERS", IsFpAlgebroidFromDataTable
 #! @Arguments A
 #! @Returns an integer
 DeclareAttribute( "LoewyLength", IsFpAlgebroidFromDataTables );
+
+#! @Description
+#!  Construct $A/J$ over the original coefficient field, preserving
+#!  object indices, including repeated and zero objects. Each Hom-space
+#!  has a basis of classes of morphisms complementary to the radical.
+#! @Arguments A
+#! @Returns an algebroid from data tables
+DeclareAttribute( "SemisimpleQuotient", IsFpAlgebroidFromDataTables );
+
+#! @Description
+#!  Return the canonical projection from <A>A</A> to
+#!  <C>SemisimpleQuotient( A )</C>. Its kernel on each Hom-space is $J(X,Y)$.
+#! @Arguments A
+#! @Returns a CAP functor
+DeclareAttribute( "ProjectionOntoSemisimpleQuotient", IsFpAlgebroidFromDataTables );
+
+DeclareAttribute( "FP_LINEAR_RADICAL_FILTRATION", IsFpAlgebroidFromDataTables );
