@@ -45,4 +45,29 @@ DeclareOperation( "BasisOfExtOneByProjectiveCover",
 DeclareOperation( "DimensionOfExtByProjectiveCovers",
     [ IsPreSheafCategory, IsObjectInPreSheafCategory, IsObjectInPreSheafCategory, IsInt ] );
 
+#! @Description
+#!  Starting from the indecomposable injectives, repeatedly take
+#!  indecomposable summands of the middle terms of almost split
+#!  sequences. For projectives use their radicals instead.
+#!  Isomorphism classes are compared using Hom-bases after filtering by
+#!  dimension vector. The computation requires split indecomposables
+#!  and the field support of the Krull-Schmidt implementation.
+#!  The unbounded form assumes finite representation type and may run
+#!  forever otherwise. With a positive integer bound, return <K>fail</K>
+#!  if the number of discovered classes exceeds it. This does not decide
+#!  whether the category is representation-infinite.
+#! @Arguments C[, limit]
+#! @Returns a list of presheaves or fail
+DeclareAttribute( "IndecomposableObjectsByAuslanderReiten", IsPreSheafCategory );
+DeclareOperation( "IndecomposableObjectsByAuslanderReiten", [ IsPreSheafCategory, IsPosInt ] );
+
+#! @Description
+#!  Compute the quiver in split finite representation type using
+#!  <C>IndecomposableObjectsByAuslanderReiten( C )</C> for the vertex order.
+#!  If finiteness is unknown, first use the bounded search and pass
+#!  a successful result to the two-argument version.
+#! @Arguments C
+#! @Returns a finite quiver
+DeclareOperation( "AuslanderReitenQuiver", [ IsPreSheafCategory ] );
+
 #! @InsertChunk AuslanderReitenAndExt
