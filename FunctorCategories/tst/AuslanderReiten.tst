@@ -16,6 +16,13 @@ gap> check_truncated := function ( k )
 >     Q := AuslanderReitenQuiver( C, L );
 >     Assert( 0, IndicesOfSources( Q ) = [ 1, 2, 2, 3 ] and IndicesOfTargets( Q ) = [ 2, 1, 3, 2 ] );
 >     Assert( 0, List( L, X -> Length( IrreducibleMorphismsEndingIn( C, L, X ) ) ) = [ 1, 2, 1 ] );
+>     for X in L{[ 1, 2 ]} do
+>         seq := AlmostSplitSequenceEndingIn( C, L, X );
+>         Assert( 0, Source( seq[1] ) = X and Range( seq[2] ) = X and AuslanderReitenTranslate( C, L, X ) = X );
+>         Assert( 0, IsMonomorphism( seq[1] ) and IsEpimorphism( seq[2] ) and not IsSplitEpimorphism( seq[2] ) );
+>         Assert( 0, IsZeroForMorphisms( C, PreCompose( C, seq[1], seq[2] ) ) );
+>     od;
+>     Assert( 0, AlmostSplitSequenceEndingIn( C, L, P ) = fail and AuslanderReitenTranslate( C, L, P ) = fail );
 >     L := Permuted( L, (1,2) );
 >     Assert( 0, Length( IrreducibleMorphismsStartingIn( C, L, L[1] ) ) = 2 );
 > end;;

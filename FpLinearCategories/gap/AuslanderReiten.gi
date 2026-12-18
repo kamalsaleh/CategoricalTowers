@@ -47,3 +47,48 @@ InstallMethod( IrreducibleMorphismsStartingIn, [ IsCapCategory, IsDenseList, IsC
     data := FP_LINEAR_AR_DATA( C, Immutable( L ) );
     return data.maps{Positions( IndicesOfSources( data.quiver ), FP_LINEAR_AR_INDEX( C, data, X ) )};
 end );
+
+InstallMethodWithCache( FP_LINEAR_AR_SEQUENCE, [ IsCapCategory, IsDenseList, IsPosInt ],
+  function ( C, L, j )
+    local incoming, p, u, X, iso;
+
+    incoming := IrreducibleMorphismsEndingIn( C, L, L[j] );
+    if IsEmpty( incoming ) then
+        return fail;
+    fi;
+    p := UniversalMorphismFromDirectSum( C, List( incoming, Source ), L[j], incoming );
+    if not IsEpimorphism( C, p ) then
+        return fail;
+    fi;
+    u := KernelEmbedding( C, p );
+
+    # For isomorphic indecomposables the non-isomorphisms form a proper
+    # subspace, so some basis element must be an isomorphism.
+    for X in L do
+        iso := First( BasisOfExternalHom( C, X, Source( u ) ), f -> IsIsomorphism( C, f ) );
+        if iso <> fail then
+            return Immutable( [ PreCompose( C, iso, u ), p ] );
+        fi;
+    od;
+    Error( "no representative of the kernel found; check completeness of the list" );
+end );
+
+InstallMethod( AlmostSplitSequenceEndingIn, [ IsAbelianCategory, IsDenseList, IsCapCategoryObject ],
+  function ( C, L, X )
+    local objects, data;
+
+    objects := Immutable( L );
+    data := FP_LINEAR_AR_DATA( C, objects );
+    return FP_LINEAR_AR_SEQUENCE( C, objects, FP_LINEAR_AR_INDEX( C, data, X ) );
+end );
+
+InstallMethod( AuslanderReitenTranslate, [ IsAbelianCategory, IsDenseList, IsCapCategoryObject ],
+  function ( C, L, X )
+    local sequence;
+
+    sequence := AlmostSplitSequenceEndingIn( C, L, X );
+    if sequence = fail then
+        return fail;
+    fi;
+    return Source( sequence[1] );
+end );
