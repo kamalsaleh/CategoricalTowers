@@ -116,8 +116,10 @@ InstallMethod( AlgebroidFromDataTables,
     local ring, q, name, A, ranks, hom_structure_objs_gmors, hom_structure_objs_mors, hom_structure_gmors_objs, hom_structure_mors_objs,
     hom_structure_matrices, range_category_of_hom_structure, is_matrix, i, s, h, relations, sources, targets, is_path, value_of_word, pos;
     
-    if not Length( input_data ) in [ 5, 6, 7 ] then
-        Error( "the data tables must consist of 7 entries, where the last two entries may be omitted\n" );
+    if Length( input_data ) = 8 then
+        input_data := input_data{[ 1 .. 7 ]};
+    elif not Length( input_data ) in [ 5, 6, 7 ] then
+        Error( "the data tables must consist of 5 to 8 entries\n" );
     fi;
     
     ## the 6th and the 7th entry may be omitted, in this case they are set to `fail`
@@ -245,6 +247,10 @@ InstallMethod( AlgebroidFromDataTables,
                            "and all entries [", i, "][j] and [j][", i, "] of the 3rd entry of the data tables must be empty\n" );
                 fi;
                 
+                ## Precompiled PreCompose in the additive closure looks up the
+                ## empty word even when the endomorphism basis is empty.
+                A!.compiler_hints.precompiled_towers := [];
+
                 ## an algebroid with a zero object is not admissible, see the method for IsAdmissibleAlgebroid
                 if input_data[6] = true then
                     Error( "the 6th entry of the data tables is `true`, but the object with index ", i, " is a zero object, ",
