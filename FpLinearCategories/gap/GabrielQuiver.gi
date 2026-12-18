@@ -6,7 +6,7 @@ BindGlobal( "FP_LINEAR_CATEGORY_EXTEND_PATH_BASIS",
   function ( basis, path )
     local x, b, a, pivot;
 
-    x := CoefficientsList( path.morphism );
+    x := CoefficientsOfMorphism( CapCategory( path.morphism ), path.morphism );
     for b in basis do
         a := x[b.pivot];
         if not IsZero( a ) then

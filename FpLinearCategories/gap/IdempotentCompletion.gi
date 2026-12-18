@@ -1,5 +1,68 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
+# In CAP composition order the two homogeneous equations are
+# (1-e) u 1 = 0 and 1 u (1-d) = 0.
+BindGlobal( "FP_LINEAR_KAROUBI_HOMS",
+  function ( K, C, k )
+    local H;
+
+    AddBasisOfExternalHom( K, function ( K, S, T )
+        local X, Y, e, d, a, b, basis;
+
+        X := ObjectDatum( K, S )[1];
+        Y := ObjectDatum( K, T )[1];
+        e := ObjectDatum( K, S )[2];
+        d := ObjectDatum( K, T )[2];
+        a := IdentityMorphism( C, X );
+        b := IdentityMorphism( C, Y );
+        if IsCongruentForMorphisms( C, e, a ) and IsCongruentForMorphisms( C, d, b ) then
+            basis := BasisOfExternalHom( C, X, Y );
+        elif CanCompute( C, "BasisOfSolutionsOfHomogeneousLinearSystemInLinearCategory" ) then
+            basis := List( BasisOfSolutionsOfHomogeneousLinearSystemInLinearCategory( C,
+                [ [ a - e ], [ a ] ], [ [ b ], [ b - d ] ] ), sol -> sol[1] );
+        else
+            basis := List( BasisOfExternalHom( C, X, Y ),
+                f -> PreCompose( C, PreCompose( C, e, f ), d ) );
+            basis := FP_LINEAR_CATEGORY_COMPLEMENT( [], basis );
+        fi;
+        return List( basis, f -> MorphismConstructor( K, S, f, T ) );
+    end );
+    AddCoefficientsOfMorphism( K, function ( K, f )
+        local basis, rows, x, n;
+
+        basis := BasisOfExternalHom( K, Source( f ), Range( f ) );
+        if IsEmpty( basis ) then
+            return [];
+        fi;
+        rows := List( basis, b -> CoefficientsOfMorphism( C, UnderlyingMorphism( b ) ) );
+        x := CoefficientsOfMorphism( C, UnderlyingMorphism( f ) );
+        n := Length( x );
+        return EntriesOfHomalgMatrixAsListList( RightDivide(
+            HomalgMatrix( [ x ], 1, n, k ), HomalgMatrix( rows, Length( rows ), n, k ) ) )[1];
+    end );
+
+    H := CategoryOfRows( k );
+    SetRangeCategoryOfHomomorphismStructure( K, H );
+    AddDistinguishedObjectOfHomomorphismStructure( K, K -> ObjectConstructor( H, 1 ) );
+    AddHomomorphismStructureOnObjects( K, { K, S, T } ->
+        ObjectConstructor( H, Length( BasisOfExternalHom( K, S, T ) ) ) );
+    AddHomomorphismStructureOnMorphismsWithGivenObjects( K, function ( K, s, a, b, t )
+        local rows;
+        if RankOfObject( s ) = 0 or RankOfObject( t ) = 0 then
+            return ZeroMorphism( H, s, t );
+        fi;
+        rows := List( BasisOfExternalHom( K, Range( a ), Source( b ) ),
+            f -> CoefficientsOfMorphism( K, PreCompose( K, PreCompose( K, a, f ), b ) ) );
+        return MorphismConstructor( H, s, HomalgMatrix( rows, RankOfObject( s ), RankOfObject( t ), k ), t );
+    end );
+    AddInterpretMorphismAsMorphismFromDistinguishedObjectToHomomorphismStructureWithGivenObjects( K,
+        { K, s, f, t } -> MorphismConstructor( H, s,
+            HomalgMatrixListList( [ CoefficientsOfMorphism( K, f ) ], 1, RankOfObject( t ), k ), t ) );
+    AddInterpretMorphismFromDistinguishedObjectToHomomorphismStructureAsMorphism( K,
+        { K, S, T, f } -> LinearCombinationOfMorphisms( K, S,
+            EntriesOfHomalgMatrixAsListList( UnderlyingMatrix( f ) )[1], BasisOfExternalHom( K, S, T ), T ) );
+end );
+
 BindGlobal( "FP_LINEAR_KAROUBI_SUMS",
   function ( K, C )
     local ambient;
@@ -114,6 +177,11 @@ InstallMethod( IdempotentCompletion, [ IsCapCategory ],
             AddMultiplyWithElementOfCommutativeSemiringForMorphisms( K, { K, r, f } ->
                 MorphismConstructor( K, Source( f ),
                     MultiplyWithElementOfCommutativeSemiringForMorphisms( C, r, UnderlyingMorphism( f ) ), Range( f ) ) );
+        fi;
+        if IsHomalgRing( k ) and IsFieldForHomalg( k ) and CanCompute( C, "BasisOfExternalHom" )
+           and CanCompute( C, "CoefficientsOfMorphism" ) and CanCompute( C, "IsCongruentForMorphisms" ) then
+            SetIsLinearCategoryOverCommutativeRingWithFinitelyGeneratedFreeExternalHoms( K, true );
+            FP_LINEAR_KAROUBI_HOMS( K, C, k );
         fi;
     fi;
     if HasIsAdditiveCategory( C ) and IsAdditiveCategory( C ) then
