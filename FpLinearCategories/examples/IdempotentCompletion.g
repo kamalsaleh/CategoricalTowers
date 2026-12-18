@@ -21,5 +21,13 @@ PreCompose( K, i, p ) = IdentityMorphism( K, P );
 #! true
 PreCompose( K, p, i ) = ApplyFunctor( emb, es[1] );
 #! true
+IsIsomorphism( BasisOfExternalHom( K, P, Q )[1] );
+#! true
+B := AlgebroidFromDataTables( DataTablesOfLinearCategory( K, [ P ] ) );;
+[ Dimension( A ), Dimension( B ) ];
+#! [ 4, 1 ]
 #! @EndExample
+#! The full subcategory on $P$ has endomorphism algebra
+#! $e M_2(\mathbb{Q}) e \cong \mathbb{Q}$. Since $V$ is a direct sum of
+#! two copies of $P$, this gives a basic algebroid Morita equivalent to $A$.
 #! @EndChunk

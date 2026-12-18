@@ -20,10 +20,18 @@ gap> check_karoubi := function ( k )
 >     Assert( 0, MorphismDatum( K, IdentityMorphism( P ) ) = es[1] );
 >     Assert( 0, not IsWellDefined( MorphismConstructor( K, P, IdentityMorphism( X ), P ) ) );
 >     Assert( 0, IsZeroForObjects( ZeroObject( K ) ) );
+>     Assert( 0, IsEmpty( BasisOfExternalHom( K, P, ZeroObject( K ) ) ) );
+>     Assert( 0, IsEmpty( CoefficientsOfMorphism( K, ZeroMorphism( K, P, ZeroObject( K ) ) ) ) );
+>     b := BasisOfExternalHom( K, P, Q );
+>     Assert( 0, Length( b ) = 1 and IsWellDefined( b[1] ) and IsIsomorphism( b[1] ) );
+>     Assert( 0, CoefficientsOfMorphism( K, b[1] ) = [ One( k ) ] );
+>     Assert( 0, List( BasisOfExternalHom( K, U, U ), UnderlyingMorphism ) = BasisOfExternalHom( A, X, X ) );
 >     d := SplittingOfIdempotent( ApplyFunctor( emb, es[1] ) );
 >     Assert( 0, d.summand = P and IsWellDefined( d.projection ) and IsWellDefined( d.inclusion ) );
 >     Assert( 0, PreCompose( d.inclusion, d.projection ) = IdentityMorphism( P ) );
 >     Assert( 0, PreCompose( d.projection, d.inclusion ) = ApplyFunctor( emb, es[1] ) );
+>     B := AlgebroidFromDataTables( DataTablesOfLinearCategory( K, [ P ] ) );
+>     Assert( 0, Dimension( B ) = 1 );
 > end;;
 gap> check_karoubi( HomalgFieldOfRationals( ) );
 gap> check_karoubi( HomalgRingOfIntegers( 2 ) );

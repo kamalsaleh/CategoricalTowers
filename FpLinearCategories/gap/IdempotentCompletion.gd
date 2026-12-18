@@ -16,6 +16,11 @@ DeclareAttribute( "UnderlyingMorphism", IsMorphismInIdempotentCompletion );
 #!  has datum $u:X\to Y$ satisfying $d\circ u\circ e=u$.
 #!  Composition is inherited from <A>C</A>. Every idempotent splits,
 #!  even when its image does not exist in <A>C</A>.
+#!  Over a homalg field with computable ambient Hom-bases and coordinates,
+#!  the completion provides Hom-bases and coordinates. When available,
+#!  <C>BasisOfSolutionsOfHomogeneousLinearSystemInLinearCategory</C>
+#!  solves $u\circ(1_X-e)=0$ and $(1_Y-d)\circ u=0$. Otherwise a basis
+#!  is extracted from the projections of an ambient basis.
 #!  Finite sums are inherited from an additive input. For an algebroid
 #!  $A$, <C>IdempotentCompletion( AdditiveClosure( A ) )</C> models
 #!  the finitely generated projective right modules.
