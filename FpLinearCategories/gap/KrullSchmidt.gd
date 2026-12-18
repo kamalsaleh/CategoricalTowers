@@ -15,3 +15,33 @@
 #! @Returns a list of idempotents
 DeclareAttribute( "PrimitiveIdempotentsOfObject", IsCapCategoryObject );
 DeclareOperation( "PrimitiveIdempotentsOfObject", [ IsCapCategory, IsCapCategoryObject ] );
+
+#! @Description
+#!  Split the primitive idempotents of <A>M</A> using images or kernels
+#!  of complementary idempotents. The record contains parallel lists
+#!  <C>summands</C>, <C>embeddings</C>, <C>projections</C> and
+#!  <C>idempotents</C>. For each index, the embedding followed by
+#!  the projection is the identity of the summand. In the reverse order
+#!  the composite is the corresponding idempotent on <A>M</A>.
+#!  Repeated isomorphic summands are retained.
+#! @Arguments M
+#! @Returns a record
+DeclareAttribute( "KrullSchmidtDecomposition", IsCapCategoryObject );
+DeclareOperation( "KrullSchmidtDecomposition", [ IsCapCategory, IsCapCategoryObject ] );
+
+#! @Description
+#!  Return the summands of <C>KrullSchmidtDecomposition( M )</C>
+#!  with multiplicities.
+#! @Arguments M
+#! @Returns a list of objects
+DeclareAttribute( "IndecomposableSummands", IsCapCategoryObject );
+DeclareOperation( "IndecomposableSummands", [ IsCapCategory, IsCapCategoryObject ] );
+
+#! @Description
+#!  Test whether <A>M</A> is nonzero and indecomposable.
+#!  If there are several primitive idempotents the default method
+#!  requires their splittings in the given category.
+#! @Arguments M
+#! @Returns a boolean
+DeclareProperty( "IsIndecomposable", IsCapCategoryObject );
+DeclareOperation( "IsIndecomposable", [ IsCapCategory, IsCapCategoryObject ] );

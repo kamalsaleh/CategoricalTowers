@@ -108,5 +108,36 @@ InstallMethod( PrimitiveIdempotentsOfObject,
     return result;
 end );
 
+InstallMethod( KrullSchmidtDecomposition,
+        [ IsCapCategory, IsCapCategoryObject ],
+  function ( C, M )
+    local es, splittings;
+
+    es := PrimitiveIdempotentsOfObject( M );
+    splittings := List( es, SplittingOfIdempotent );
+    return rec( idempotents := es, summands := List( splittings, s -> s.summand ),
+                embeddings := List( splittings, s -> s.inclusion ),
+                projections := List( splittings, s -> s.projection ) );
+end );
+
+InstallMethod( IndecomposableSummands, [ IsCapCategory, IsCapCategoryObject ],
+  function ( C, M )
+    return KrullSchmidtDecomposition( M ).summands;
+end );
+
+InstallMethod( IsIndecomposable, [ IsCapCategory, IsCapCategoryObject ],
+  function ( C, M )
+    return Length( IndecomposableSummands( M ) ) = 1;
+end );
+
 InstallMethod( PrimitiveIdempotentsOfObject, [ IsCapCategoryObject ],
     M -> PrimitiveIdempotentsOfObject( CapCategory( M ), M ) );
+
+InstallMethod( KrullSchmidtDecomposition, [ IsCapCategoryObject ],
+    M -> KrullSchmidtDecomposition( CapCategory( M ), M ) );
+
+InstallMethod( IndecomposableSummands, [ IsCapCategoryObject ],
+    M -> IndecomposableSummands( CapCategory( M ), M ) );
+
+InstallMethod( IsIndecomposable, [ IsCapCategoryObject ],
+    M -> IsIndecomposable( CapCategory( M ), M ) );
