@@ -65,14 +65,53 @@ BindGlobal( "FP_LINEAR_CATEGORY_RESIDUE",
     Error( "the scalar requires inverse Frobenius over the coefficient field" );
 end );
 
+# Basis of the (i,j) component of a product of two ideals, given the
+# indices of the nonempty entries in each column of the right factor.
+BindGlobal( "FP_LINEAR_PRODUCT_COMPONENT",
+  function ( A, left, right, incoming, i, j )
+    local middle, products;
+
+    middle := Filtered( incoming[j], h -> not IsEmpty( left[i][h] ) );
+    products := Concatenation( List( middle, h -> Concatenation( List( left[i][h],
+        f -> List( right[h][j], g -> PreCompose( A, f, g ) ) ) ) ) );
+    return FP_LINEAR_CATEGORY_COMPLEMENT( [], products );
+end );
+
+# Multiply on the right by a spanning family of the radical, or by
+# the arrows for a known admissible presentation. Include the zero layer.
+BindGlobal( "FP_LINEAR_RADICAL_POWERS_FROM_BASIS",
+  function ( A, radical, factors, check_closure )
+    local indices, incoming, dimension, powers, prev, next;
+
+    indices := [ 1 .. Length( radical ) ];
+    incoming := List( indices, j -> Filtered( indices, h -> not IsEmpty( factors[h][j] ) ) );
+    dimension := table -> Sum( table, row -> Sum( row, Length ) );
+    powers := [ radical ];
+    prev := radical;
+    while dimension( prev ) > 0 do
+        next := List( indices, i -> List( indices, j ->
+            FP_LINEAR_PRODUCT_COMPONENT( A, prev, factors, incoming, i, j ) ) );
+        # Only diagonal components can fail closure.
+        if check_closure and Length( powers ) = 1 and ForAny( indices, i ->
+            not IsEmpty( FP_LINEAR_CATEGORY_COMPLEMENT( radical[i][i], next[i][i] ) ) ) then
+            return fail;
+        fi;
+        if dimension( next ) >= dimension( prev ) then
+            return fail;
+        fi;
+        powers := Concatenation( powers, [ next ] );
+        prev := next;
+    od;
+    return powers;
+end );
+
 # Verify the candidate ideal before returning any result. Closure of J under
 # multiplication suffices since the other basis vectors are vertex identities.
 # A nilpotent ideal with quotient k^n is necessarily the Jacobson radical.
 InstallMethod( FP_LINEAR_CATEGORY_RADICAL_POWERS_OR_FAIL,
         [ IsFpAlgebroidFromDataTables ],
   function ( A )
-    local k, indices, bases, dec, known, positions, radical, factors, powers,
-          prev, next, products, dimension, component, incoming, arrows;
+    local k, indices, bases, dec, known, positions, radical, factors, component, arrows;
 
     k := CommutativeSemiringOfLinearCategory( A );
     if not IsFieldForHomalg( k ) then
@@ -113,32 +152,7 @@ InstallMethod( FP_LINEAR_CATEGORY_RADICAL_POWERS_OR_FAIL,
         factors := radical;
     fi;
 
-    incoming := List( indices, j -> Filtered( indices, h -> not IsEmpty( factors[h][j] ) ) );
-    dimension := table -> Sum( table, row -> Sum( row, Length ) );
-    powers := [ radical ];
-    prev := radical;
-    products := function ( i, j )
-        local middle;
-
-        middle := Filtered( incoming[j], h -> not IsEmpty( prev[i][h] ) );
-        return Concatenation( List( middle, h -> Concatenation( List( prev[i][h],
-            f -> List( factors[h][j], g -> PreCompose( A, f, g ) ) ) ) ) );
-    end;
-    while dimension( prev ) > 0 do
-        next := List( indices, i -> List( indices, j ->
-            FP_LINEAR_CATEGORY_COMPLEMENT( [], products( i, j ) ) ) );
-        # Only diagonal components can fail closure.
-        if not known and Length( powers ) = 1 and ForAny( indices, i ->
-            not IsEmpty( FP_LINEAR_CATEGORY_COMPLEMENT( radical[i][i], next[i][i] ) ) ) then
-            return fail;
-        fi;
-        if dimension( next ) >= dimension( prev ) then
-            return fail;
-        fi;
-        powers := Concatenation( powers, [ next ] );
-        prev := next;
-    od;
-    return powers;
+    return FP_LINEAR_RADICAL_POWERS_FROM_BASIS( A, radical, factors, not known );
 end );
 
 InstallMethod( IsSplitBasicAlgebroid,
@@ -152,6 +166,30 @@ InstallMethod( IsSplitBasicAlgebroid,
     fi;
     return ( HasIsAdmissibleAlgebroid( A ) and IsAdmissibleAlgebroid( A ) )
            or FP_LINEAR_CATEGORY_RADICAL_POWERS_OR_FAIL( A ) <> fail;
+end );
+
+# Between distinct primitive representatives every map belongs to the
+# radical, even if both idempotents act on the same original object.
+InstallMethod( FP_LINEAR_PRIMITIVE_RADICAL,
+        [ IsFpAlgebroidFromDataTables ],
+  function ( A )
+    local reps, indices, component;
+
+    reps := FP_LINEAR_PRIMITIVE_CLASSES( A ).representatives;
+    indices := [ 1 .. Length( reps ) ];
+    component := function ( i, j )
+        local e, f, basis;
+
+        e := reps[i];
+        f := reps[j];
+        if i = j then
+            return FP_LINEAR_SPLIT_CORNER_RADICAL_OR_FAIL( e );
+        fi;
+        basis := BasisOfExternalHom( A, Source( e ), Source( f ) );
+        return FP_LINEAR_CATEGORY_COMPLEMENT( [], List( basis, g ->
+            PreCompose( A, PreCompose( A, e, g ), f ) ) );
+    end;
+    return List( indices, i -> List( indices, j -> component( i, j ) ) );
 end );
 
 BindGlobal( "FP_LINEAR_CATEGORY_RADICAL_POWERS",
@@ -196,13 +234,44 @@ InstallMethod( MinimalSetOfGeneratingMorphisms,
         Concatenation( ListN( s, r, FP_LINEAR_CATEGORY_COMPLEMENT ) ) ) );
 end );
 
+BindGlobal( "FP_LINEAR_GABRIEL_EDGES",
+  function ( A )
+    local radical, indices, incoming, edges;
+
+    radical := FP_LINEAR_PRIMITIVE_RADICAL( A );
+    indices := [ 1 .. Length( radical ) ];
+    incoming := List( indices, j -> Filtered( indices, h -> not IsEmpty( radical[h][j] ) ) );
+
+    # Composition through one copy of each intermediate summand suffices.
+    edges := function ( i, j )
+        local square;
+
+        if IsEmpty( radical[i][j] ) then
+            return [];
+        fi;
+        square := FP_LINEAR_PRODUCT_COMPONENT( A, radical, radical, incoming, i, j );
+        return ListWithIdenticalEntries( Length( radical[i][j] ) - Length( square ), [ i, j ] );
+    end;
+    return Concatenation( List( indices, i -> Concatenation( List( indices, j -> edges( i, j ) ) ) ) );
+end );
+
 InstallMethod( GabrielQuiver,
         [ IsFpAlgebroidFromDataTables ],
   function ( A )
-    local labels, arrows, names;
+    local labels, reps, arrows, names;
 
-    labels := LabelsOfObjects( UnderlyingQuiver( A ) );
-    arrows := MinimalSetOfGeneratingMorphisms( A );
+    if IsSplitBasicAlgebroid( A ) then
+        labels := LabelsOfObjects( UnderlyingQuiver( A ) );
+        arrows := List( MinimalSetOfGeneratingMorphisms( A ),
+            f -> [ ObjectIndex( Source( f ) ), ObjectIndex( Target( f ) ) ] );
+    else
+        if not IsSplitAlgebroid( A ) then
+            Error( "the Gabriel quiver requires a split algebroid" );
+        fi;
+        reps := FP_LINEAR_PRIMITIVE_CLASSES( A ).representatives;
+        labels := List( [ 1 .. Length( reps ) ], i -> Concatenation( "X", String( i ) ) );
+        arrows := FP_LINEAR_GABRIEL_EDGES( A );
+    fi;
     names := List( [ 1 .. Length( arrows ) ], function ( i )
         local name;
 
@@ -213,8 +282,7 @@ InstallMethod( GabrielQuiver,
         return name;
     end );
     return FinQuiver( [ "Q", [ Length( labels ), labels ],
-        [ Length( arrows ), List( arrows, f -> ObjectIndex( Source( f ) ) ),
-          List( arrows, f -> ObjectIndex( Target( f ) ) ), names ] ] );
+        [ Length( arrows ), List( arrows, pair -> pair[1] ), List( arrows, pair -> pair[2] ), names ] ] );
 end );
 
 # Rows of M are the new basis in old coordinates, so x_new = x_old M^-1.

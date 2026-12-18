@@ -72,21 +72,32 @@ DeclareAttribute( "RadicalOfLinearCategory", IsFpAlgebroidFromDataTables );
 KeyDependentOperation( "PowerOfRadicalOfLinearCategory", IsFpAlgebroidFromDataTables, IsInt, ReturnTrue );
 
 #! @Description
-#!  Return representatives in $J(X,Y)$ of bases of $J(X,Y)/J^2(X,Y)$,
+#!  For a split basic algebroid return representatives in $J(X,Y)$ of bases of $J(X,Y)/J^2(X,Y)$,
 #!  in the order of the arrows of <C>GabrielQuiver</C>.
 #! @Arguments A
 #! @Returns a list of morphisms in A
 DeclareAttribute( "MinimalSetOfGeneratingMorphisms", IsFpAlgebroidFromDataTables );
 
 #! @Description
-#!  Return the Gabriel quiver, preserving the object order and labels.
-#!  Only the arrow multiplicities are intrinsic. The lifts and labels can vary.
+#!  Return the Gabriel quiver of a finite-dimensional split algebroid.
+#!  For split basic input the vertex order and labels are preserved.
+#!  Otherwise decompose the vertex identities and retain one primitive
+#!  idempotent $e_i$ per isomorphism class of summands, in the same order
+#!  as <C>BasicAlgebroid</C>. The vertices are labelled $X_1,X_2,\ldots$.
+#!  Zero objects contribute no vertices. This uses the same coefficient
+#!  fields and decomposition algorithm as <C>PrimitiveIdempotentsOfObject</C>.
+#!  In the idempotent completion put $P_i=(X,e_i)$ for $e_i$ on $X$.
+#!  For $R_{ij}=\operatorname{rad}(P_i,P_j)$ the number of arrows
+#!  from $i$ to $j$ is
+#!  $\dim_k R_{ij}-\dim_k(\sum_h R_{hj}\circ R_{ih})$.
+#!  All computations take place in the original Hom-spaces, without
+#!  constructing the basic algebroid or its Morita equivalence functors.
 #! @Arguments A
 #! @Returns a finite quiver
 DeclareAttribute( "GabrielQuiver", IsFpAlgebroidFromDataTables );
 
 #! @Description
-#!  Present <A>A</A> on its Gabriel quiver using a basis of paths.
+#!  Present a split basic <A>A</A> on its Gabriel quiver using a basis of paths.
 #!  The arrows are minimal. The defining relations computed from the tables
 #!  by <C>SetOfDefiningLinearRelationsOfLinearCategory</C> need not be minimal.
 #! @Arguments A
@@ -112,3 +123,4 @@ DeclareAttribute( "InverseOfRealizationFunctorOfMinimalPresentation", IsFpAlgebr
 DeclareAttribute( "FP_LINEAR_CATEGORY_RADICAL_POWERS_OR_FAIL", IsFpAlgebroidFromDataTables );
 DeclareAttribute( "FP_LINEAR_PRIMITIVE_CLASSES", IsFpAlgebroidFromDataTables );
 DeclareAttribute( "FP_LINEAR_SPLIT_CORNER_RADICAL_OR_FAIL", IsMorphismInFpAlgebroidFromDataTables );
+DeclareAttribute( "FP_LINEAR_PRIMITIVE_RADICAL", IsFpAlgebroidFromDataTables );
