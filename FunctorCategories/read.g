@@ -30,6 +30,7 @@ ReadPackage( "FunctorCategories", "gap/ToolsMethodRecordInstallations.autogen.gi
 ReadPackage( "FunctorCategories", "gap/ToolsDerivedMethods.gi");
 
 ReadPackage( "FunctorCategories", "gap/PreSheaves.gi");
+ReadPackage( "FunctorCategories", "gap/MoritaEquivalenceOfPreSheaves.gi" );
 ReadPackage( "FunctorCategories", "gap/HomStructure.gi");
 
 ReadPackage( "FunctorCategories", "gap/FunctorCategories.gi");
