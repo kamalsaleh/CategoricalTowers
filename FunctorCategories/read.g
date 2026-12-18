@@ -49,6 +49,7 @@ ReadPackage( "FunctorCategories", "gap/AbelianClosure.gi");
 ReadPackage( "FunctorCategories", "gap/Functors.gi");
 ReadPackage( "FunctorCategories", "gap/DirectSumDecomposition.gi");
 ReadPackage( "FunctorCategories", "gap/HomologicalMethods.gi");
+ReadPackage( "FunctorCategories", "gap/AuslanderReitenOfPreSheaves.gi" );
 ReadPackage( "FunctorCategories", "gap/QuotientsOfAlgebroidsFromDataTablesUsingPreSheaves.gi" );
 
 #= comment for Julia
