@@ -70,6 +70,10 @@
 
 @InsertChunk KrullSchmidtOfPreSheaves
 
+@Subsection The Auslander-Reiten quiver of type A3
+
+@InsertChunk AuslanderReitenA3
+
 @Chapter Finite cocompletion of a finitely presented (linear) category
 
 @Section Constructors
