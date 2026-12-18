@@ -54,10 +54,13 @@ InstallTrueMethod( IsSplitBasicAlgebroid, IsBasicAlgebroid and IsSplitAlgebroid 
 
 #! @Description
 #!  Return a basis of the Jacobson radical $J$ as a flat list of morphisms.
-#!  The radical and Gabriel quiver operations assume a finite-dimensional split basic
-#!  algebroid over a field, with one nonzero primitive object per isomorphism
-#!  class. Thus the quotient by $J$ has only scalar endomorphisms and zero
-#!  off-diagonal homs. The given presentation need not be admissible.
+#!  The input must be a finite-dimensional split algebroid over a field.
+#!  The given presentation need not be admissible. For nonbasic input
+#!  the method uses <C>PrimitiveIdempotentsOfObject</C> over internal
+#!  finite fields or the rationals. It computes the radical on one
+#!  representative of each isomorphism class of primitive summands.
+#!  All copies are restored in the original Hom-spaces. In particular,
+#!  isomorphisms between repeated nonzero objects do not belong to the radical.
 #!  When the characteristic divides an endomorphism dimension, extracting
 #!  a scalar may require inverse Frobenius (supported for GAP finite field elements).
 #! @Arguments A
@@ -67,6 +70,12 @@ DeclareAttribute( "RadicalOfLinearCategory", IsFpAlgebroidFromDataTables );
 #! @Description
 #!  Return a basis of $J^n$ for $n \geq 0$. The zeroth power contains a
 #!  basis of every external hom. The zero ideal is represented by the empty list.
+#!  Write $X=\bigoplus_s P_s$ and $Y=\bigoplus_t P_t$ in the additive
+#!  idempotent completion, with projections $p_s$ and inclusions $i_t$.
+#!  For $n>0$ the method returns bases in the original algebroid using
+#!  $J^n(X,Y)=\bigoplus_{s,t} i_t J^n(P_s,P_t)p_s$.
+#!  For products it suffices to sum over one copy of each intermediate
+#!  summand, since composition through isomorphic copies gives the same span.
 #! @Arguments A, n
 #! @Returns a list
 KeyDependentOperation( "PowerOfRadicalOfLinearCategory", IsFpAlgebroidFromDataTables, IsInt, ReturnTrue );
@@ -124,3 +133,4 @@ DeclareAttribute( "FP_LINEAR_CATEGORY_RADICAL_POWERS_OR_FAIL", IsFpAlgebroidFrom
 DeclareAttribute( "FP_LINEAR_PRIMITIVE_CLASSES", IsFpAlgebroidFromDataTables );
 DeclareAttribute( "FP_LINEAR_SPLIT_CORNER_RADICAL_OR_FAIL", IsMorphismInFpAlgebroidFromDataTables );
 DeclareAttribute( "FP_LINEAR_PRIMITIVE_RADICAL", IsFpAlgebroidFromDataTables );
+DeclareAttribute( "FP_LINEAR_PRIMITIVE_RADICAL_POWERS", IsFpAlgebroidFromDataTables );
