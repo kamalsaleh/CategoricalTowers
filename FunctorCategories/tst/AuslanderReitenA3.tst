@@ -19,6 +19,9 @@ gap> ForAll( [ 1 .. Length( tau ) ], r -> IsIsomorphism( isos[r] ) and
 true
 gap> List( L, M -> AuslanderReitenTranslate( C, L, M ) ) = [ fail, L[1], L[2], fail, L[4], fail ];
 true
+gap> List( MeshRelations( C, L ), r -> [ r.source, r.target, r.terms ] );
+[ [ 1, 2, [ [ 1, [ 1, 3 ] ] ] ], [ 2, 3, [ [ 1, [ 2, 5 ] ] ] ],
+  [ 4, 5, [ [ 1, [ 3, 2 ] ], [ -1, [ 4, 6 ] ] ] ] ]
 gap> List( L, M -> IrreducibleMorphismsEndingIn( C, L, M ) ) = List( indices, incoming );
 true
 gap> STOP_TEST( "AuslanderReitenA3.tst", 1 );

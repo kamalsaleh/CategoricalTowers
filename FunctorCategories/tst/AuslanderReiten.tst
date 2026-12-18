@@ -2,6 +2,23 @@
 gap> LoadPackage( "FunctorCategories", false );;
 gap> START_TEST( "AuslanderReiten.tst" );
 
+# Evaluate each relation using actual arrows, including its signs.
+gap> check_meshes := function ( C, L )
+>     local Q, arrows, evaluate, relation, terms;
+>     Q := AuslanderReitenQuiver( C, L );
+>     arrows := Concatenation( List( L, X -> IrreducibleMorphismsStartingIn( C, L, X ) ) );
+>     Assert( 0, List( arrows, f -> Position( L, Source( f ) ) ) = IndicesOfSources( Q ) );
+>     Assert( 0, List( arrows, f -> Position( L, Range( f ) ) ) = IndicesOfTargets( Q ) );
+>     Assert( 0, ForAll( arrows, IsWellDefined ) );
+>     evaluate := word -> Iterated( arrows{word}, { f, g } -> PreCompose( C, f, g ) );
+>     for relation in MeshRelations( C, L ) do
+>         terms := relation.terms;
+>         Assert( 0, IsZeroForMorphisms( C, LinearCombinationOfMorphisms( C,
+>             L[relation.source], List( terms, t -> t[1] ), List( terms, t -> evaluate( t[2] ) ),
+>             L[relation.target] ) ) );
+>     od;
+> end;;
+
 # The indecomposables over k[z]/(z^3) have lengths 1, 2 and 3.
 # The length-two object has a nonzero radical endomorphism.
 gap> check_truncated := function ( k )
@@ -23,8 +40,12 @@ gap> check_truncated := function ( k )
 >         Assert( 0, IsZeroForMorphisms( C, PreCompose( C, seq[1], seq[2] ) ) );
 >     od;
 >     Assert( 0, AlmostSplitSequenceEndingIn( C, L, P ) = fail and AuslanderReitenTranslate( C, L, P ) = fail );
+>     rels := MeshRelations( C, L );
+>     Assert( 0, List( rels, r -> [ r.source, r.target, Length( r.terms ) ] ) = [ [1,1,1], [2,2,2] ] );
+>     check_meshes( C, L );
 >     L := Permuted( L, (1,2) );
 >     Assert( 0, Length( IrreducibleMorphismsStartingIn( C, L, L[1] ) ) = 2 );
+>     check_meshes( C, L );
 > end;;
 gap> check_truncated( HomalgFieldOfRationals( ) );
 gap> check_truncated( HomalgRingOfIntegers( 2 ) );
