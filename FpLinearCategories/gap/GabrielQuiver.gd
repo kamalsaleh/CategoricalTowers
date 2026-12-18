@@ -87,3 +87,4 @@ DeclareAttribute( "RealizationFunctorOfMinimalPresentation", IsFpAlgebroidFromDa
 DeclareAttribute( "InverseOfRealizationFunctorOfMinimalPresentation", IsFpAlgebroidFromDataTables );
 
 DeclareAttribute( "FP_LINEAR_CATEGORY_RADICAL_POWERS_OR_FAIL", IsFpAlgebroidFromDataTables );
+DeclareAttribute( "FP_LINEAR_PRIMITIVE_CLASSES", IsFpAlgebroidFromDataTables );

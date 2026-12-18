@@ -1,0 +1,137 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+# Find an isomorphism between the images of two primitive idempotents.
+# If they are isomorphic, the nonunits in their local endomorphism ring
+# form a proper subspace, so some projected basis map is invertible.
+BindGlobal( "FP_LINEAR_IDENTIFY_SUMMAND",
+  function ( A, representatives, e )
+    local i, r, maps, f, u, rows, x, v;
+
+    for i in [ 1 .. Length( representatives ) ] do
+        r := representatives[i];
+        maps := List( BasisOfExternalHom( A, Source( e ), Source( r ) ),
+            g -> PreCompose( A, PreCompose( A, e, g ), r ) );
+        if IsEmpty( maps ) then
+            continue;
+        fi;
+        for f in BasisOfExternalHom( A, Source( r ), Source( e ) ) do
+            u := PreCompose( A, PreCompose( A, r, f ), e );
+            if IsZeroForMorphisms( A, u ) then
+                continue;
+            fi;
+            rows := List( maps, g -> CoefficientsList( PreCompose( A, u, g ) ) );
+            x := SolutionMat( rows, CoefficientsList( r ) );
+            if x <> fail then
+                v := LinearCombinationOfMorphisms( A, Source( e ), x, maps, Source( r ) );
+                if IsEqualForMorphisms( A, PreCompose( A, v, u ), e ) then
+                    return rec( index := i, inclusion := u, projection := v );
+                fi;
+            fi;
+        od;
+    od;
+    return rec( index := Length( representatives ) + 1, inclusion := e, projection := e );
+end );
+
+# Share the vertex order with the direct Gabriel quiver computation.
+InstallMethod( FP_LINEAR_PRIMITIVE_CLASSES,
+        [ IsFpAlgebroidFromDataTables ],
+  function ( A )
+    local vertices, summands, classify;
+
+    # Keep the first representative of each isomorphism class in vertex order.
+    vertices := SetOfObjects( A );
+    summands := Concatenation( List( vertices, PrimitiveIdempotentsOfObject ) );
+    classify := function ( state, e )
+        local reps, part;
+        reps := state.representatives;
+        part := FP_LINEAR_IDENTIFY_SUMMAND( A, reps, e );
+        if part.index > Length( reps ) then
+            reps := Concatenation( reps, [ e ] );
+        fi;
+        return rec( representatives := reps, parts := Concatenation( state.parts, [ part ] ) );
+    end;
+    return Iterated( Concatenation( [ rec( representatives := [], parts := [] ) ], summands ), classify );
+end );
+
+# A morphism f:X->Y becomes the matrix (inclusion_i * f * projection_j).
+BindGlobal( "FP_LINEAR_FUNCTOR_TO_BASIC_PROJECTIVES",
+  function ( A, B, K, projects, parts, coordinates )
+    local D, vertices, F;
+
+    D := AdditiveClosure( B );
+    vertices := SetOfObjects( B );
+    F := CapFunctor( "Decomposition into basic projectives", A, D );
+    AddObjectFunction( F, X -> ObjectConstructor( D,
+        List( parts[ObjectIndex( X )], s -> vertices[s.index] ) ) );
+    AddMorphismFunction( F,
+      function ( source, f, target )
+        local block;
+
+        block := function ( s, t )
+            local h;
+
+            h := PreCompose( A, PreCompose( A, s.inclusion, f ), t.projection );
+            h := MorphismConstructor( K, projects[s.index], h, projects[t.index] );
+            return MorphismConstructor( B, vertices[s.index], coordinates( s.index, h, t.index ), vertices[t.index] );
+        end;
+        return MorphismConstructor( D, source, List( parts[ObjectIndex( Source( f ) )],
+            s -> List( parts[ObjectIndex( Target( f ) )], t -> block( s, t ) ) ), target );
+    end );
+    return F;
+end );
+
+InstallMethod( FP_LINEAR_MORITA_DATA,
+        [ IsFpAlgebroidFromDataTables ],
+  function ( A )
+    local vertices, classes, representatives, parts, K, projects, tables, B;
+
+    if ( HasIsBasicAlgebroid( A ) and IsBasicAlgebroid( A ) ) or IsSplitBasicAlgebroid( A ) then
+        return rec( basic := A );
+    fi;
+    vertices := SetOfObjects( A );
+    classes := FP_LINEAR_PRIMITIVE_CLASSES( A );
+    representatives := classes.representatives;
+    parts := List( vertices, X -> Filtered( classes.parts,
+        s -> ObjectIndex( Range( s.inclusion ) ) = ObjectIndex( X ) ) );
+    if Length( representatives ) = Length( parts ) and ForAll( parts, l -> Length( l ) = 1 ) then
+        SetIsBasicAlgebroid( A, true );
+        return rec( basic := A );
+    fi;
+
+    K := IdempotentCompletion( A );
+    projects := List( representatives, e -> ObjectConstructor( K, [ Source( e ), e ] ) );
+    tables := DataTablesOfLinearCategory( K, projects );
+    B := AlgebroidFromDataTables( tables );
+    SetIsBasicAlgebroid( B, true );
+    return rec( basic := B, representatives := representatives, parts := parts,
+                projects := projects, coordinates := tables[8] );
+end );
+
+InstallMethod( BasicAlgebroid, [ IsFpAlgebroidFromDataTables ],
+  A -> FP_LINEAR_MORITA_DATA( A ).basic );
+
+InstallMethod( FunctorToAdditiveClosureOfBasicAlgebroid, [ IsFpAlgebroidFromDataTables ],
+  function ( A )
+    local data;
+
+    data := FP_LINEAR_MORITA_DATA( A );
+    if IsIdenticalObj( A, data.basic ) then
+        return InclusionFunctorInAdditiveClosure( A );
+    fi;
+    return FP_LINEAR_FUNCTOR_TO_BASIC_PROJECTIVES( A, data.basic, IdempotentCompletion( A ),
+        data.projects, data.parts, data.coordinates.inverse_on_morphisms );
+end );
+
+InstallMethod( EmbeddingFunctorOfBasicAlgebroidIntoIdempotentCompletion, [ IsFpAlgebroidFromDataTables ],
+  function ( A )
+    local data, embedding;
+
+    data := FP_LINEAR_MORITA_DATA( A );
+    if IsIdenticalObj( A, data.basic ) then
+        return EmbeddingFunctorIntoIdempotentCompletion( A );
+    fi;
+    embedding := CapFunctor( "Embedding of the basic algebroid", data.basic, IdempotentCompletion( A ) );
+    AddObjectFunction( embedding, data.coordinates.embedding_on_objects );
+    AddMorphismFunction( embedding, data.coordinates.embedding_on_morphisms );
+    return embedding;
+end );
