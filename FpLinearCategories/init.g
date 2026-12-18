@@ -10,3 +10,4 @@ ReadPackage( "FpLinearCategories", "gap/GroebnerBasesForLinearClosuresOfPathCate
 ReadPackage( "FpLinearCategories", "gap/AlgebroidFromDataTables.gd" );
 ReadPackage( "FpLinearCategories", "gap/GabrielQuiver.gd" );
 ReadPackage( "FpLinearCategories", "gap/KrullSchmidt.gd" );
+ReadPackage( "FpLinearCategories", "gap/IdempotentCompletion.gd" );
