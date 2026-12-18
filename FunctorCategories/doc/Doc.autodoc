@@ -62,6 +62,10 @@
 
 @InsertChunk QS3
 
+@Subsection Krull-Schmidt decomposition of presheaves
+
+@InsertChunk KrullSchmidtOfPreSheaves
+
 @Chapter Finite cocompletion of a finitely presented (linear) category
 
 @Section Constructors
