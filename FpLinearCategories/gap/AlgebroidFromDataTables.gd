@@ -54,8 +54,9 @@ DeclareCategory( "IsMorphismInFpAlgebroidFromDataTables",
 ####################################
 
 #! @Description
-#!  Construct an enriched algebroid $A$ out of the <A>data_tables</A> consisting of $7$ entries.
-#!  The last two entries may be omitted, in which case the constructor sets them to <C>fail</C>,
+#!  Construct an enriched algebroid $A$ from the first seven entries of <A>data_tables</A>.
+#!  An optional eighth entry containing functor data is ignored.
+#!  Entries six and seven may be omitted, in which case the constructor sets them to <C>fail</C>,
 #!  so <C>CategoryDatum</C> of the resulting algebroid always consists of $7$ entries.
 #!  The idea behind the data tables is the following:
 #!  each external hom of $A$ is a free $k$-module with a chosen basis,
@@ -154,6 +155,103 @@ DeclareOperation( "AlgebroidFromDataTables", [ IsDenseList ] );
 #! @Returns a list
 DeclareOperation( "DataTablesOfLinearCategory", [ IsCapCategory ] );
 #! @InsertChunk DataTablesOfLinearCategory
+
+#! @Description
+#!  Given a $k$-linear category <A>C</A> and a list <A>objects</A>
+#!  $=[X_1,\ldots,X_n]$, return the data tables for the algebroid on
+#!  the indices of the list, together with the data of its realization.
+#!  For <C>tables := DataTablesOfLinearCategory( C, objects )</C> and
+#!  <C>A := AlgebroidFromDataTables( tables )</C>, the realization
+#!  $F\colon A\to C$ sends $i$ to $X_i$ and induces isomorphisms
+#!  $$
+#!  F_{ij}\colon\mathrm{Hom}_A(i,j)\xrightarrow{\sim}\mathrm{Hom}_C(X_i,X_j).
+#!  $$
+#!  Only the first seven entries define $A$. Entries six and seven are
+#!  <C>fail</C>. Entry eight is a record of four functions. Neither the
+#!  algebroid nor any CAP functor is constructed by this operation.
+#!  <P/>
+#!  <List>
+#!    <Item><C>embedding_on_objects( x )</C> returns $X_i$ for vertex $x$ of index $i$.</Item>
+#!    <Item><C>embedding_on_morphisms( s, f, t )</C> returns $F(f)$ in $C$,
+#!    with $s=F(\mathrm{Source}(f))$ and $t=F(\mathrm{Range}(f))$.</Item>
+#!    <Item><C>inverse_on_objects( X )</C> returns the first matching one-based
+#!    index in <A>objects</A> using <C>IsEqualForObjects</C>.</Item>
+#!    <Item><C>inverse_on_morphisms( i, f, j )</C> returns the coefficient list
+#!    of $F_{ij}^{-1}(f)$ for $f\colon X_i\to X_j$ in $C$. Here $i,j$
+#!    are integer indices, so a particular occurrence can be selected
+#!    even when an object is repeated.</Item>
+#!  </List>
+#!  <P/>
+#!  The inverse functions assume objects in the list and morphisms between
+#!  them. Their results are data for <C>ObjectConstructor</C> and
+#!  <C>MorphismConstructor</C>, respectively.
+#!  <P/>
+#!  Composition and identities are inherited from $C$. Repeated entries
+#!  give distinct vertices, even when they represent the same object of $C$.
+#!  The selected Hom modules must be finite free, with bases given by
+#!  <C>BasisOfExternalHom</C> and coordinates given by
+#!  <C>CoefficientsOfMorphism</C>.
+#!  <P/>
+#!  <Emph>Bases containing the identities.</Emph>
+#!  In each nonzero endomorphism module, write the identity in the given
+#!  basis $b_1,\ldots,b_d$ as $1_{X_i}=\sum_r u_r b_r$.
+#!  The method requires a unit coordinate $u_p$, which always exists over
+#!  a field. Replace $b_p$ by $1_{X_i}$, leaving the other basis vectors
+#!  in place. For $f=\sum_r x_r b_r$, solving for $b_p$ gives
+#!  $$
+#!  f=x_p u_p^{-1}1_{X_i}+
+#!    \sum_{r\ne p}(x_r-x_p u_p^{-1}u_r)b_r.
+#!  $$
+#!  This formula gives the coordinates in the new basis. A zero object
+#!  has an empty endomorphism basis and needs no change of basis.
+#!  <P/>
+#!  <Emph>Generating quiver.</Emph>
+#!  Represent each nonzero identity by the empty path at its vertex.
+#!  Every other basis vector gives one arrow. Thus, for nonzero objects,
+#!  there are $d_{ij}$ arrows from $i$ to $j$ when $i\ne j$ and
+#!  $d_{ii}-1$ loops at $i$, where $d_{ij}$ is the rank of $A(i,j)$.
+#!  These paths already span every Hom module, so the induced functor
+#!  from the $k$-linear path category onto $A$ is full. The generating
+#!  quiver can contain redundant arrows and need not be the Gabriel quiver.
+#!  <P/>
+#!  <Emph>Composition tables.</Emph>
+#!  For each arrow $g\colon X_i\to X_j$ and each index $\ell$,
+#!  the method computes the matrices of the two maps
+#!  $$
+#!  A(\ell,i)\to A(\ell,j),\qquad f\mapsto g\circ f,
+#!  $$
+#!  $$
+#!  A(j,\ell)\to A(i,\ell),\qquad h\mapsto h\circ g.
+#!  $$
+#!  Each row consists of the coordinates of the composite obtained by
+#!  applying <C>PreCompose</C> to the corresponding basis vector and $g$
+#!  in the indicated order. These matrices determine composition by
+#!  bilinearity, and associativity follows from associativity in $C$.
+#!  <P/>
+#!  <Emph>Realization.</Emph>
+#!  The first two functions describe the $k$-linear functor
+#!  $F\colon A\to C$ sending $i$ to $X_i$ and each
+#!  arrow to its chosen basis morphism. Since $F$ maps a basis of each
+#!  Hom module to a basis, it is fully faithful. It therefore induces an
+#!  equivalence onto the full subcategory on the listed objects.
+#!  <P/>
+#!  <Emph>Relation to endomorphism algebras.</Emph>
+#!  If $C$ is additive, put $T=\bigoplus_i X_i$ and denote the inclusions
+#!  and projections by $\iota_i$ and $\pi_i$. With noncomposable products
+#!  set to zero, the category algebra of $A$ is isomorphic to
+#!  $\mathrm{End}_C(T)$ via
+#!  $$
+#!  \bigoplus_{i,j} A(i,j)\longrightarrow\mathrm{End}_C(T),\qquad
+#!  (f_{ij})\longmapsto\sum_{i,j}\iota_j\circ F(f_{ij})\circ\pi_i.
+#!  $$
+#!  For example, the list $[k^2,k]$ in the category of finite-dimensional
+#!  vector spaces gives the matrix algebra $M_3(k)$ with two distinguished
+#!  vertices. The generating quiver has three loops at the first vertex
+#!  and two arrows in each direction between the vertices. The loops are
+#!  redundant since the matrix units of $M_2(k)$ factor through $k$.
+#! @Arguments C, objects
+#! @Returns a list of eight entries
+DeclareOperation( "DataTablesOfLinearCategory", [ IsCapCategory, IsDenseList ] );
 
 ####################################
 #

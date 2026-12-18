@@ -295,3 +295,101 @@ InstallMethod( DataTablesOfLinearCategory,
     TryNextMethod( );
     
 end ) );
+
+# Encode a family of Hom-bases, with the position of each identity marked
+# by pivot. The product callback returns coordinates in the output basis.
+BindGlobal( "FP_LINEAR_TABLES_FROM_BASES",
+  function ( k, homs, product )
+    local indices, keys, arrows, word, words, q, post, pre;
+
+    indices := [ 1 .. Length( homs ) ];
+    # Lexicographic triples (source, target, basis index) fix the arrow order.
+    keys := Concatenation( List( indices, i -> Concatenation( List( indices, j ->
+        List( Filtered( [ 1 .. Length( homs[i][j].basis ) ], r -> r <> homs[i][j].pivot ),
+            r -> [ i, j, r ] ) ) ) ) );
+    arrows := List( keys, t -> rec( source := t[1], target := t[2],
+        morphism := homs[t[1]][t[2]].basis[t[3]] ) );
+    word := function ( i, j, r )
+        if r = homs[i][j].pivot then
+            return [];
+        fi;
+        return [ PositionSorted( keys, [ i, j, r ] ) ];
+    end;
+    words := List( indices, i -> List( indices, j ->
+        List( [ 1 .. Length( homs[i][j].basis ) ], r -> word( i, j, r ) ) ) );
+    q := FinQuiver( [ "Q", [ Length( indices ), List( indices, i -> Concatenation( "X", String( i ) ) ) ],
+        [ Length( arrows ), List( arrows, g -> g.source ), List( arrows, g -> g.target ),
+          List( [ 1 .. Length( arrows ) ], h -> Concatenation( "g", String( h ) ) ) ] ] );
+
+    post := List( indices, i -> List( arrows, g -> List( homs[i][g.source].basis,
+        f -> product( i, f, g.morphism, g.target ) ) ) );
+    pre := List( indices, j -> List( arrows, g -> List( homs[g.target][j].basis,
+        f -> product( g.source, g.morphism, f, j ) ) ) );
+
+    return NTuple( 7, k, q, words, post, pre, fail, fail );
+end );
+
+##
+InstallMethod( DataTablesOfLinearCategory,
+        [ IsCapCategory, IsDenseList ],
+
+  function ( C, objects )
+    local k, indices, hom, homs, coordinates, product, data, tables;
+
+    if not ForAll( objects, X -> IsCapCategoryObject( X ) and IsIdenticalObj( CapCategory( X ), C ) ) then
+        Error( "all entries must be objects of the given category" );
+    fi;
+
+    objects := ShallowCopy( objects );
+    k := CommutativeSemiringOfLinearCategory( C );
+    indices := [ 1 .. Length( objects ) ];
+
+    # Keep the basis and the change of coordinates for each Hom together.
+    hom := function ( i, j )
+        local basis, id, u, p, inverse;
+
+        basis := BasisOfExternalHom( C, objects[i], objects[j] );
+        if i <> j or IsEmpty( basis ) then
+            return rec( basis := basis, pivot := fail, convert := x -> x );
+        fi;
+        id := IdentityMorphism( C, objects[i] );
+        u := CoefficientsOfMorphism( C, id );
+        p := PositionProperty( u, c -> IsUnit( k, c ) );
+        if p = fail then
+            Error( "the identity at index ", i, " has no unit coordinate in the given basis" );
+        fi;
+        inverse := u[p]^-1;
+        return rec(
+            basis := List( [ 1 .. Length( basis ) ], function ( r )
+                if r = p then
+                    return id;
+                fi;
+                return basis[r];
+            end ),
+            pivot := p,
+            convert := function ( x )
+                local a;
+                a := x[p] * inverse;
+                return List( [ 1 .. Length( x ) ], function ( r )
+                    if r = p then
+                        return a;
+                    fi;
+                    return x[r] - a * u[r];
+                end );
+            end );
+    end;
+    homs := List( indices, i -> List( indices, j -> hom( i, j ) ) );
+    coordinates := { i, f, j } -> homs[i][j].convert( CoefficientsOfMorphism( C, f ) );
+
+    data := rec(
+        embedding_on_objects := x -> objects[ObjectIndex( x )],
+        embedding_on_morphisms := { s, f, t } -> LinearCombinationOfMorphisms( C, s,
+            CoefficientsList( f ), homs[ObjectIndex( Source( f ) )][ObjectIndex( Range( f ) )].basis, t ),
+        inverse_on_objects := X -> PositionProperty( objects, Y -> IsEqualForObjects( C, Y, X ) ),
+        inverse_on_morphisms := coordinates );
+
+    product := { i, f, g, j } -> coordinates( i, PreCompose( C, f, g ), j );
+    tables := FP_LINEAR_TABLES_FROM_BASES( k, homs, product );
+    return NTuple( 8, k, tables[2], tables[3], tables[4], tables[5], fail, fail, data );
+
+end );
