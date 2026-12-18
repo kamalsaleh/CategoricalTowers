@@ -123,5 +123,10 @@ List( IrreducibleMorphismsEndingIn( C, L, L[5] ), f -> Position( L, Source( f ) 
 #! [ 2, 6 ]
 List( IrreducibleMorphismsStartingIn( C, L, L[4] ), f -> Position( L, Range( f ) ) );
 #! [ 2, 6 ]
+seq := AlmostSplitSequenceEndingIn( C, L, L[5] );;
+IsZeroForMorphisms( C, PreCompose( C, seq[1], seq[2] ) );
+#! true
+List( nonproj, j -> Position( L, AuslanderReitenTranslate( C, L, L[j] ) ) );
+#! [ 1, 2, 4 ]
 #! @EndExample
 #! @EndChunk
