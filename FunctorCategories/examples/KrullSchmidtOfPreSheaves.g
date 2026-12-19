@@ -51,7 +51,7 @@ ForAll( indices, i -> ForAll( indices, j ->
 #! true
 projectors := List( indices, i ->
     PreCompose( C, d[2][i], d[1][i] ) );;
-VerifyPrimitiveIdempotents( M, projectors );
+IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( M, projectors );
 #! true
 IsCongruentForMorphisms( C, Sum( projectors ), IdentityMorphism( C, M ) );
 #! true

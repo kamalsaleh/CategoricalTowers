@@ -10,7 +10,7 @@ gap> check_splitting := function ( M )
 >     C := CapCategory( M );
 >     d := KrullSchmidtDecompositionOfObjectOrFail( M );
 >     projectors := ListN( d[2], d[1], { p, i } -> PreCompose( p, i ) );
->     Assert( 0, VerifyPrimitiveIdempotents( M, projectors ) );
+>     Assert( 0, IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( M, projectors ) );
 >     Assert( 0, ForAll( List( d[1], Source ), IsIndecomposableObject ) );
 >     Assert( 0, IsCongruentForMorphisms( C, Sum( projectors ), IdentityMorphism( C, M ) ) );
 >     for i in [ 1 .. Length( d[1] ) ] do

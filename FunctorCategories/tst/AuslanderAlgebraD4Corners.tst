@@ -12,7 +12,7 @@ gap> M := DirectSum( C, L );;
 gap> tables := DataTablesOfLinearCategory( C, [ M ] );;
 gap> E12 := AlgebroidFromDataTables( tables );;
 gap> es := PrimitiveIdempotentsOfIdentity( E12.X1 );;
-gap> [ Dimension( E12 ), Length( es ), VerifyPrimitiveIdempotents( E12.X1, es ) ];
+gap> [ Dimension( E12 ), Length( es ), IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( E12.X1, es ) ];
 [ 56, 12, true ]
 
 # A decomposable vertex suffices to bypass the split-basic radical test.

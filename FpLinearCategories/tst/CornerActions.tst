@@ -12,7 +12,7 @@ gap> check_action := function ( k )
 >     basis := BasisOfExternalHom( A, X, X );
 >     combine := row -> MorphismConstructor( A, X, row, X );
 >     es := PrimitiveIdempotentsOfIdentity( X );
->     Assert( 0, Length( es ) = 3 and VerifyPrimitiveIdempotents( X, es ) );
+>     Assert( 0, Length( es ) = 3 and IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( X, es ) );
 >     e := es[1] + es[2];
 >     e := e + First( List( basis, f -> PreCompose( e, PreCompose( f, es[3] ) ) ),
 >                     f -> not IsZeroForMorphisms( A, f ) );

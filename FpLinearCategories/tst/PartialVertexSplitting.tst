@@ -16,7 +16,7 @@ gap> [ CanCompute( C, "IdempotentSplitting" ), CanCompute( C, "IdempotentSplitti
 gap> x := DirectSum( C, [ a, a, a ] );;
 gap> d := KrullSchmidtDecompositionOfObjectOrFail( C, x );;
 gap> List( d[1], Source ) = [ a, a, a ] and
->     VerifyPrimitiveIdempotents( x, ListN( d[2], d[1], { p, i } -> PreCompose( C, p, i ) ) );
+>     IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( x, ListN( d[2], d[1], { p, i } -> PreCompose( C, p, i ) ) );
 true
 gap> q := PrimitiveIdempotentsOfIdentity( b )[1];;
 gap> [ IdempotentSplittingOrFail( q ), KrullSchmidtDecompositionOfObjectOrFail( b ),

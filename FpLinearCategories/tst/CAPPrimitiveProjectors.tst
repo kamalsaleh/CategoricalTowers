@@ -9,7 +9,7 @@ gap> check := function( k )
 >     Assert( 0, CanCompute( A, "PrimitiveIdempotentsOfIdentity" ) );
 >     Assert( 0, not CanCompute( A, "IdempotentSplitting" ) );
 >     es := PrimitiveIdempotentsOfIdentity( A, x );
->     Assert( 0, Length( es ) = 2 and VerifyPrimitiveIdempotents( x, es ) = true );
+>     Assert( 0, Length( es ) = 2 and IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( x, es ) = true );
 >     Assert( 0, not IsLocalEndomorphismRing( x ) and ForAll( es, IsPrimitiveIdempotentMorphism ) );
 > end;;
 gap> check( HomalgFieldOfRationals( ) );
