@@ -21,6 +21,7 @@ ReadPackage( "FunctorCategories", "gap/Functors.gd");
 ReadPackage( "FunctorCategories", "gap/DirectSumDecomposition.gd");
 ReadPackage( "FunctorCategories", "gap/HomologicalMethods.gd");
 ReadPackage( "FunctorCategories", "gap/AuslanderReitenOfPreSheaves.gd" );
+ReadPackage( "FunctorCategories", "gap/RelationExtComparison.gd" );
 ReadPackage( "FunctorCategories", "gap/QuotientsOfAlgebroidsFromDataTablesUsingPreSheaves.gd");
 ReadPackage( "FunctorCategories", "gap/Tools.gd");
 ReadPackage( "FunctorCategories", "gap/ToolsMethodRecordDeclarations.autogen.gd");

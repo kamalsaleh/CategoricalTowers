@@ -82,6 +82,10 @@
 
 @InsertChunk IntrinsicAuslanderAlgebra
 
+@Subsection Minimal relations and Yoneda products for the Auslander algebra of type A3
+
+@InsertChunk RelationExtA3
+
 @Subsection Certifying completeness by almost split morphisms
 
 @InsertChunk ARCompletenessA3

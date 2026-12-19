@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+gap> LoadPackage( "FunctorCategories", false );;
+gap> START_TEST( "RelationExtComparison" );
+gap> k := HomalgFieldOfRationals( );;
+
+# Parallel arrows and a nonsymmetric change of relation basis.
+gap> U := k[PathCategory( FinQuiver( "q(p,q,r)[a:p->q,b:p->q,c:q->r]" ) )];;
+gap> A := AlgebroidFromDataTables( U / [ U.a*U.c + 2*(U.b*U.c), U.a*U.c - U.b*U.c ] );;
+gap> C := PreSheaves( A : check_admissibility := true );;
+gap> T := RelationExtComparison( C );;
+gap> B := T.ext2[3][1];;
+gap> [ Length( T.ext1[2][1].basis ), Length( B.basis ), Length( T.ext2[1][3].basis ) ];
+[ 2, 2, 0 ]
+gap> List( B.dual_basis, B.to_dual ) = [ [ One( k ), Zero( k ) ], [ Zero( k ), One( k ) ] ];
+true
+gap> ForAll( B.basis, f -> IsCongruentForMorphisms( C, f, B.from_dual( B.to_dual( f ) ) ) );
+true
+gap> products := List( [ 1, 2 ], a -> YonedaProductOfArrowClasses( C, a, 3 ) );;
+gap> ForAll( [ 1, 2 ], a -> products[a].coordinates = List( T.relations,
+> r -> r[3][Position( r[4], [ a-1, 2 ] )] ) );
+true
+gap> ForAll( products, p -> IsCongruentForMorphisms( C, p.representative, B.from_dual( p.coordinates ) ) );
+true
+
+# A cubic relation gives nonzero Ext^2 but zero square in Ext^1.
+gap> U := k[PathCategory( FinQuiver( "loop(p)[x:p->p]" ) )];;
+gap> A := AlgebroidFromDataTables( U / [ U.x^3 ] );;
+gap> C := PreSheaves( A : check_admissibility := true );;
+gap> T := RelationExtComparison( C );;
+gap> Length( T.ext2[1][1].basis );
+1
+gap> p := YonedaProductOfArrowClasses( C, 1, 1 );;
+gap> p.coordinates = [ Zero( k ) ] and IsZeroForMorphisms( C, p.representative );
+true
+gap> STOP_TEST( "RelationExtComparison", 1 );
