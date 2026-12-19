@@ -548,6 +548,16 @@ BindGlobal( "FP_LINEAR_DESCEND_RETRACTS",
             { Y, p } -> MorphismConstructor( Q, X, p, Y ) ) );
 end );
 
+BindGlobal( "FP_LINEAR_DESCEND_PAIR",
+  function ( Q, X, pair, compose, survives )
+    local d;
+    d := FP_LINEAR_DESCEND_RETRACTS( Q, X,
+        rec( embeddings := pair[1], projections := pair[2], summands := List( pair[1], Source ),
+             idempotents := ListN( pair[2], pair[1], compose ) ), survives );
+    SetKrullSchmidtDecompositionFromAmbientCategory( X, d );
+    return d;
+end );
+
 InstallMethod( KrullSchmidtDecompositionFromAmbientCategory, [ IsQuotientCategoryObject ],
     X -> KrullSchmidtDecompositionFromAmbientCategory( CapCategory( X ), X ) );
 
@@ -674,11 +684,8 @@ AddDerivationToCAP( KrullSchmidtDecompositionOfObject,
         d := KrullSchmidtDecompositionFromAmbientCategory( a );
     else
         pair := KrullSchmidtDecompositionOfObject( ambient, UnderlyingCell( a ) );
-        d := FP_LINEAR_DESCEND_RETRACTS( cat, a,
-            rec( embeddings := pair[1], projections := pair[2], summands := List( pair[1], Source ),
-                 idempotents := ListN( pair[2], pair[1], { p, i } -> PreCompose( ambient, p, i ) ) ),
-            e -> not IsZeroForMorphisms( cat, e ) );
-        SetKrullSchmidtDecompositionFromAmbientCategory( a, d );
+        d := FP_LINEAR_DESCEND_PAIR( cat, a, pair,
+            { p, i } -> PreCompose( ambient, p, i ), e -> not IsZeroForMorphisms( cat, e ) );
     fi;
     return [ d.embeddings, d.projections ];
 end : CategoryFilter := Q -> IsQuotientCategory( Q ) and HasIsKrullSchmidtCategory( Q ) and IsKrullSchmidtCategory( Q ),
@@ -755,3 +762,31 @@ AddDerivationToCAP( IdempotentSplittingOrFail,
     return [ MorphismConstructor( cat, Y, s[1], X ), MorphismConstructor( cat, X, s[2], Y ) ];
 end : CategoryFilter := Q -> IsQuotientCategory( Q ) and FP_LINEAR_HAS_ENDOMORPHISM_FIELD( AmbientCategory( Q ) ),
       CategoryGetters := rec( ambient := AmbientCategory ) );
+
+# A partial ambient decomposition is sufficient even when the quotient
+# has no coordinates. Only cache a complete descended family.
+AddDerivationToCAP( KrullSchmidtDecompositionOfObjectOrFail,
+    "Descend an available ambient decomposition through an additive quotient",
+    [ [ KrullSchmidtDecompositionOfObjectOrFail, 1, AmbientCategory ],
+      [ IsZeroForObjects, 1 ], [ PreCompose, 2, AmbientCategory ], [ IsZeroForMorphisms, 2 ] ],
+  function ( cat, a )
+    local ambient, pair, d;
+    if IsZeroForObjects( cat, a ) then
+        return [ [ ], [ ] ];
+    fi;
+    if HasKrullSchmidtDecompositionFromAmbientCategory( a ) then
+        d := KrullSchmidtDecompositionFromAmbientCategory( a );
+    else
+        ambient := AmbientCategory( cat );
+        pair := KrullSchmidtDecompositionOfObjectOrFail( ambient, UnderlyingCell( a ) );
+        if pair = fail then
+            return fail;
+        fi;
+        d := FP_LINEAR_DESCEND_PAIR( cat, a, pair,
+            { p, i } -> PreCompose( ambient, p, i ), e -> not IsZeroForMorphisms( cat, e ) );
+    fi;
+    return [ d.embeddings, d.projections ];
+end : CategoryFilter := Q -> IsQuotientCategory( Q ) and HasIsAdditiveCategory( Q ) and IsAdditiveCategory( Q ),
+      CategoryGetters := rec( ambient := AmbientCategory ),
+      # Prefer the total dispatcher and the direct partial derivation.
+      Weight := 20000 );
