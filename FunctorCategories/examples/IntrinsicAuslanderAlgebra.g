@@ -40,4 +40,22 @@ ForAll( R, r -> IsZeroForMorphisms( C, LinearCombinationOfMorphisms( C,
     L[r[1]+1], r[3], List( r[4], path ), L[r[2]+1] ) ) );
 #! true
 #! @EndExample
+#! Compare the minimal relations with the meshes computed independently
+#! from almost split sequences. Meshes use one-based indices. Sort terms
+#! by path and divide by the first coefficient to remove the choice of
+#! scalar, retaining all relative coefficients and both endpoints.
+#! @Example
+minimal := MinimalSetOfDefiningRelationsOfAlgebroid( P );;
+[ Length( R ), Length( minimal ) ];
+#! [ 5, 3 ]
+rescale := terms -> List( terms, a -> [ a[1] / terms[1][1], a[2] ] );;
+normalize := { s, t, terms } -> [ s, t, rescale( SortedList( terms, { a, b } -> a[2] < b[2] ) ) ];;
+relations := List( minimal, r -> normalize( r[1]+1, r[2]+1,
+    ListN( r[3], r[4], { c, w } -> [ c, 1+w ] ) ) );;
+meshes := List( MeshRelations( C, L ), m -> normalize( m.source, m.target, m.terms ) );;
+Length( meshes ) = 3 and Length( Set( relations ) ) = 3 and Set( relations ) = Set( meshes );
+#! true
+SortedList( List( minimal, r -> List( r[4], Length ) ) );
+#! [ [ 2 ], [ 2 ], [ 2, 2 ] ]
+#! @EndExample
 #! @EndChunk

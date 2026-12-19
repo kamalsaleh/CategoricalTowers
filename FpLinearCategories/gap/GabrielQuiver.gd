@@ -180,3 +180,17 @@ DeclareAttribute( "AssociatedGradedAlgebroid", IsFpAlgebroidFromDataTables );
 DeclareAttribute( "DegreesOfBasesElements", IsFpAlgebroidFromDataTables );
 
 DeclareAttribute( "FP_LINEAR_RADICAL_FILTRATION", IsFpAlgebroidFromDataTables );
+
+#! @Description
+#!  For an admissible presentation $A=kQ/I$ over a field return a subset
+#!  of <C>SetOfDefiningLinearRelationsOfLinearCategory</C> whose classes
+#!  form a basis of $I/(JI+IJ)$, where $J$ is the arrow ideal.
+#!  Each tuple consists of zero-based source and target indices, coefficients
+#!  and zero-based arrow words. Apply this to <C>MinimalPresentationOfAlgebroid</C>
+#!  first if the original generators are not admissible.
+#!  For mixed path lengths we additionally check generation in the ordinary
+#!  path algebra by exact linear combinations of path multiples. If the
+#!  bounded check is inconclusive the operation raises an error.
+#! @Arguments A
+#! @Returns a list of defining linear relations
+DeclareAttribute( "MinimalSetOfDefiningRelationsOfAlgebroid", IsFpAlgebroidFromDataTables );

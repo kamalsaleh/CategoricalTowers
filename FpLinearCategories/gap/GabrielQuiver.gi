@@ -468,3 +468,145 @@ InstallMethod( MinimalPresentationOfAlgebroid,
 
     return B;
 end );
+
+# Compute the span of u*r*v meeting the input support. A row disjoint
+# from the resulting connected component cannot affect any reduction.
+# Nonempty arrow words determine both endpoints, so blocks never mix.
+BindGlobal( "FP_LINEAR_RELATION_MULTIPLES",
+  function ( words, relations, bound, truncate )
+    local pending, seen, multiples, cursor, w, r, term, i, left, right, paths, keep, row;
+
+    pending := Set( words );
+    seen := ShallowCopy( pending );
+    multiples := [];
+    cursor := 1;
+    while cursor <= Length( pending ) do
+        w := pending[cursor];
+        cursor := cursor + 1;
+        for r in relations do
+            for term in r[4] do
+                if Length( term ) >= Length( w ) then
+                    continue;
+                fi;
+                for i in [ 0 .. Length( w ) - Length( term ) ] do
+                    if w{[ i + 1 .. i + Length( term ) ]} <> term then
+                        continue;
+                    fi;
+                    left := w{[ 1 .. i ]};
+                    right := w{[ i + Length( term ) + 1 .. Length( w ) ]};
+                    paths := List( r[4], p -> Concatenation( left, p, right ) );
+                    keep := PositionsProperty( paths, p -> Length( p ) <= bound );
+                    if not truncate and Length( keep ) <> Length( paths ) then
+                        continue;
+                    fi;
+                    row := [ r[3]{keep}, paths{keep} ];
+                    # Visit each multiple at its first encountered term.
+                    if not row in multiples then
+                        Add( multiples, row );
+                        Append( pending, Difference( row[2], seen ) );
+                        UniteSet( seen, row[2] );
+                    fi;
+                od;
+            od;
+        od;
+    od;
+    return [ seen, multiples ];
+end );
+
+# Extend an echelon basis by the candidate rows, keeping the original
+# relation tuples, including their coefficients and their path order.
+BindGlobal( "FP_LINEAR_INDEPENDENT_RELATIONS",
+  function ( k, span, candidates )
+    local words, basis, extend, row, result, r;
+
+    words := span[1];
+    basis := [];
+    extend := function ( coefficients, paths )
+        local x, i, b, pivot, a;
+
+        x := List( words, w -> Zero( k ) );
+        for i in [ 1 .. Length( paths ) ] do
+            pivot := PositionSorted( words, paths[i] );
+            x[pivot] := x[pivot] + coefficients[i];
+        od;
+        for b in basis do
+            a := x[b.pivot];
+            if not IsZero( a ) then
+                x := ListN( x, b.row, { c, d } -> c - a * d );
+            fi;
+        od;
+        pivot := PositionProperty( x, c -> not IsZero( c ) );
+        if pivot = fail then
+            return false;
+        fi;
+        a := x[pivot]^-1;
+        Add( basis, rec( pivot := pivot, row := List( x, c -> a * c ) ) );
+        return true;
+    end;
+    for row in span[2] do
+        extend( row[1], row[2] );
+    od;
+    result := [];
+    for r in candidates do
+        if extend( r[3], r[4] ) then
+            Add( result, r );
+        fi;
+    od;
+    return result;
+end );
+
+# Rows with different endpoints are independent. In the graded case
+# different path lengths also belong to separate blocks.
+InstallMethod( MinimalSetOfDefiningRelationsOfAlgebroid,
+        [ IsFpAlgebroidFromDataTables and IsFpAlgebroidFromDataTablesOverField ],
+  function ( A )
+    local k, relations, degree, homogeneous, key, blocks, bound, select, selected, block, exact, paths;
+
+    k := CommutativeSemiringOfLinearCategory( A );
+    relations := Filtered( SetOfDefiningLinearRelationsOfLinearCategory( A ), r -> not IsEmpty( r[4] ) );
+    if IsEmpty( relations ) then
+        return [];
+    fi;
+    if ForAny( relations, r -> ForAny( r[4], w -> Length( w ) < 2 ) ) then
+        Error( "expected relations in the square of the arrow ideal" );
+    fi;
+    degree := r -> Maximum( List( r[4], Length ) );
+    StableSortBy( relations, degree );
+    bound := degree( Last( relations ) );
+    homogeneous := ForAll( relations, r -> Length( Set( r[4], Length ) ) = 1 );
+    if homogeneous then
+        key := r -> [ r[1], r[2], degree( r ) ];
+    else
+        key := r -> [ r[1], r[2] ];
+    fi;
+    blocks := List( Set( relations, key ), b -> Filtered( relations, r -> key( r ) = b ) );
+    select := function ( block )
+        local words, span;
+
+        words := Set( Concatenation( List( block, r -> r[4] ) ) );
+        # Independence modulo the projection of JI+IJ to paths of length
+        # at most bound implies independence in the ordinary quotient.
+        span := FP_LINEAR_RELATION_MULTIPLES( words, relations, bound, true );
+        return FP_LINEAR_INDEPENDENT_RELATIONS( k, span, block );
+    end;
+    selected := Concatenation( List( blocks, select ) );
+
+    # In the graded case induction on path length proves generation.
+    # Otherwise prove every original relation lies in the ordinary ideal,
+    # retaining only whole multiples, never their truncated images.
+    if not homogeneous and Length( selected ) < Length( relations ) then
+        for block in blocks do
+            if ForAll( block, r -> r in selected ) then
+                continue;
+            fi;
+            paths := Set( Concatenation( List( block, r -> r[4] ) ) );
+            exact := FP_LINEAR_RELATION_MULTIPLES( paths, selected,
+                Maximum( 2 * bound, Length( SetOfObjects( A ) ) - 1 ), false );
+            Append( exact[2], List( Filtered( block, r -> r in selected ), r -> [ r[3], r[4] ] ) );
+            if not IsEmpty( FP_LINEAR_INDEPENDENT_RELATIONS( k, exact, block ) ) then
+                Error( "could not certify generation of the ordinary path ideal by the selected lifts" );
+            fi;
+        od;
+    fi;
+    return selected;
+end );

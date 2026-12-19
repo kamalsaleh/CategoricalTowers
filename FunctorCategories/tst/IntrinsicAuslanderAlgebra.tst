@@ -58,4 +58,7 @@ gap> relations := SetOfDefiningLinearRelationsOfLinearCategory( P );;
 gap> evaluate := w -> Iterated( List( w, i -> arrows[i+1] ), { f, g } -> PreCompose( P, f, g ) );;
 gap> ForAny( relations, r -> Length( r[4] ) = 1 and Length( r[4][1] ) = 2 and IsZeroForMorphisms( evaluate( r[4][1] ) ) );
 true
+gap> minimal := MinimalSetOfDefiningRelationsOfAlgebroid( P );;
+gap> Length( minimal ) = 1 and List( minimal[1][4], Length ) = [ 2 ];
+true
 gap> STOP_TEST( "IntrinsicAuslanderAlgebra", 1 );
