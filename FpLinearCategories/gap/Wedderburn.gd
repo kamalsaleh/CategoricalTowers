@@ -11,3 +11,13 @@
 #! @Returns a record
 DeclareOperation( "SemisimpleQuotientOfEndomorphismAlgebra", [ IsCapCategoryObject ] );
 DeclareOperation( "SemisimpleQuotientOfEndomorphismAlgebra", [ IsCapCategory, IsCapCategoryObject ] );
+
+#! @Description
+#!  Decompose the semisimple quotient into simple two-sided ideals.
+#!  Each record contains the ideal, its central identity, center, degree
+#!  over its center and the images of the external basis in the ideal.
+#!  The degree need not be the matrix size over a division algebra.
+#! @Arguments X
+#! @Returns a list of records
+DeclareOperation( "SimpleComponentsOfEndomorphismAlgebra", [ IsCapCategoryObject ] );
+DeclareOperation( "SimpleComponentsOfEndomorphismAlgebra", [ IsCapCategory, IsCapCategoryObject ] );
