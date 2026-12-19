@@ -65,3 +65,12 @@ DeclareAttribute( "ExtendFunctorToIdempotentCompletions", IsCapFunctor );
 
 #! @Section Splitting the vertex of a matrix algebra
 #! @InsertChunk IdempotentCompletionOfMatrixAlgebra
+
+#! @Description
+#!  For an idempotent <A>w</A> in a linear quotient, return an idempotent
+#!  of the ambient category representing it. The ambient endomorphism
+#!  algebra must have finite-dimensional coordinates over an internal
+#!  field supported by <C>SolutionMat</C>. No nilpotence assumption on
+#!  the quotient ideal is required.
+#! @Arguments w
+DeclareOperation( "StrictifyIdempotent", [ IsQuotientCategoryMorphism ] );
