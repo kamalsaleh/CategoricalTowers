@@ -50,3 +50,11 @@ DeclareAttribute( "FUNCTOR_CATEGORIES_MORITA_DATA", IsFpAlgebroidFromDataTables 
 DeclareAttribute( "MoritaEquivalenceOfPreSheaves", IsFpAlgebroidFromDataTables );
 
 #! @InsertChunk QuaternionPreSheaves
+
+#! @Description
+#!  Lift the presheaf equivalence and both natural isomorphisms to
+#!  homotopy categories of cochain complexes. Load the optional package
+#!  <Package>HomotopyCategories</Package> before calling this attribute.
+#! @Arguments A
+#! @Returns a record with forward, backward, unit and counit
+DeclareAttribute( "MoritaEquivalenceOfPreSheavesByCochains", IsFpAlgebroidFromDataTables );
