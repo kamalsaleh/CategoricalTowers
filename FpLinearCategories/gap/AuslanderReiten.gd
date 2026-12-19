@@ -62,8 +62,9 @@ DeclareOperation( "AuslanderReitenTranslate", [ IsCapCategory, IsDenseList, IsCa
 #!  consisting of a coefficient and a path of one-based arrow indices
 #!  in traversal order in <C>AuslanderReitenQuiver</C>.
 #!  The weighted sum of these paths vanishes in <A>C</A>.
-#!  Expanding the components of the kernel embedding in a path basis
-#!  retains higher radical terms if needed. The first coefficient is
+#!  <C>CoefficientsOfMorphismModuloRadicalSquare</C> gives the quadratic
+#!  terms when available. If a lift differs from the kernel component,
+#!  an exact path expansion retains the higher terms. The first coefficient is
 #!  normalized to one. The choice of representatives and bases matters.
 #! @Arguments C, L
 #! @Returns a list of records

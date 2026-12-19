@@ -109,7 +109,7 @@ end );
 
 InstallMethod( MeshRelations, [ IsAbelianCategory, IsDenseList ],
   function ( C, L )
-    local objects, data, B, vertices, sources, targets, inverse, mesh;
+    local objects, data, B, vertices, sources, targets, ambient, inverse, mesh;
 
     objects := Immutable( L );
     data := FP_LINEAR_AR_DATA( C, objects );
@@ -117,7 +117,9 @@ InstallMethod( MeshRelations, [ IsAbelianCategory, IsDenseList ],
     vertices := SetOfObjects( B );
     sources := IndicesOfSources( data.quiver );
     targets := IndicesOfTargets( data.quiver );
-    inverse := InverseOfRealizationFunctorOfMinimalPresentation( MinimalPresentationOfAlgebroid( B ) );
+    ambient := CanCompute( C, "BasisOfIrreducibleMorphisms" ) and
+               CanCompute( C, "CoefficientsOfMorphismModuloRadicalSquare" );
+    inverse := fail;
 
     mesh := function ( j )
         local sequence, i, incoming, factors, expand, terms, scale;
@@ -132,12 +134,39 @@ InstallMethod( MeshRelations, [ IsAbelianCategory, IsDenseList ],
         # Expand each component of the kernel map, then append the
         # corresponding incoming arrow. Their sum is the zero composite.
         expand := function ( r )
-            local a, m, leg, f;
+            local a, m, leg, f, indices, coeffs, nonzero, lift;
 
             a := incoming[r];
             m := sources[a];
             leg := PreCompose( C, sequence[1], ProjectionInFactorOfDirectSum( C, factors, r ) );
             f := MorphismConstructor( B, vertices[i], data.coordinates.inverse_on_morphisms( i, leg, m ), vertices[m] );
+            indices := Intersection( Positions( sources, i ), Positions( targets, m ) );
+            if ambient then
+                coeffs := CoefficientsOfMorphismModuloRadicalSquare( C, leg );
+            elif CanCompute( B, "CoefficientsOfMorphismModuloRadicalSquare" ) then
+                coeffs := CoefficientsOfMorphismModuloRadicalSquare( B, f );
+            else
+                coeffs := fail;
+            fi;
+
+            # The quotient only determines the quadratic part of the mesh.
+            # Certify the lift before discarding any higher paths.
+            if coeffs <> fail then
+                nonzero := PositionsProperty( coeffs, c -> not IsZero( c ) );
+                if IsEmpty( nonzero ) then
+                    lift := ZeroMorphism( B, vertices[i], vertices[m] );
+                else
+                    lift := LinearCombinationOfMorphisms( B, vertices[i], coeffs{nonzero},
+                        MinimalSetOfGeneratingMorphisms( B ){indices{nonzero}}, vertices[m] );
+                fi;
+                if IsCongruentForMorphisms( B, f, lift ) then
+                    return List( nonzero, h -> [ coeffs[h], [ indices[h], a ] ] );
+                fi;
+            fi;
+
+            if inverse = fail then
+                inverse := InverseOfRealizationFunctorOfMinimalPresentation( MinimalPresentationOfAlgebroid( B ) );
+            fi;
             return List( DecompositionIndicesOfMorphismInAlgebroid( ApplyFunctor( inverse, f ) ),
                 term -> [ term[1], Concatenation( term[2], [ a ] ) ] );
         end;
