@@ -65,6 +65,8 @@ DeclareOperation( "AuslanderReitenTranslate", [ IsCapCategory, IsDenseList, IsCa
 #!  indices of $\tau X$ and $X$. Each entry of <C>terms</C> is a pair
 #!  consisting of a coefficient and a path of one-based arrow indices
 #!  in traversal order in <C>AuslanderReitenQuiver</C>.
+#!  If a supplied sequence uses different components, compute the kernel
+#!  in the chosen quiver coordinates before projecting to the factors.
 #!  The weighted sum of these paths vanishes in <A>C</A>.
 #!  <C>CoefficientsOfMorphismModuloRadicalSquare</C> gives the quadratic
 #!  terms when available. If a lift differs from the kernel component,

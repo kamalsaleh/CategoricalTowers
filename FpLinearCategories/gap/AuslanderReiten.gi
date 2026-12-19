@@ -168,7 +168,7 @@ InstallMethod( MeshRelations, [ IsAbelianCategory, IsDenseList ],
     inverse := fail;
 
     mesh := function ( j )
-        local sequence, i, incoming, factors, expand, terms, scale;
+        local sequence, i, incoming, factors, kernel, p, u, expand, terms, scale;
 
         sequence := FP_LINEAR_AR_SEQUENCE( C, objects, j );
         if sequence = fail then
@@ -177,6 +177,17 @@ InstallMethod( MeshRelations, [ IsAbelianCategory, IsDenseList ],
         i := FP_LINEAR_AR_INDEX( C, data, Source( sequence[1] ) );
         incoming := Positions( targets, j );
         factors := objects{sources{incoming}};
+        # A specialized sequence can use another middle object, order or
+        # normalization. Project only a kernel of the actual quiver row.
+        kernel := sequence[1];
+        if CanCompute( C, "AlmostSplitSequenceEndingInOrFail" ) then
+            p := UniversalMorphismFromDirectSum( C, factors, objects[j], data.maps{incoming} );
+            if not IsEqualForObjects( C, Source( p ), Source( sequence[2] ) ) or
+               not IsCongruentForMorphisms( C, p, sequence[2] ) then
+                u := KernelEmbedding( C, p );
+                kernel := PreCompose( C, FP_LINEAR_AR_IDENTIFICATION( C, objects, Source( u ) ), u );
+            fi;
+        fi;
         # Expand each component of the kernel map, then append the
         # corresponding incoming arrow. Their sum is the zero composite.
         expand := function ( r )
@@ -184,7 +195,7 @@ InstallMethod( MeshRelations, [ IsAbelianCategory, IsDenseList ],
 
             a := incoming[r];
             m := sources[a];
-            leg := PreCompose( C, sequence[1], ProjectionInFactorOfDirectSum( C, factors, r ) );
+            leg := PreCompose( C, kernel, ProjectionInFactorOfDirectSum( C, factors, r ) );
             f := MorphismConstructor( B, vertices[i], data.coordinates.inverse_on_morphisms( i, leg, m ), vertices[m] );
             indices := Intersection( Positions( sources, i ), Positions( targets, m ) );
             if ambient then
