@@ -221,6 +221,44 @@ InstallMethod( EmbeddingFunctorIntoIdempotentCompletion, [ IsCapCategory ],
     return F;
 end );
 
+# Peel off a summand whenever an entry of the remaining projector is an
+# isomorphism. For a sum of indecomposables a nonzero idempotent cannot
+# lie in the radical. Off-diagonal pivots matter in positive characteristic.
+BindGlobal( "FP_LINEAR_SPLIT_BY_ENTRIES",
+  function ( D, e )
+    local X, diagram, indices, inc, pr, parts, pivot, pair, a, b, u, i, p, objects;
+
+    X := Source( e );
+    diagram := List( ObjectList( X ), x -> ObjectConstructor( D, [ x ] ) );
+    indices := [ 1 .. Length( diagram ) ];
+    inc := List( indices, j -> InjectionOfCofactorOfDirectSumWithGivenDirectSum( D, diagram, j, X ) );
+    pr := List( indices, j -> ProjectionInFactorOfDirectSumWithGivenDirectSum( D, diagram, j, X ) );
+    parts := [];
+    while not IsZeroForMorphisms( D, e ) do
+        pivot := fail;
+        for pair in IteratorOfCartesianProduct( [ indices, indices ] ) do
+            a := PreCompose( D, inc[pair[1]], e );
+            b := PreCompose( D, e, pr[pair[2]] );
+            u := PreCompose( D, a, pr[pair[2]] );
+            if not IsZeroForMorphisms( D, u ) and IsIsomorphism( D, u ) then
+                pivot := InverseForMorphisms( D, u );
+                break;
+            fi;
+        od;
+        if pivot = fail then
+            Error( "no invertible entry in the residual projector; use the idempotent completion" );
+        fi;
+        i := a;
+        p := PreCompose( D, b, pivot );
+        Add( parts, rec( inclusion := i, projection := p ) );
+        e := e - PreCompose( D, p, i );
+    od;
+    objects := List( parts, s -> Source( s.inclusion ) );
+    return rec( summand := DirectSum( D, objects ),
+        inclusion := UniversalMorphismFromDirectSum( D, objects, X, List( parts, s -> s.inclusion ) ),
+        projection := UniversalMorphismIntoDirectSum( D, objects, X, List( parts, s -> s.projection ) ) );
+end );
+
 InstallMethod( SplittingOfIdempotent, [ IsCapCategoryMorphism ],
   e -> SplittingOfIdempotent( CapCategory( e ), e ) );
 
@@ -255,6 +293,10 @@ InstallMethod( SplittingOfIdempotent, [ IsCapCategory, IsCapCategoryMorphism ],
         a := IdentityMorphism( C, X ) - e;
         i := KernelEmbedding( C, a );
         p := KernelLift( C, a, X, e );
+    elif IsAdditiveClosureCategory( C ) and IsFpAlgebroidFromDataTables( UnderlyingCategory( C ) )
+         and IsFieldForHomalg( CommutativeSemiringOfLinearCategory( C ) ) and CanCompute( C, "IsIsomorphism" )
+         and CanCompute( C, "InverseForMorphisms" ) then
+        return FP_LINEAR_SPLIT_BY_ENTRIES( C, e );
     else
         Error( "no splitting available in the given category; use its idempotent completion" );
     fi;
