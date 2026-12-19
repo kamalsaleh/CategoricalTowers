@@ -21,40 +21,26 @@ bt := DataTablesOfLinearCategory( C, L );;
 B := AlgebroidFromDataTables( bt );;
 [ Dimension( B ), IsSplitBasicAlgebroid( B ) ];
 #! [ 56, true ]
-# Independently compute the endomorphisms of the direct sum. The direct
-# sum of the four evaluation functors gives a faithful matrix representation.
-# The semisimple quotient has twelve blocks in dimension twelve, so each
-# block is a copy of the ground field.
+# Construct the one-object algebroid of the direct sum independently.
 M := DirectSum( C, L );;
 dv( M );
 #! [ 6, 10, 6, 6 ]
-matrix := f -> DirectSumMat( List( SetOfObjects( A ),
-    v -> EntriesOfHomalgMatrixAsListList( UnderlyingMatrix( f(v) ) ) ) );;
-mb := BasisOfExternalHom( C, M, M );;
-ms := List( mb, matrix );;
-EndM := AlgebraWithOne( Rationals, ms, "basis" );;
-rad := RadicalOfAlgebra( EndM );;
-pi := NaturalHomomorphismByIdeal( EndM, rad );;
-zs := CentralIdempotentsOfAlgebra( ImagesSource( pi ) );;
-[ Dimension( EndM ), Dimension( rad ), Dimension( ImagesSource( pi ) ), Length( zs ) ];
-#! [ 56, 44, 12, 12 ]
-# Lift the primitive idempotents in successive complementary corners.
-# Each polynomial correction squares the defect up to a polynomial
-# factor. Six steps suffice since 2^6 exceeds the algebra dimension.
-correct := e -> 3*e^2 - 2*e^3;;
-lift := e -> Iterated( Concatenation( [ e ], [ 1 .. 6 ] ),
-    { a, n } -> correct( a ) );;
-corner := u -> One( EndM ) - Sum( u, Zero( EndM ) );;
-step := { u, a } -> Concatenation( u, [ lift( corner( u ) * a * corner( u ) ) ] );;
-es := Iterated( Concatenation( [ [] ],
-    List( zs, z -> PreImagesRepresentative( pi, z ) ) ), step );;
-Sum( es ) = One( EndM ) and List( es, e -> Image( pi, e ) ) = zs
-  and ForAll( es, e -> e*e = e and ForAll( es, f -> e = f or IsZero( e*f ) ) );
+et := DataTablesOfLinearCategory( C, [ M ] );;
+EndM := AlgebroidFromDataTables( et );;
+es := PrimitiveIdempotentsOfObject( EndM.X1 );;
+[ Dimension( EndM ), Length( es ), VerifyPrimitiveIdempotents( EndM.X1, es ) ];
+#! [ 56, 12, true ]
+# Read the projectors in the vertex order of the basic algebroid.
+B2 := BasicAlgebroid( EndM );;
+J := EmbeddingFunctorOfBasicAlgebroidIntoIdempotentCompletion( EndM );;
+W := SetOfObjects( B2 );;
+projectors := List( W, x -> UnderlyingMorphism( ApplyFunctor( J, IdentityMorphism( x ) ) ) );;
+Length( W ) = 12 and ForAll( projectors, e -> e in es );
 #! true
-flatBasis := List( ms, Flat );;
-realize := e -> LinearCombinationOfMorphisms( C, M,
-    SolutionMat( flatBasis, Flat( e ) ), mb, M );;
-splits := List( es, e -> SplittingOfIdempotent( C, realize( e ) ) );;
+[ Dimension( B2 ), Length( RadicalOfLinearCategory( B2 ) ), IsSplitBasicAlgebroid( B2 ) ];
+#! [ 56, 44, true ]
+realize := e -> et[8].embedding_on_morphisms( M, e, M );;
+splits := List( projectors, e -> SplittingOfIdempotent( C, realize( e ) ) );;
 # Match the summands by their dimension vectors and construct actual
 # isomorphisms. Transport the splittings along these isomorphisms.
 idx := [ 1 .. 12 ];;
@@ -76,25 +62,33 @@ basis := Concatenation( List( V, x -> Concatenation(
 src := f -> ObjectIndex( Source( f ) );;
 tgt := f -> ObjectIndex( Range( f ) );;
 embed := f -> bt[8].embedding_on_morphisms( L[src( f )], f, L[tgt( f )] );;
-extend := f -> matrix( PreCompose( C, pr[src( f )],
-    PreCompose( C, embed( f ), inc[tgt( f )] ) ) );;
-images := List( basis, extend );;
-T := List( images, a -> SolutionMat( flatBasis, Flat( a ) ) );;
+extend := f -> PreCompose( C, pr[src( f )], PreCompose( C, embed( f ), inc[tgt( f )] ) );;
+T := List( basis, f -> et[8].inverse_on_morphisms( 1, extend( f ), 1 ) );;
 RankMat( T );
 #! 56
 U := T^-1;;
-T*U = IdentityMat( 56 ) and U*T = IdentityMat( 56 )
-  and Sum( List( V, x -> extend( IdentityMorphism( B, x ) ) ) ) = One( EndM );
+T*U = IdentityMat( 56 ) and U*T = IdentityMat( 56 );
 #! true
-# Check multiplication on all 56^2 pairs, including noncomposable
-# maps. Thus multiplication by T on coordinate rows is an algebra
-# isomorphism with inverse given by U.
+# Express an arbitrary block in the endomorphism basis using T.
+block := f -> PositionsProperty( basis, g -> src( g ) = src( f ) and tgt( g ) = tgt( f ) );;
+image := f -> Sum( ListN( CoefficientsList( f ), T{block( f )},
+    { c, row } -> c * row ), Zero( T[1] ) );;
+Sum( List( V, x -> image( IdentityMorphism( B, x ) ) ) ) =
+    CoefficientsList( IdentityMorphism( EndM.X1 ) );
+#! true
+# Right multiplication by each basis image acts on all 56 rows at once.
+# Check every product, including zero products between unrelated blocks.
+unit := IdentityMorphism( EndM.X1 );;
+right := row -> EntriesOfHomalgMatrixAsListList( UnderlyingMatrix(
+    HomomorphismStructureOnMorphisms( EndM, unit,
+        MorphismConstructor( EndM, EndM.X1, row, EndM.X1 ) ) ) );;
+products := List( T, row -> T * right( row ) );;
+indices := [ 1 .. Length( basis ) ];;
 checkProduct := { f, g, a } ->
     ( tgt( f ) <> src( g ) and IsZero( a ) ) or
-    ( tgt( f ) = src( g ) and a = extend( PreCompose( B, f, g ) ) );;
-indices := [ 1 .. Length( basis ) ];;
+    ( tgt( f ) = src( g ) and a = image( PreCompose( B, f, g ) ) );;
 ForAll( indices, i -> ForAll( indices, j ->
-    checkProduct( basis[i], basis[j], images[i]*images[j] ) ) );
+    checkProduct( basis[i], basis[j], products[j][i] ) ) );
 #! true
 # Number the arrows in the displayed order. A pair [i,j] means
 # first traverse arrow i, then arrow j. For these choices of
