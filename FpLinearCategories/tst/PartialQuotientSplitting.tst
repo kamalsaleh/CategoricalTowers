@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-#@local k, A, D, u, v, B, C, a, b, x, d, q, e, s, Q, R, w, t
+#@local k, A, D, u, v, B, C, a, b, x, d, q, e, s, Q, R, w, t, T, V
 gap> LoadPackage( "FpLinearCategories", false );;
 gap> START_TEST( "PartialQuotientSplitting.tst" );
 
@@ -36,5 +36,21 @@ gap> s := IdempotentSplittingOrFail( R, w );;
 gap> IsOne( PreCompose( s[1], s[2] ) ) and IsCongruentForMorphisms( R, PreCompose( s[2], s[1] ), w );
 true
 gap> IsZero( Source( IdempotentSplittingOrFail( q / R )[1] ) );
+true
+
+# Descend once more through a category with only partial splitting.
+gap> T := QuotientCategory( rec( underlying_category := C, name := "opaque partial model",
+>     congruence_func := IsZeroForMorphisms, nr_arguments_of_congruence_func := 1 )
+>     : FinalizeCategory := false );;
+gap> AddFittingIdempotent( T, { cat, f } -> FittingIdempotent( C, UnderlyingCell( f ) ) / T );
+gap> Finalize( T );;
+gap> V := QuotientCategory( rec( underlying_category := T, name := "second quotient",
+>     congruence_func := IsZeroForMorphisms, nr_arguments_of_congruence_func := 1 ) );;
+gap> [ CanCompute( V, "IdempotentSplitting" ), CanCompute( V, "IdempotentSplittingOrFail" ) ];
+[ false, true ]
+gap> IdempotentSplittingOrFail( q / T / V ) = fail;
+true
+gap> w := e / T / V;; s := IdempotentSplittingOrFail( w );;
+gap> IsOne( PreCompose( s[1], s[2] ) ) and IsCongruentForMorphisms( V, PreCompose( s[2], s[1] ), w );
 true
 gap> STOP_TEST( "PartialQuotientSplitting.tst", 1 );

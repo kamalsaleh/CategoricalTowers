@@ -590,26 +590,19 @@ end : CategoryFilter := Q -> IsQuotientCategory( Q ) and HasIsKrullSchmidtCatego
       # Reserve unconditional descent for categories lacking a cheaper direct route.
       Weight := 10000 );
 
-CAP_INTERNAL_ADD_REPLACEMENTS_FOR_METHOD_RECORD( rec(
-    FP_LINEAR_LIFT_PROJECTOR := [ [ "CoefficientsOfMorphism", 1 ], [ "LinearCombinationOfMorphisms", 1 ],
-        [ "PreCompose", 1 ], [ "IsCongruentForMorphisms", 1 ] ],
-) );
-
 AddDerivationToCAP( IdempotentSplitting,
     "Strictify a quotient idempotent and project its ambient splitting",
     [ [ IdempotentSplitting, 1, AmbientCategory ],
-      [ CoefficientsOfMorphism, 1, AmbientCategory ],
-      [ LinearCombinationOfMorphisms, 1, AmbientCategory ],
-      [ PreCompose, 1, AmbientCategory ], [ MorphismConstructor, 2 ],
-      [ IsCongruentForMorphisms, 1, AmbientCategory ], [ ObjectConstructor, 1 ] ],
+      [ FittingIdempotent, 1, AmbientCategory ],
+      [ MorphismConstructor, 2 ], [ ObjectConstructor, 1 ] ],
   function ( cat, e )
     local ambient, s, X, Y;
     ambient := AmbientCategory( cat );
-    s := IdempotentSplitting( ambient, FP_LINEAR_LIFT_PROJECTOR( ambient, UnderlyingCell( e ) ) );
+    s := IdempotentSplitting( ambient, FittingIdempotent( ambient, UnderlyingCell( e ) ) );
     X := Source( e );
     Y := ObjectConstructor( cat, Source( s[1] ) );
     return [ MorphismConstructor( cat, Y, s[1], X ), MorphismConstructor( cat, X, s[2], Y ) ];
-end : CategoryFilter := Q -> IsQuotientCategory( Q ) and FP_LINEAR_HAS_ENDOMORPHISM_FIELD( AmbientCategory( Q ) ),
+end : CategoryFilter := IsQuotientCategory,
       CategoryGetters := rec( ambient := AmbientCategory ) );
 
 # Optional optimisation. The direct derivation remains available even
@@ -653,10 +646,8 @@ end : CategoryFilter := Q -> IsQuotientCategory( Q ) and HasIsKrullSchmidtCatego
 AddDerivationToCAP( IdempotentSplittingOrFail,
     "Try to split a strict lift and descend its two maps",
     [ [ IdempotentSplittingOrFail, 1, AmbientCategory ],
-      [ CoefficientsOfMorphism, 1, AmbientCategory ],
-      [ LinearCombinationOfMorphisms, 1, AmbientCategory ],
-      [ PreCompose, 1, AmbientCategory ], [ MorphismConstructor, 2 ],
-      [ IsCongruentForMorphisms, 1, AmbientCategory ], [ ObjectConstructor, 1 ],
+      [ FittingIdempotent, 1, AmbientCategory ],
+      [ MorphismConstructor, 2 ], [ ObjectConstructor, 1 ],
       [ IsZeroForMorphisms, 1 ], [ ZeroObject, 1 ], [ ZeroMorphism, 2 ],
       [ IdentityMorphism, 1 ], [ IsCongruentForMorphisms, 1 ] ],
   function ( cat, e )
@@ -669,13 +660,13 @@ AddDerivationToCAP( IdempotentSplittingOrFail,
         return [ e, e ];
     fi;
     ambient := AmbientCategory( cat );
-    s := IdempotentSplittingOrFail( ambient, FP_LINEAR_LIFT_PROJECTOR( ambient, UnderlyingCell( e ) ) );
+    s := IdempotentSplittingOrFail( ambient, FittingIdempotent( ambient, UnderlyingCell( e ) ) );
     if s = fail then
         return fail;
     fi;
     Y := ObjectConstructor( cat, Source( s[1] ) );
     return [ MorphismConstructor( cat, Y, s[1], X ), MorphismConstructor( cat, X, s[2], Y ) ];
-end : CategoryFilter := Q -> IsQuotientCategory( Q ) and FP_LINEAR_HAS_ENDOMORPHISM_FIELD( AmbientCategory( Q ) ),
+end : CategoryFilter := IsQuotientCategory,
       CategoryGetters := rec( ambient := AmbientCategory ) );
 
 # A partial ambient decomposition is sufficient even when the quotient
