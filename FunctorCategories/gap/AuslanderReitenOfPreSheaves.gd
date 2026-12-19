@@ -111,3 +111,13 @@ DeclareOperation( "YonedaProductOfPeriodicExtensions",
     [ IsRecord, IsMorphismInPreSheafCategory, IsInt, IsMorphismInPreSheafCategory, IsInt ] );
 
 #! @InsertChunk QuaternionYoneda
+
+#! @Description
+#!  Construct the stable category using the chosen periodic self-extension
+#!  for its endpoint and evaluation maps for other objects. The caller
+#!  must know that the ambient category is Frobenius and the middle
+#!  term is a projective-injective generator and cogenerator.
+#!  Load the optional package <Package>StableCategories</Package> first.
+#! @Arguments data
+#! @Returns a stable category
+DeclareOperation( "StableCategoryFromPeriodicGenerator", [ IsRecord ] );

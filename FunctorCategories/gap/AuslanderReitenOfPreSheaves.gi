@@ -215,3 +215,38 @@ InstallMethod( YonedaProductOfPeriodicExtensions,
     od;
     return PreCompose( C, f, g );
 end );
+
+InstallMethod( StableCategoryFromPeriodicGenerator, [ IsRecord ],
+  function ( data )
+    local C, incl, proj, simple, projective, inject, cover;
+
+    if not IsBoundGlobal( "StableCategoryOfFrobeniusCategory" ) then
+        Error( "load StableCategories to construct the stable quotient" );
+    fi;
+    C := CapCategory( data.projection );
+    incl := data.inclusion;
+    proj := data.projection;
+    simple := Range( proj );
+    projective := Source( proj );
+    inject := function ( M )
+        local maps;
+        if IsEqualForObjects( C, M, simple ) then
+            return incl;
+        elif IsEqualForObjects( C, M, projective ) or IsZeroForObjects( C, M ) then
+            return IdentityMorphism( C, M );
+        fi;
+        maps := BasisOfExternalHom( C, M, projective );
+        return UniversalMorphismIntoDirectSum( C, List( maps, Range ), M, maps );
+    end;
+    cover := function ( M )
+        local maps;
+        if IsEqualForObjects( C, M, simple ) then
+            return proj;
+        elif IsEqualForObjects( C, M, projective ) or IsZeroForObjects( C, M ) then
+            return IdentityMorphism( C, M );
+        fi;
+        maps := BasisOfExternalHom( C, projective, M );
+        return UniversalMorphismFromDirectSum( C, List( maps, Source ), M, maps );
+    end;
+    return ValueGlobal( "StableCategoryOfFrobeniusCategory" )( C, inject, cover );
+end );
