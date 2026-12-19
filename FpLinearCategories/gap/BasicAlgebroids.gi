@@ -40,7 +40,7 @@ end );
 # quotient must be a division ring, which may be a proper extension of k.
 BindGlobal( "FP_LINEAR_IS_LOCAL_MATRIX_ALGEBRA",
   function ( matrices, F )
-    local E, J, Q, m;
+    local E, J, Q, m, K;
 
     E := AlgebraWithOne( F, matrices, "basis" );
     J := RadicalOfAlgebra( E );
@@ -65,6 +65,13 @@ BindGlobal( "FP_LINEAR_IS_LOCAL_MATRIX_ALGEBRA",
             return false;
         fi;
     od;
+    if IsIdenticalObj( F, Rationals ) and Dimension( Q ) mod 4 = 0 then
+        K := Centre( Q );
+        if Dimension( Q ) = 4 * Dimension( K ) and
+           FP_LINEAR_REAL_QUATERNION_RAMIFICATION( rec( algebra := Q, center := K, degree := 2 ) ) then
+            return true;
+        fi;
+    fi;
     return fail;
 end );
 

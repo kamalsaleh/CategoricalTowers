@@ -35,10 +35,29 @@ DeclareOperation( "SplitMatrixBlocksOfEndomorphismAlgebra", [ IsCapCategoryObjec
 DeclareOperation( "SplitMatrixBlocksOfEndomorphismAlgebra", [ IsCapCategory, IsCapCategoryObject ] );
 
 #! @Description
+#!  Return the Gram matrix of the rational regular trace pairing
+#!  <M>(x,y) \mapsto \mathrm{Tr}_{\mathbb Q}(L_{xy})</M> in the GAP basis
+#!  of the simple algebra in <A>component</A>.
+#! @Arguments component
+#! @Returns a rational matrix
+DeclareOperation( "RegularTraceFormOfSimpleComponent", [ IsRecord ] );
+
+#! @Description
+#!  Return the positive and negative indices of inertia of the regular
+#!  trace form of <A>component</A>, computed over the rationals.
+#! @Arguments component
+#! @Returns a pair of integers
+DeclareOperation( "SignatureOfRegularTraceForm", [ IsRecord ] );
+
+DeclareGlobalFunction( "FP_LINEAR_REAL_QUATERNION_RAMIFICATION" );
+
+#! @Description
 #!  Return the Schur index over the center of a component returned by
 #!  <C>SimpleComponentsOfEndomorphismAlgebra</C>. Fields have index one.
 #!  For rational quaternion algebras use the Hilbert symbol to distinguish
-#!  a split algebra from a division algebra. For larger rational central
+#!  a split algebra from a division algebra. Over larger centers a ramified
+#!  real place certifies index two for degree two. Absence of real
+#!  ramification leaves the finite places undecided. For larger rational central
 #!  simple factors test for a quaternion division corner or a full split
 #!  matrix representation. Unsupported or undecided cases return <K>fail</K>.
 #! @Arguments component

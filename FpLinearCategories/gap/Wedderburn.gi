@@ -198,6 +198,48 @@ InstallMethod( QuaternionMatrixUnitsOfSimpleComponent, [ IsRecord ],
                     { u, row } -> u * Sum( ListN( row, rows, { a, v } -> a*v ) ) ) ) );
 end );
 
+InstallMethod( RegularTraceFormOfSimpleComponent, [ IsRecord ],
+  function ( component )
+    local basis, traces;
+
+    basis := Basis( component.algebra );
+    # Compute the regular trace functional once on the basis.
+    traces := List( basis, x -> Sum( [ 1 .. Length( basis ) ],
+        i -> Coefficients( basis, x * basis[i] )[i] ) );
+    return List( basis, x -> List( basis, y -> Coefficients( basis, x*y ) * traces ) );
+end );
+
+InstallMethod( SignatureOfRegularTraceForm, [ IsRecord ],
+  function ( component )
+    local gram, coeffs, positive;
+
+    gram := RegularTraceFormOfSimpleComponent( component );
+    # All roots are real by symmetry, so Descartes' rule is exact.
+    # The regular trace pairing of a simple rational algebra is nonsingular.
+    coeffs := Filtered( CoefficientsOfUnivariatePolynomial( CharacteristicPolynomial( Rationals, Rationals, gram ) ),
+                        c -> c <> 0 );
+    positive := Number( [ 2 .. Length( coeffs ) ], i -> coeffs[i-1] * coeffs[i] < 0 );
+    return [ positive, Length( gram ) - positive ];
+end );
+
+# At each real place the signature difference is 2 for M_2(R)
+# and -2 for H. Complex places contribute zero. The center's
+# signature difference counts real places, so the deficit is 4 per H.
+InstallGlobalFunction( FP_LINEAR_REAL_QUATERNION_RAMIFICATION,
+  function ( component )
+    local center, algebra;
+
+    if component.degree <> 2 then
+        return false;
+    fi;
+    center := SignatureOfRegularTraceForm( rec( algebra := component.center ) );
+    if center[1] = center[2] then
+        return false;
+    fi;
+    algebra := SignatureOfRegularTraceForm( component );
+    return algebra[1] - algebra[2] < 2 * ( center[1] - center[2] );
+end );
+
 InstallMethod( SchurIndexOfSimpleComponent, [ IsRecord ],
   function ( component )
     if component.degree = 1 then
@@ -208,6 +250,8 @@ InstallMethod( SchurIndexOfSimpleComponent, [ IsRecord ],
             return 2;
         fi;
         return 1;
+    elif FP_LINEAR_REAL_QUATERNION_RAMIFICATION( component ) then
+        return 2;
     elif Dimension( component.center ) = 1 then
         if IsEvenInt( component.degree ) and FP_LINEAR_QUATERNION_CORNER( component ) <> fail then
             return 2;
@@ -222,7 +266,7 @@ BindGlobal( "FP_LINEAR_COMPONENT_DIAGONAL",
   function ( component )
     local data, block, n, images, units;
 
-    if component.degree = 1 then
+    if component.degree = 1 or ( component.degree = 2 and SchurIndexOfSimpleComponent( component ) = 2 ) then
         return [ component.central_idempotent ];
     fi;
     data := QuaternionMatrixUnitsOfSimpleComponent( component );
