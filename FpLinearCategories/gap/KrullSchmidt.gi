@@ -169,7 +169,7 @@ BindGlobal( "FP_LINEAR_PRIMITIVE_PROJECTORS",
 end );
 
 # Restrict the regular representation algorithm to its supported scalars.
-BindGlobal( "FP_LINEAR_HAS_ENDOMORPHISM_FIELD", function ( C )
+BindGlobal( "FP_LINEAR_HAS_INTERNAL_ENDOMORPHISM_FIELD", function ( C )
     local k;
 
     if not ( HasIsHomFiniteLinearCategory( C ) and IsHomFiniteLinearCategory( C )
@@ -177,8 +177,62 @@ BindGlobal( "FP_LINEAR_HAS_ENDOMORPHISM_FIELD", function ( C )
         return false;
     fi;
     k := CommutativeSemiringOfLinearCategory( C );
-    return IsHomalgInternalRingRep( k ) and IsFieldForHomalg( k ) and
-        ( IsFinite( k!.ring ) or IsIdenticalObj( k!.ring, Rationals ) );
+    return IsHomalgInternalRingRep( k ) and IsFieldForHomalg( k );
+end );
+
+# The first dependence among positive powers gives f^s (1-u) = 0
+# with u in (f). Thus u^n acts as the identity on (f^s) and belongs
+# to (f^s) for n >= s. This avoids solving in the full endomorphism ring.
+AddDerivationToCAP( FittingIdempotent,
+    "Compute the Fitting idempotent from coordinates of positive powers",
+    [ [ PreCompose, 5 ], [ IsCongruentForMorphisms, 1 ],
+      [ CoefficientsOfMorphism, 3 ], [ LinearCombinationOfMorphisms, 1 ] ],
+    function ( cat, f )
+        local h, powers, rows, r, row, coeffs, s, weights, u, n;
+
+        h := PreCompose( cat, f, f );
+        if IsCongruentForMorphisms( cat, h, f ) then
+            return f;
+        fi;
+
+        powers := [ f ];
+        rows := [ CoefficientsOfMorphism( cat, f ) ];
+        for r in [ 1 .. Length( rows[1] ) ] do
+            row := CoefficientsOfMorphism( cat, h );
+            coeffs := SolutionMat( rows, row );
+            if coeffs <> fail then
+                break;
+            fi;
+            Add( powers, h );
+            Add( rows, row );
+            h := PreCompose( cat, h, f );
+        od;
+
+        s := PositionProperty( coeffs, c -> not IsZero( c ) );
+        if s = fail then
+            return h;
+        fi;
+
+        weights := Concatenation( List( [ s+1 .. r ], j -> -coeffs[j] / coeffs[s] ),
+                                  [ One( coeffs[s] ) / coeffs[s] ] );
+        u := LinearCombinationOfMorphisms( cat, Source( f ), weights, powers{[ 1 .. r+1-s ]}, Source( f ) );
+        n := 1;
+        while n < s do
+            u := PreCompose( cat, u, u );
+            n := 2*n;
+        od;
+
+        return u;
+    end : CategoryFilter := FP_LINEAR_HAS_INTERNAL_ENDOMORPHISM_FIELD );
+
+BindGlobal( "FP_LINEAR_HAS_ENDOMORPHISM_FIELD", function ( C )
+    local k;
+
+    if not FP_LINEAR_HAS_INTERNAL_ENDOMORPHISM_FIELD( C ) then
+        return false;
+    fi;
+    k := CommutativeSemiringOfLinearCategory( C );
+    return IsFinite( k!.ring ) or IsIdenticalObj( k!.ring, Rationals );
 end );
 
 # Expose the categorical dependencies of the algebra routines to CAP.
