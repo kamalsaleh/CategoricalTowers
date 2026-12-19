@@ -15,6 +15,9 @@ DeclareOperation( "FP_LINEAR_AR_SEQUENCE", [ IsCapCategory, IsDenseList, IsPosIn
 #!  can change the radical square and produce extra arrows.
 #!  Vertex $i$ represents $L_i$. Arrows are chosen lifts of bases of
 #!  $\operatorname{rad}(L_i,L_j)/\operatorname{rad}^2(L_i,L_j)$.
+#!  When available, <C>BasisOfIrreducibleMorphisms</C> in <A>C</A>
+#!  determines the lifts and their order for each pair of representatives.
+#!  Otherwise the operation is computed in the full subcategory on <A>L</A>.
 #!  This uses <C>DataTablesOfLinearCategory</C> and <C>GabrielQuiver</C>.
 #! @Arguments C, L
 #! @Returns a finite quiver
