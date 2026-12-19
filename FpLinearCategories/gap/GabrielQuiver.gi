@@ -1,5 +1,17 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
+# In an admissible path basis the only length-zero paths are identities.
+AddDerivationToCAP( BasisOfRadicalOfExternalHom,
+    "Select positive-length paths in an admissible algebroid",
+    [ [ BasisOfExternalHom, 1 ] ],
+  function ( cat, x, y )
+    local paths;
+
+    paths := DecompositionIndicesOfBasesElements( cat )[ObjectIndex( x )][ObjectIndex( y )];
+    return BasisOfExternalHom( cat, x, y ){PositionsProperty( paths, p -> not IsEmpty( p ) )};
+end : CategoryFilter := cat -> IsFpAlgebroidFromDataTablesOverField( cat ) and
+    HasIsAdmissibleAlgebroid( cat ) and IsAdmissibleAlgebroid( cat ) );
+
 # Extend a basis in one Hom, retaining the original morphisms and their
 # words. Only the auxiliary rows used for elimination are normalized.
 BindGlobal( "FP_LINEAR_CATEGORY_EXTEND_PATH_BASIS",
