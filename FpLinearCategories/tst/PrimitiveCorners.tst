@@ -7,7 +7,7 @@ false
 gap> k := HomalgFieldOfRationals( );;
 gap> C := CategoryOfRows( k );;
 gap> V := 3 / C;;
-gap> es := PrimitiveIdempotentsOfObject( V );;
+gap> es := PrimitiveIdempotentsOfIdentity( V );;
 gap> VerifyPrimitiveIdempotents( C, V, es );
 true
 

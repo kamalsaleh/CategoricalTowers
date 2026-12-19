@@ -18,7 +18,7 @@ gap> KrullSchmidtDecompositionOfObjectOrFail( T );;
 gap> d := KrullSchmidtDecompositionOfObjectOrFail( X );;
 gap> [ FP_LINEAR_HAS_CACHED_DECOMPOSITION( UnderlyingCell( X ) ), Length( d[1] ) ];
 [ true, 2 ]
-gap> PrimitiveIdempotentsOfObject( X ) = ListN( d[2], d[1], { p, i } -> PreCompose( p, i ) );
+gap> PrimitiveIdempotentsOfIdentity( X ) = ListN( d[2], d[1], { p, i } -> PreCompose( p, i ) );
 true
 gap> Y := ( 3 / C ) / Q;;
 gap> e := KrullSchmidtDecompositionOfObjectOrFail( Y : UseAmbientDecomposition := true );;

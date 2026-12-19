@@ -26,8 +26,8 @@ gap> ForAll( ids, i -> ForAll( ids, j ->
 >     ( i = j and IsCongruentForMorphisms( Q, entry( i, j ), IdentityMorphism( Source( d[1][i] ) ) ) )
 >     or ( i <> j and IsZeroForMorphisms( Q, entry( i, j ) ) ) ) );
 true
-gap> IsCongruentForMorphisms( Q, Sum( PrimitiveIdempotentsOfObject( T ) ), IdentityMorphism( T ) )
->     and ForAll( ids, i -> IsCongruentForMorphisms( Q, PrimitiveIdempotentsOfObject( T )[i],
+gap> IsCongruentForMorphisms( Q, Sum( PrimitiveIdempotentsOfIdentity( T ) ), IdentityMorphism( T ) )
+>     and ForAll( ids, i -> IsCongruentForMorphisms( Q, PrimitiveIdempotentsOfIdentity( T )[i],
 >         PreCompose( Q, d[2][i], d[1][i] ) ) );
 true
 gap> IndecomposableSummandsOfObject( Q, v / Q );

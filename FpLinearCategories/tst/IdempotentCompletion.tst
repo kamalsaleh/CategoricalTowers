@@ -12,7 +12,7 @@ gap> check_karoubi := function ( k )
 >     emb := EmbeddingFunctorIntoIdempotentCompletion( A );
 >     Assert( 0, IsIdenticalObj( RangeOfFunctor( emb ), K ) );
 >     U := ApplyFunctor( emb, X );
->     es := PrimitiveIdempotentsOfObject( X );
+>     es := PrimitiveIdempotentsOfIdentity( X );
 >     P := ObjectConstructor( K, [ X, es[1] ] );
 >     Q := ObjectConstructor( K, [ X, es[2] ] );
 >     Assert( 0, IsWellDefined( P ) and IsWellDefined( Q ) and P <> Q );
@@ -51,7 +51,7 @@ gap> check_karoubi( HomalgRingOfIntegers( 2 ) );
 # The extension into rows takes an idempotent to its image.
 gap> C := CategoryOfRows( HomalgFieldOfRationals( ) );;
 gap> K := IdempotentCompletion( C );;
-gap> v := 2 / C;; e := PrimitiveIdempotentsOfObject( v )[1];;
+gap> v := 2 / C;; e := PrimitiveIdempotentsOfIdentity( v )[1];;
 gap> IsWellDefined( ObjectConstructor( K, [ v, e + e ] ) );
 false
 gap> P := ObjectConstructor( K, [ v, e ] );;

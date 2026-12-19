@@ -8,7 +8,7 @@ gap> C := CategoryOfRows( HomalgFieldOfRationals( ) );;
 gap> Q := QuotientCategory( rec( underlying_category := C, name := "zero ideal",
 >     congruence_func := IsZeroForMorphisms, nr_arguments_of_congruence_func := 1 ) );;
 gap> X := ( 3 / C ) / Q;;
-gap> Length( PrimitiveIdempotentsOfObject( X ) );
+gap> Length( PrimitiveIdempotentsOfIdentity( X ) );
 3
 gap> d := KrullSchmidtDecompositionOfObjectOrFail( Q, X );;
 gap> Length( d[1] ) = 3 and ForAll( List( d[1], Source ), IsIndecomposable )
@@ -24,6 +24,6 @@ gap> Y := X / R;;
 gap> z := KrullSchmidtDecompositionOfObjectOrFail( Y );;
 gap> z;
 [ [ ], [ ] ]
-gap> [ PrimitiveIdempotentsOfObject( R, Y ), IsIndecomposable( Y ) ];
+gap> [ PrimitiveIdempotentsOfIdentity( R, Y ), IsIndecomposable( Y ) ];
 [ [ ], false ]
 gap> STOP_TEST( "QuotientDecompositionFallback.tst", 1 );
