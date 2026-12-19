@@ -11,7 +11,7 @@ gap> check_splitting := function ( M )
 >     d := KrullSchmidtDecompositionOfObjectOrFail( M );
 >     projectors := ListN( d[2], d[1], { p, i } -> PreCompose( p, i ) );
 >     Assert( 0, VerifyPrimitiveIdempotents( M, projectors ) );
->     Assert( 0, ForAll( List( d[1], Source ), IsIndecomposable ) );
+>     Assert( 0, ForAll( List( d[1], Source ), IsIndecomposableObject ) );
 >     Assert( 0, IsCongruentForMorphisms( C, Sum( projectors ), IdentityMorphism( C, M ) ) );
 >     for i in [ 1 .. Length( d[1] ) ] do
 >         for j in [ 1 .. Length( d[1] ) ] do
@@ -26,10 +26,10 @@ gap> check_splitting := function ( M )
 > end;;
 gap> for k in [ HomalgFieldOfRationals( ), HomalgRingOfIntegers( 2 ) ] do
 >     C := CategoryOfRows( k );
->     Assert( 0, not IsIndecomposable( 0 / C ) and IsIndecomposable( C, 1 / C ) );
->     Assert( 0, IndecomposableSummands( 0 / C ) = [] );
->     Assert( 0, not IsIndecomposable( 3 / C ) );
->     Assert( 0, List( IndecomposableSummands( C, 3 / C ), RankOfObject ) = [ 1, 1, 1 ] );
+>     Assert( 0, not IsIndecomposableObject( 0 / C ) and IsIndecomposableObject( C, 1 / C ) );
+>     Assert( 0, IndecomposableSummandsOfObject( 0 / C ) = [] );
+>     Assert( 0, not IsIndecomposableObject( 3 / C ) );
+>     Assert( 0, List( IndecomposableSummandsOfObject( C, 3 / C ), RankOfObject ) = [ 1, 1, 1 ] );
 >     check_splitting( 3 / C );
 >     A := AlgebroidFromDataTables( DataTablesOfLinearCategory( C, [ 2 / C ] ) );
 >     es := PrimitiveIdempotentsOfIdentity( A, A.X1 );

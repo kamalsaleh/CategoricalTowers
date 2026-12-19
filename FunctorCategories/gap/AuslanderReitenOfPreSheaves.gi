@@ -65,7 +65,7 @@ InstallMethodWithCache( AlmostSplitSequenceEndingIn, [ IsPreSheafCategory, IsObj
     fi;
     p := FC_AR_COVER( C, M );
     u := KernelEmbedding( C, p );
-    if not IsIndecomposable( M ) then
+    if not IsIndecomposableObject( M ) then
         Error( "an almost split sequence must end in an indecomposable object" );
     fi;
     tables := DataTablesOfLinearCategory( C, [ N ] );
@@ -149,7 +149,7 @@ BindGlobal( "FC_AR_DISCOVER", function ( C, limit )
             middle := Source( AlmostSplitSequenceEndingIn( C, M )[2] );
         fi;
         if not IsZeroForObjects( C, middle ) then
-            known := Iterated( Concatenation( [ known ], IndecomposableSummands( middle ) ), insert );
+            known := Iterated( Concatenation( [ known ], IndecomposableSummandsOfObject( middle ) ), insert );
         fi;
         cursor := cursor + 1;
     od;

@@ -25,7 +25,6 @@ DeclareOperation( "NontrivialIdempotentOfObject", [ IsCapCategory, IsCapCategory
 
 #! @InsertChunk FreydDecomposition
 
-#! @Description
 #!  <C>KrullSchmidtDecompositionOfObject</C> returns the pair of lists
 #!  <C>[ embeddings, projections ]</C>. The sources of the embeddings
 #!  give the summands. The partial variant returns <K>fail</K> if it
@@ -37,20 +36,9 @@ DeclareOperation( "NontrivialIdempotentOfObject", [ IsCapCategory, IsCapCategory
 #!  favour descent when more than four fifths of the dimension survives.
 #!  Use <C>IndecomposableSummandsOfObject</C> when available, retaining
 #!  multiplicities even when the category cannot construct splitting maps.
-#! @Arguments M
-#! @Returns a list of objects
-DeclareAttribute( "IndecomposableSummands", IsCapCategoryObject );
-DeclareOperation( "IndecomposableSummands", [ IsCapCategory, IsCapCategoryObject ] );
-
-#! @Description
-#!  Test whether <A>M</A> is nonzero and indecomposable.
-#!  A formal sum with at least two detectable nonzero entries is decomposable.
-#!  If there are several primitive idempotents the default method
-#!  requires their splittings in the given category.
-#! @Arguments M
-#! @Returns a boolean
-DeclareProperty( "IsIndecomposable", IsCapCategoryObject );
-DeclareOperation( "IsIndecomposable", [ IsCapCategory, IsCapCategoryObject ] );
+#!  For objects in a nonadditive Karoubi envelope, split the primitive
+#!  idempotents of the identity individually using <C>IdempotentSplitting</C>.
+#!  The sources of the inclusions have local endomorphism rings.
 
 #! @Description
 #!  Decompose the identity over the rationals using a supplied split
