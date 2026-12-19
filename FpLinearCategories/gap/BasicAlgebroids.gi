@@ -68,12 +68,107 @@ BindGlobal( "FP_LINEAR_IS_LOCAL_MATRIX_ALGEBRA",
     return fail;
 end );
 
+# A primary decomposition of a multiplication matrix gives an idempotent
+# in the algebra itself via Bezout, even in the presence of a radical.
+BindGlobal( "FP_LINEAR_PRIMARY_PROJECTOR",
+  function ( F, m )
+    local factors, a, b;
+
+    factors := Collected( Factors( PolynomialRing( F ), MinimalPolynomial( F, m ) ) );
+    if Length( factors ) = 1 then
+        return fail;
+    fi;
+    a := factors[1][1]^factors[1][2];
+    b := Product( factors{[ 2 .. Length( factors ) ]}, pair -> pair[1]^pair[2] );
+    return Value( a * GcdRepresentation( a, b )[1], m );
+end );
+
+# Success proves nonlocality. Failure only rules out these candidates.
+BindGlobal( "FP_LINEAR_BASIS_PROJECTOR",
+  function ( F, matrices )
+    local m, p;
+
+    for m in matrices do
+        if not IsZero( m ) and not IsOne( m ) and m*m = m then
+            return m;
+        fi;
+    od;
+    for m in matrices do
+        p := FP_LINEAR_PRIMARY_PROJECTOR( F, m );
+        if p <> fail then
+            return p;
+        fi;
+    od;
+    return fail;
+end );
+
+# Search rational combinations by support size plus coefficient height.
+# Ignore scalar shifts, common factors and the overall sign. Every
+# nontrivial idempotent still occurs up to a nonzero affine change.
+BindGlobal( "FP_LINEAR_SPARSE_PROJECTOR",
+  function ( matrices, first, last )
+    local basis, weight, count, height, values, support, coeffs, p;
+
+    basis := Filtered( matrices, m -> not IsOne( m ) );
+    weight := first;
+    while weight <= last do
+        for count in [ 2 .. Minimum( Length( basis ), weight - 1 ) ] do
+            height := weight - count;
+            values := Concatenation( [ 1 .. height ], [ -height .. -1 ] );
+            for support in IteratorOfCombinations( [ 1 .. Length( basis ) ], count ) do
+                for coeffs in IteratorOfCartesianProduct( ListWithIdenticalEntries( count, values ) ) do
+                    if coeffs[1] > 0 and Maximum( List( coeffs, AbsInt ) ) = height and Gcd( coeffs ) = 1 then
+                        p := FP_LINEAR_PRIMARY_PROJECTOR( Rationals,
+                            Sum( ListN( coeffs, basis{support}, { c, m } -> c*m ) ) );
+                        if p <> fail then
+                            return p;
+                        fi;
+                    fi;
+                od;
+            od;
+        od;
+        weight := weight + 1;
+    od;
+    return fail;
+end );
+
+BindGlobal( "FP_LINEAR_SMALL_PROJECTOR",
+  function ( F, matrices )
+    local pair, p;
+
+    if IsIdenticalObj( F, Rationals ) then
+        return FP_LINEAR_SPARSE_PROJECTOR( matrices, 3, 4 );
+    fi;
+    for pair in IteratorOfCombinations( [ 1 .. Length( matrices ) ], 2 ) do
+        p := FP_LINEAR_PRIMARY_PROJECTOR( F, matrices[pair[1]] + matrices[pair[2]] );
+        if p <> fail then
+            return p;
+        fi;
+    od;
+    return fail;
+end );
+
+BindGlobal( "FP_LINEAR_LOCALITY_WITH_WITNESSES",
+  function ( matrices, F )
+    local test;
+
+    if IsEmpty( matrices ) then
+        return false;
+    fi;
+    test := FP_LINEAR_IS_LOCAL_MATRIX_ALGEBRA( matrices, F );
+    if test = fail and ( FP_LINEAR_BASIS_PROJECTOR( F, matrices ) <> fail or
+                          FP_LINEAR_SMALL_PROJECTOR( F, matrices ) <> fail ) then
+        return false;
+    fi;
+    return test;
+end );
+
 BindGlobal( "FP_LINEAR_HAS_LOCAL_ENDOMORPHISM_ALGEBRA",
   function ( A, basis, F )
     local matrices;
 
     matrices := List( basis, f -> List( basis, g -> CoefficientsList( PreCompose( A, g, f ) ) ) );
-    return FP_LINEAR_IS_LOCAL_MATRIX_ALGEBRA( matrices, F );
+    return FP_LINEAR_LOCALITY_WITH_WITNESSES( matrices, F );
 end );
 
 InstallMethod( IsBasicAlgebroid,
