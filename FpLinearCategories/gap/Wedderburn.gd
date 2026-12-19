@@ -21,3 +21,15 @@ DeclareOperation( "SemisimpleQuotientOfEndomorphismAlgebra", [ IsCapCategory, Is
 #! @Returns a list of records
 DeclareOperation( "SimpleComponentsOfEndomorphismAlgebra", [ IsCapCategoryObject ] );
 DeclareOperation( "SimpleComponentsOfEndomorphismAlgebra", [ IsCapCategory, IsCapCategoryObject ] );
+
+#! @Description
+#!  Look for a rational matrix representation of each simple factor
+#!  on a minimal right ideal. The result is a list of blocks in the
+#!  format of <C>PrimitiveIdempotentsFromSplitQuotient</C>.
+#!  Try projected basis elements, their total sum and pairwise sums
+#!  and differences. A bounded search returning <K>fail</K> does
+#!  not establish that the algebra is nonsplit.
+#! @Arguments X
+#! @Returns a list of matrix blocks or fail
+DeclareOperation( "SplitMatrixBlocksOfEndomorphismAlgebra", [ IsCapCategoryObject ] );
+DeclareOperation( "SplitMatrixBlocksOfEndomorphismAlgebra", [ IsCapCategory, IsCapCategoryObject ] );
