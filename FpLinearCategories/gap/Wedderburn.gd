@@ -24,8 +24,8 @@ DeclareOperation( "SimpleComponentsOfEndomorphismAlgebra", [ IsCapCategory, IsCa
 
 #! @Description
 #!  Look for a rational matrix representation of each simple factor
-#!  on a minimal right ideal. The result is a list of blocks in the
-#!  format of <C>PrimitiveIdempotentsFromSplitQuotient</C>.
+#!  on a minimal right ideal. Each block gives the images of the
+#!  ordered external Hom basis as square matrices in precomposition order.
 #!  Try projected basis elements, their total sum and pairwise sums
 #!  and differences. A bounded search returning <K>fail</K> does
 #!  not establish that the algebra is nonsplit.
@@ -33,16 +33,6 @@ DeclareOperation( "SimpleComponentsOfEndomorphismAlgebra", [ IsCapCategory, IsCa
 #! @Returns a list of matrix blocks or fail
 DeclareOperation( "SplitMatrixBlocksOfEndomorphismAlgebra", [ IsCapCategoryObject ] );
 DeclareOperation( "SplitMatrixBlocksOfEndomorphismAlgebra", [ IsCapCategory, IsCapCategoryObject ] );
-
-#! @Description
-#!  Construct the rational matrix blocks automatically, lift their
-#!  diagonal units and independently check the family in the original
-#!  endomorphism algebra. Return <K>fail</K> if no verified family
-#!  was obtained. No arithmetic packages are required.
-#! @Arguments X
-#! @Returns a list of primitive idempotents or fail
-DeclareOperation( "PrimitiveIdempotentsFromSplitQuotient", [ IsCapCategoryObject ] );
-DeclareOperation( "PrimitiveIdempotentsFromSplitQuotient", [ IsCapCategory, IsCapCategoryObject ] );
 
 #! @Description
 #!  Return the Schur index over the center of a component returned by

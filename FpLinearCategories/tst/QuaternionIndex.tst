@@ -27,8 +27,8 @@ gap> A := AlgebroidFromDataTables( FP_LINEAR_TABLES_FROM_BASES( k, [ [ hom ] ],
 gap> indices( A.X1 );
 [ 1, 1, 1, 1, 2 ]
 
-# The old split-only interface must still reject the quaternion factor.
-gap> PrimitiveIdempotentsFromSplitQuotient( A.X1 );
+# The split-only algorithm must still reject the quaternion factor.
+gap> FP_LINEAR_SPLIT_PROJECTORS_OR_FAIL( A, A.X1 );
 fail
 gap> es := FP_LINEAR_WEDDERBURN_PROJECTORS_OR_FAIL( A, A.X1 );;
 gap> Length( es ) = 5 and IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( A.X1, es );

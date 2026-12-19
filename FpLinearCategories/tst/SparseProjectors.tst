@@ -36,7 +36,7 @@ gap> Sum( images ) = IdentityMat( 3 ) and ForAll( images, e ->
 true
 gap> IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( A.X1, es );
 true
-gap> lifted := PrimitiveIdempotentsFromSplitQuotient( A.X1, [ ms ] );;
+gap> lifted := FP_LINEAR_PROJECTORS_FROM_BLOCKS_OR_FAIL( A, A.X1, [ ms ] );;
 gap> IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( A.X1, lifted );
 true
 gap> STOP_TEST( "SparseProjectors.tst", 1 );

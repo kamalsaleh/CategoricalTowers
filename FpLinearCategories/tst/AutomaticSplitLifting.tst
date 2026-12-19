@@ -38,7 +38,7 @@ true
 # Lift in the presence of a nonzero radical, without supplying blocks.
 gap> m := [ [0,1,0], [0,0,1], [0,0,1] ];;
 gap> B := AlgebroidFromDataTables( [ k, "q(u)[t:u->u]", [ [ [ [], [1], [1,1] ] ] ], [ [m] ], [ [m] ], true, fail ] );;
-gap> es := PrimitiveIdempotentsFromSplitQuotient( B.u );;
+gap> es := FP_LINEAR_SPLIT_PROJECTORS_OR_FAIL( B, B.u );;
 gap> Length( es ) = 2 and IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( B.u, es );
 true
 gap> STOP_TEST( "AutomaticSplitLifting.tst", 1 );

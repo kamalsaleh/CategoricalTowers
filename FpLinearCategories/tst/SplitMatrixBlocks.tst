@@ -19,7 +19,7 @@ gap> SortedList( List( blocks, B -> Length( B[1] ) ) );
 [ 1, 1, 2 ]
 gap> RankMat( List( [ 1 .. 6 ], i -> Flat( List( blocks, B -> B[i] ) ) ) );
 6
-gap> Length( PrimitiveIdempotentsFromSplitQuotient( A.X1, blocks ) );
+gap> Length( FP_LINEAR_PROJECTORS_FROM_BLOCKS_OR_FAIL( A, A.X1, blocks ) );
 4
 
 # Q[Q8] has a quaternion division factor. Q[C5] has a nonrational center.
@@ -28,12 +28,13 @@ gap> List( [ QuaternionGroup( 8 ), CyclicGroup( 5 ) ],
 [ fail, fail ]
 
 # Exercise the complete lifting path without supplying the blocks.
-gap> es := PrimitiveIdempotentsFromSplitQuotient( A, A.X1 );;
+gap> es := FP_LINEAR_SPLIT_PROJECTORS_OR_FAIL( A, A.X1 );;
 gap> Length( es ) = 4 and IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( A.X1, es );
 true
-gap> PrimitiveIdempotentsFromSplitQuotient( group_algebroid( QuaternionGroup( 8 ) ).X1 );
+gap> H := group_algebroid( QuaternionGroup( 8 ) );;
+gap> FP_LINEAR_SPLIT_PROJECTORS_OR_FAIL( H, H.X1 );
 fail
 gap> C := CategoryOfRows( HomalgFieldOfRationals( ) );;
-gap> PrimitiveIdempotentsFromSplitQuotient( 0 / C );
+gap> FP_LINEAR_SPLIT_PROJECTORS_OR_FAIL( C, 0 / C );
 [  ]
 gap> STOP_TEST( "SplitMatrixBlocks.tst", 1 );
