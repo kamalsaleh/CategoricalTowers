@@ -265,7 +265,7 @@ end );
 
 BindGlobal( "FP_LINEAR_LOCAL_VERTEX_CLOSURE", NewFilter( "FP_LINEAR_LOCAL_VERTEX_CLOSURE" ) );
 
-# Every formal sum is already a decomposition if all vertices have
+# Every formal sum is already a decomposition if all nonzero vertices have
 # local endomorphism rings. An undecided rational corner is insufficient.
 BindGlobal( "FP_LINEAR_HAS_LOCAL_VERTICES", function ( D )
     local A;
@@ -274,7 +274,7 @@ BindGlobal( "FP_LINEAR_HAS_LOCAL_VERTICES", function ( D )
     fi;
     A := UnderlyingCategory( D );
     return IsFpAlgebroidFromDataTables( A ) and FP_LINEAR_HAS_ENDOMORPHISM_FIELD( A ) and
-        ForAll( SetOfObjects( A ), x -> DimensionOfExternalHom( A, x, x ) = 1 or
+        ForAll( SetOfObjects( A ), x -> DimensionOfExternalHom( A, x, x ) <= 1 or
             FP_LINEAR_LOCALITY_OF_ENDOMORPHISMS( A, x ) = true );
 end );
 
@@ -340,12 +340,12 @@ AddDerivationToCAP( IdempotentSplittingOrFail,
 
 AddDerivationToCAP( KrullSchmidtDecompositionOfObject,
     "Read off the summands of a formal sum of indecomposable vertices",
-    [ [ ObjectConstructor, 2 ], [ InjectionOfCofactorOfDirectSumWithGivenDirectSum, 2 ],
+    [ [ IsZeroForObjects, 2 ], [ ObjectConstructor, 2 ], [ InjectionOfCofactorOfDirectSumWithGivenDirectSum, 2 ],
       [ ProjectionInFactorOfDirectSumWithGivenDirectSum, 2 ] ],
   function ( cat, a )
     local diagram, indices;
     diagram := List( ObjectList( a ), x -> ObjectConstructor( cat, [ x ] ) );
-    indices := [ 1 .. Length( diagram ) ];
+    indices := PositionsProperty( diagram, x -> not IsZeroForObjects( cat, x ) );
     return [ List( indices, i -> InjectionOfCofactorOfDirectSumWithGivenDirectSum( cat, diagram, i, a ) ),
              List( indices, i -> ProjectionInFactorOfDirectSumWithGivenDirectSum( cat, diagram, i, a ) ) ];
 end : CategoryFilter := FP_LINEAR_LOCAL_VERTEX_CLOSURE );
