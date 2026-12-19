@@ -38,34 +38,16 @@ DeclareAttribute( "EmbeddingFunctorIntoIdempotentCompletion", IsCapCategory );
 #!  Test whether a constructive splitting algorithm is known for all
 #!  idempotents in <A>C</A>, or just those on the optional object <A>X</A>.
 #!  A negative answer is inconclusive. Specialised categories can install
-#!  a method alongside <C>SplittingOfIdempotent</C>. The object argument
+#!  a method alongside <C>IdempotentSplittingOrFail</C>. The object argument
 #!  must belong to <A>C</A>.
 #! @Arguments C[, X]
 DeclareOperation( "CanSplitIdempotents", [ IsCapCategory ] );
 DeclareOperation( "CanSplitIdempotents", [ IsCapCategory, IsCapCategoryObject ] );
 
 #! @Description
-#!  Use <C>IdempotentSplittingOrFail</C> for a partial splitting. In an
-#!  additive closure the entry algorithm returns <K>fail</K> if no
-#!  invertible entry remains in a nonzero residual projector.
-#!  The CAP operation <C>IdempotentSplitting( e )</C> returns the pair
-#!  <C>[ inclusion, projection ]</C>. This compatibility attribute also
-#!  supports categories with splittings only on selected objects.
-#!  Return a record with fields <C>summand</C>, <C>inclusion</C> and
-#!  <C>projection</C> for an idempotent <A>e</A>. The inclusion followed
-#!  by the projection is the identity of the summand. In the reverse
-#!  order the composite is <A>e</A>. In a Karoubi envelope this uses
-#!  the underlying idempotent. Otherwise images or kernels of complements
-#!  can be used when the corresponding operations are available.
-#! @Arguments e
-#! @Returns a record
-DeclareAttribute( "SplittingOfIdempotent", IsCapCategoryMorphism );
-DeclareOperation( "SplittingOfIdempotent", [ IsCapCategory, IsCapCategoryMorphism ] );
-
-#! @Description
 #!  Extend $F:C\to D$ to the idempotent completion of $C$ by sending
 #!  $(X,e)$ to a chosen splitting of $F(e)$. The range must support
-#!  <C>IdempotentSplitting</C> or the object-specific compatibility method. This realizes
+#!  <C>IdempotentSplittingOrFail</C> and split every image idempotent. This realizes
 #!  the universal property of the completion for idempotent-complete
 #!  targets. The extension is unique up to natural isomorphism.
 #! @Arguments F

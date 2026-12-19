@@ -10,9 +10,9 @@ gap> l := [ u, v, v ];;
 gap> i := j -> InjectionOfCofactorOfDirectSum( D, l, j );;
 gap> p := j -> ProjectionInFactorOfDirectSum( D, l, j );;
 gap> e := PreCompose( p(1), i(1) ) + PreCompose( p(2), i(2) + 2*i(3) );;
-gap> s := SplittingOfIdempotent( e );;
-gap> Length( ObjectList( s.summand ) ) = 2 and IsOne( PreCompose( s.inclusion, s.projection ) )
->     and PreCompose( s.projection, s.inclusion ) = e;
+gap> s := IdempotentSplittingOrFail( e );;
+gap> Length( ObjectList( Source( s[1] ) ) ) = 2 and IsOne( PreCompose( s[1], s[2] ) )
+>     and PreCompose( s[2], s[1] ) = e;
 true
 
 # In characteristic two I + J on three copies is idempotent with zero diagonal.
@@ -23,8 +23,8 @@ gap> l := ListWithIdenticalEntries( 3, AsAdditiveClosureObject( A.u ) );;
 gap> i := j -> InjectionOfCofactorOfDirectSum( D, l, j );;
 gap> p := j -> ProjectionInFactorOfDirectSum( D, l, j );;
 gap> e := IdentityMorphism( DirectSum( D, l ) ) + PreCompose( Sum( [1..3], p ), Sum( [1..3], i ) );;
-gap> s := SplittingOfIdempotent( e );;
-gap> Length( ObjectList( s.summand ) ) = 2 and IsOne( PreCompose( s.inclusion, s.projection ) )
->     and PreCompose( s.projection, s.inclusion ) = e;
+gap> s := IdempotentSplittingOrFail( e );;
+gap> Length( ObjectList( Source( s[1] ) ) ) = 2 and IsOne( PreCompose( s[1], s[2] ) )
+>     and PreCompose( s[2], s[1] ) = e;
 true
 gap> STOP_TEST( "SplitAdditiveProjector.tst", 1 );
