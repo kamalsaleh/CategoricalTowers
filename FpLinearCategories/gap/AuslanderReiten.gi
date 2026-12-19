@@ -62,29 +62,64 @@ InstallMethod( IrreducibleMorphismsStartingIn, [ IsCapCategory, IsDenseList, IsC
     return data.maps{Positions( IndicesOfSources( data.quiver ), FP_LINEAR_AR_INDEX( C, data, X ) )};
 end );
 
-InstallMethodWithCache( FP_LINEAR_AR_SEQUENCE, [ IsCapCategory, IsDenseList, IsPosInt ],
-  function ( C, L, j )
-    local incoming, p, u, X, iso;
+# Give CAP the ordered additive generators and the chosen arrow lifts
+# without changing the ambient category or other orderings of the list.
+InstallMethodWithCache( FP_LINEAR_AR_CATEGORY, [ IsCapCategory, IsDenseList ],
+  function ( C, L )
+    local W, data, sources, targets;
 
-    incoming := IrreducibleMorphismsEndingIn( C, L, L[j] );
-    if IsEmpty( incoming ) then
-        return fail;
-    fi;
-    p := UniversalMorphismFromDirectSum( C, List( incoming, Source ), L[j], incoming );
-    if not IsEpimorphism( C, p ) then
-        return fail;
-    fi;
-    u := KernelEmbedding( C, p );
+    data := FP_LINEAR_AR_DATA( C, L );
+    sources := IndicesOfSources( data.quiver );
+    targets := IndicesOfTargets( data.quiver );
+    W := WrapperCategory( C, rec( ) : FinalizeCategory := false );
+    AddAdditiveGenerators( W, cat -> List( L, x -> AsObjectInWrapperCategory( cat, x ) ) );
+    AddBasisOfIrreducibleMorphisms( W, function ( cat, x, y )
+        local i, j, indices;
 
-    # For isomorphic indecomposables the non-isomorphisms form a proper
-    # subspace, so some basis element must be an isomorphism.
+        i := FP_LINEAR_AR_INDEX( C, data, UnderlyingCell( x ) );
+        j := FP_LINEAR_AR_INDEX( C, data, UnderlyingCell( y ) );
+        indices := Intersection( Positions( sources, i ), Positions( targets, j ) );
+        return List( data.maps{indices}, f -> AsMorphismInWrapperCategory( cat, f ) );
+    end );
+    Finalize( W );
+    return W;
+end );
+
+# For isomorphic indecomposables the non-isomorphisms form a proper
+# subspace, so some basis element must be an isomorphism.
+BindGlobal( "FP_LINEAR_AR_IDENTIFICATION", function ( C, L, Y )
+    local X, iso;
+
     for X in L do
-        iso := First( BasisOfExternalHom( C, X, Source( u ) ), f -> IsIsomorphism( C, f ) );
+        if IsEqualForObjects( C, X, Y ) then
+            return IdentityMorphism( C, X );
+        fi;
+        iso := First( BasisOfExternalHom( C, X, Y ), f -> IsIsomorphism( C, f ) );
         if iso <> fail then
-            return Immutable( [ PreCompose( C, iso, u ), p ] );
+            return iso;
         fi;
     od;
-    Error( "no representative of the kernel found; check completeness of the list" );
+    Error( "no representative of the translate found; check completeness of the list" );
+end );
+
+InstallMethodWithCache( FP_LINEAR_AR_SEQUENCE, [ IsCapCategory, IsDenseList, IsPosInt ],
+  function ( C, L, j )
+    local W, pair, iso;
+
+    if CanCompute( C, "AlmostSplitSequenceEndingInOrFail" ) then
+        pair := AlmostSplitSequenceEndingInOrFail( C, L[j] );
+    else
+        W := FP_LINEAR_AR_CATEGORY( C, L );
+        pair := AlmostSplitSequenceEndingInOrFail( W, AsObjectInWrapperCategory( W, L[j] ) );
+        if pair <> fail then
+            pair := List( pair, UnderlyingCell );
+        fi;
+    fi;
+    if pair = fail then
+        return fail;
+    fi;
+    iso := FP_LINEAR_AR_IDENTIFICATION( C, L, Source( pair[1] ) );
+    return Immutable( [ PreCompose( C, iso, pair[1] ), pair[2] ] );
 end );
 
 InstallMethod( AlmostSplitSequenceEndingIn, [ IsAbelianCategory, IsDenseList, IsCapCategoryObject ],

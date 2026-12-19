@@ -3,6 +3,7 @@
 #! @Section Auslander-Reiten theory in finite type
 
 DeclareOperation( "FP_LINEAR_AR_DATA", [ IsCapCategory, IsDenseList ] );
+DeclareOperation( "FP_LINEAR_AR_CATEGORY", [ IsCapCategory, IsDenseList ] );
 DeclareOperation( "FP_LINEAR_AR_SEQUENCE", [ IsCapCategory, IsDenseList, IsPosInt ] );
 
 #! @Description
@@ -41,9 +42,10 @@ DeclareOperation( "IrreducibleMorphismsStartingIn", [ IsCapCategory, IsDenseList
 #!  For abelian <A>C</A>, return the two maps $[u,p]$ in the almost
 #!  split sequence $0\to\tau X\xrightarrow{u}E\xrightarrow{p}X\to 0$,
 #!  or <K>fail</K> for a projective representative <A>X</A>.
-#!  The incoming maps give a minimal right almost split morphism $p$.
-#!  Its kernel is identified with a representative in <A>L</A>.
-#!  This requires direct sums, epimorphism tests, kernels and isomorphism tests on maps.
+#!  Use <C>AlmostSplitSequenceEndingInOrFail</C> in <A>C</A> when available.
+#!  Otherwise a wrapper uses <A>L</A> as additive generators and the chosen
+#!  arrows as irreducible representatives. The first object is identified
+#!  with its representative in <A>L</A>.
 #! @Arguments C, L, X
 #! @Returns a pair of morphisms or fail
 DeclareOperation( "AlmostSplitSequenceEndingIn", [ IsCapCategory, IsDenseList, IsCapCategoryObject ] );
