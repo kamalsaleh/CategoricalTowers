@@ -265,10 +265,82 @@ InstallMethod( IsIndecomposable, [ IsAdditiveClosureCategory, IsAdditiveClosureO
     TryNextMethod( );
 end );
 
+BindGlobal( "FP_LINEAR_LOCAL_VERTEX_CLOSURE", NewFilter( "FP_LINEAR_LOCAL_VERTEX_CLOSURE" ) );
+
+# Every formal sum is already a decomposition if all vertices have
+# local endomorphism rings. An undecided rational corner is insufficient.
+BindGlobal( "FP_LINEAR_HAS_LOCAL_VERTICES", function ( D )
+    local A;
+    if not IsAdditiveClosureCategory( D ) then
+        return false;
+    fi;
+    A := UnderlyingCategory( D );
+    return IsFpAlgebroidFromDataTables( A ) and FP_LINEAR_HAS_ENDOMORPHISM_FIELD( A ) and
+        ForAll( SetOfObjects( A ), x -> DimensionOfExternalHom( A, x, x ) = 1 or
+            IsLocalEndomorphismAlgebra( x ) = true );
+end );
+
+InstallMethod( Finalize, [ IsAdditiveClosureCategory ],
+  function ( D )
+    if not IsFinalized( D ) and FP_LINEAR_HAS_LOCAL_VERTICES( D ) then
+        SetFilterObj( D, FP_LINEAR_LOCAL_VERTEX_CLOSURE );
+        SetIsKrullSchmidtCategory( D, true );
+    fi;
+    TryNextMethod( );
+end );
+
+CAP_INTERNAL_ADD_REPLACEMENTS_FOR_METHOD_RECORD( rec(
+    FP_LINEAR_SPLIT_BY_ENTRIES := [
+        [ "ObjectConstructor", 1 ],
+        [ "InjectionOfCofactorOfDirectSumWithGivenDirectSum", 1 ],
+        [ "ProjectionInFactorOfDirectSumWithGivenDirectSum", 1 ],
+        [ "IsZeroForMorphisms", 1 ],
+        [ "PreCompose", 1 ],
+        [ "IsIsomorphism", 1 ],
+        [ "InverseForMorphisms", 1 ],
+        [ "SubtractionForMorphisms", 1 ],
+        [ "ZeroObject", 1 ],
+        [ "ZeroMorphism", 1 ],
+        [ "UniversalMorphismFromDirectSum", 1 ],
+        [ "UniversalMorphismIntoDirectSum", 1 ] ],
+) );
+
+AddDerivationToCAP( IdempotentSplitting,
+    "Split idempotents by invertible entries between indecomposable vertices",
+    [ [ ObjectConstructor, 1 ],
+      [ InjectionOfCofactorOfDirectSumWithGivenDirectSum, 1 ],
+      [ ProjectionInFactorOfDirectSumWithGivenDirectSum, 1 ],
+      [ IsZeroForMorphisms, 1 ],
+      [ PreCompose, 1 ],
+      [ IsIsomorphism, 1 ],
+      [ InverseForMorphisms, 1 ],
+      [ SubtractionForMorphisms, 1 ],
+      [ ZeroObject, 1 ],
+      [ ZeroMorphism, 1 ],
+      [ UniversalMorphismFromDirectSum, 1 ],
+      [ UniversalMorphismIntoDirectSum, 1 ] ],
+    { cat, e } -> FP_LINEAR_SPLIT_BY_ENTRIES( cat, e )
+    : CategoryFilter := FP_LINEAR_LOCAL_VERTEX_CLOSURE );
+
+AddDerivationToCAP( KrullSchmidtDecompositionOfObject,
+    "Read off the summands of a formal sum of indecomposable vertices",
+    [ [ ObjectConstructor, 2 ], [ InjectionOfCofactorOfDirectSumWithGivenDirectSum, 2 ],
+      [ ProjectionInFactorOfDirectSumWithGivenDirectSum, 2 ] ],
+  function ( cat, a )
+    local diagram, indices;
+    diagram := List( ObjectList( a ), x -> ObjectConstructor( cat, [ x ] ) );
+    indices := [ 1 .. Length( diagram ) ];
+    return [ List( indices, i -> InjectionOfCofactorOfDirectSumWithGivenDirectSum( cat, diagram, i, a ) ),
+             List( indices, i -> ProjectionInFactorOfDirectSumWithGivenDirectSum( cat, diagram, i, a ) ) ];
+end : CategoryFilter := FP_LINEAR_LOCAL_VERTEX_CLOSURE );
+
 InstallMethod( KrullSchmidtDecomposition, [ IsAdditiveClosureCategory, IsAdditiveClosureObject ],
   function ( D, M )
     local objects, diagram, indices, embeddings, projections;
 
+    if CanCompute( D, "KrullSchmidtDecompositionOfObject" ) then
+        TryNextMethod( );
+    fi;
     objects := ObjectList( M );
     if Length( objects ) < 2 or not CanCompute( D, "IsZeroForObjects" ) then
         TryNextMethod( );
