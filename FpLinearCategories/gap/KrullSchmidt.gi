@@ -180,6 +180,36 @@ BindGlobal( "FP_LINEAR_HAS_INTERNAL_ENDOMORPHISM_FIELD", function ( C )
     return IsHomalgInternalRingRep( k ) and IsFieldForHomalg( k );
 end );
 
+# Each normalized row is a linear combination of the original powers.
+# Keep the pivots in insertion order. A dependent row leaves the basis
+# unchanged and returns its coefficients in the original power basis.
+BindGlobal( "FP_LINEAR_EXTEND_POWER_BASIS", function ( state, row )
+    local pivots, rows, certificates, r, coeffs, i, a, pivot;
+
+    pivots := state[1];
+    rows := state[2];
+    certificates := state[3];
+    r := Length( rows );
+    coeffs := ListWithIdenticalEntries( r, Zero( row[1] ) );
+    for i in [ 1 .. r ] do
+        a := row[pivots[i]];
+        if not IsZero( a ) then
+            row := row - a * rows[i];
+            coeffs := coeffs + a * certificates[i];
+        fi;
+    od;
+    pivot := PositionProperty( row, x -> not IsZero( x ) );
+    if pivot = fail then
+        return coeffs;
+    fi;
+
+    a := Inverse( row[pivot] );
+    Add( pivots, pivot );
+    Add( rows, a * row );
+    Add( certificates, Concatenation( -a * coeffs, [ a ] ) );
+    return fail;
+end );
+
 # The first dependence among positive powers gives f^s (1-u) = 0
 # with u in (f). Thus u^n acts as the identity on (f^s) and belongs
 # to (f^s) for n >= s. This avoids solving in the full endomorphism ring.
@@ -188,7 +218,7 @@ AddDerivationToCAP( FittingIdempotent,
     [ [ PreCompose, 5 ], [ IsCongruentForMorphisms, 1 ],
       [ CoefficientsOfMorphism, 3 ], [ LinearCombinationOfMorphisms, 1 ] ],
     function ( cat, f )
-        local h, powers, rows, r, row, coeffs, s, weights, u, n;
+        local h, powers, state, r, row, coeffs, s, weights, u, n;
 
         h := PreCompose( cat, f, f );
         if IsCongruentForMorphisms( cat, h, f ) then
@@ -196,15 +226,16 @@ AddDerivationToCAP( FittingIdempotent,
         fi;
 
         powers := [ f ];
-        rows := [ CoefficientsOfMorphism( cat, f ) ];
-        for r in [ 1 .. Length( rows[1] ) ] do
+        state := [ [], [], [] ];
+        row := CoefficientsOfMorphism( cat, f );
+        FP_LINEAR_EXTEND_POWER_BASIS( state, row );
+        for r in [ 1 .. Length( row ) ] do
             row := CoefficientsOfMorphism( cat, h );
-            coeffs := SolutionMat( rows, row );
+            coeffs := FP_LINEAR_EXTEND_POWER_BASIS( state, row );
             if coeffs <> fail then
                 break;
             fi;
             Add( powers, h );
-            Add( rows, row );
             h := PreCompose( cat, h, f );
         od;
 
