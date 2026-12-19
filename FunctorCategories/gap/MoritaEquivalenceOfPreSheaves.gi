@@ -104,3 +104,36 @@ InstallMethod( UnitOfMoritaEquivalenceOfPreSheaves, [ IsFpAlgebroidFromDataTable
 
 InstallMethod( CounitOfMoritaEquivalenceOfPreSheaves, [ IsFpAlgebroidFromDataTables ],
     A -> FUNCTOR_CATEGORIES_MORITA_DATA( A ).counit );
+
+InstallMethod( MoritaEquivalenceOfPreSheaves, [ IsFpAlgebroidFromDataTables ],
+  function ( A )
+    local data, inverse;
+
+    data := FUNCTOR_CATEGORIES_MORITA_DATA( A );
+    inverse := function ( F, G, eta, invert_source )
+        local C, D;
+        C := SourceOfFunctor( F );
+        D := RangeOfFunctor( F );
+        return function ( M, h, N )
+            local s, t;
+            if not IsIdenticalObj( CapCategory( M ), C ) or not IsIdenticalObj( CapCategory( N ), C )
+               or not IsIdenticalObj( CapCategory( h ), D )
+               or not IsEqualForObjects( D, Source( h ), ApplyFunctor( F, M ) )
+               or not IsEqualForObjects( D, Range( h ), ApplyFunctor( F, N ) ) then
+                Error( "the morphism must act between the given Morita images" );
+            fi;
+            s := ApplyNaturalTransformation( eta, M );
+            t := ApplyNaturalTransformation( eta, N );
+            if invert_source then
+                s := InverseForMorphisms( C, s );
+            else
+                t := InverseForMorphisms( C, t );
+            fi;
+            return PreCompose( C, s, PreCompose( C, ApplyFunctor( G, h ), t ) );
+        end;
+    end;
+    return rec( forward := data.forward, backward := data.backward,
+                unit := data.unit, counit := data.counit,
+                inverse_on_forward_hom := inverse( data.forward, data.backward, data.unit, false ),
+                inverse_on_backward_hom := inverse( data.backward, data.forward, data.counit, true ) );
+end );

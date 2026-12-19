@@ -37,3 +37,16 @@ DeclareAttribute( "UnitOfMoritaEquivalenceOfPreSheaves", IsFpAlgebroidFromDataTa
 DeclareAttribute( "CounitOfMoritaEquivalenceOfPreSheaves", IsFpAlgebroidFromDataTables );
 
 DeclareAttribute( "FUNCTOR_CATEGORIES_MORITA_DATA", IsFpAlgebroidFromDataTables );
+
+#! @Description
+#!  Return the forward and backward functors, unit and counit together
+#!  with inverse maps on Hom spaces. For $h:F(M)\to F(N)$ use
+#!  <C>inverse_on_forward_hom( M, h, N )</C> to recover $M\to N$.
+#!  For $h:G(P)\to G(Q)$ use <C>inverse_on_backward_hom( P, h, Q )</C>.
+#!  These maps also work when the endomorphism division algebras
+#!  of the simple modules are noncommutative.
+#! @Arguments A
+#! @Returns a record
+DeclareAttribute( "MoritaEquivalenceOfPreSheaves", IsFpAlgebroidFromDataTables );
+
+#! @InsertChunk QuaternionPreSheaves
