@@ -60,7 +60,7 @@ BindGlobal( "FP_LINEAR_IS_LOCAL_MATRIX_ALGEBRA",
     fi;
 
     # A singular element outside the radical certifies non-locality.
-    for m in matrices do
+    for m in Concatenation( matrices, [ Sum( matrices ) ] ) do
         if RankMat( m ) < Length( matrices ) and not m in J then
             return false;
         fi;

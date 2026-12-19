@@ -26,4 +26,14 @@ gap> Length( PrimitiveIdempotentsFromSplitQuotient( A.X1, blocks ) );
 gap> List( [ QuaternionGroup( 8 ), CyclicGroup( 5 ) ],
 >     G -> SplitMatrixBlocksOfEndomorphismAlgebra( group_algebroid( G ).X1 ) );
 [ fail, fail ]
+
+# Exercise the complete lifting path without supplying the blocks.
+gap> es := PrimitiveIdempotentsFromSplitQuotient( A, A.X1 );;
+gap> Length( es ) = 4 and VerifyPrimitiveIdempotents( A.X1, es );
+true
+gap> PrimitiveIdempotentsFromSplitQuotient( group_algebroid( QuaternionGroup( 8 ) ).X1 );
+fail
+gap> C := CategoryOfRows( HomalgFieldOfRationals( ) );;
+gap> PrimitiveIdempotentsFromSplitQuotient( 0 / C );
+[  ]
 gap> STOP_TEST( "SplitMatrixBlocks.tst", 1 );
