@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+#@local C, Q, T, X, d, Y, e, H, s
+gap> LoadPackage( "FpLinearCategories", false );;
+gap> START_TEST( "CAPQuotientSplitting.tst" );
+gap> C := CategoryOfRows( HomalgFieldOfRationals( ) );;
+gap> Q := QuotientCategory( rec( underlying_category := C, name := "zero ideal",
+>     congruence_func := IsZeroForMorphisms, nr_arguments_of_congruence_func := 1 )
+>     : FinalizeCategory := false );;
+gap> AddBasisOfExternalHom( Q, { cat, X, Y } -> List(
+>     BasisOfExternalHom( UnderlyingCell( X ), UnderlyingCell( Y ) ),
+>     f -> MorphismConstructor( cat, X, f, Y ) ) );;
+gap> AddCoefficientsOfMorphism( Q, { cat, f } -> CoefficientsOfMorphism( UnderlyingCell( f ) ) );;
+gap> H := RangeCategoryOfHomomorphismStructure( C );;
+gap> SetRangeCategoryOfHomomorphismStructure( Q, H );;
+gap> AddHomomorphismStructureOnObjects( Q, { cat, X, Y } ->
+>     HomomorphismStructureOnObjects( UnderlyingCell( X ), UnderlyingCell( Y ) ) );;
+gap> Finalize( Q );;
+gap> T := 2 / C;; X := T / Q;;
+gap> CanCompute( Q, "IdempotentSplitting" );
+true
+gap> e := PrimitiveIdempotentsOfIdentity( X )[1];;
+gap> s := IdempotentSplitting( Q, e );;
+gap> IsOne( PreCompose( s[1], s[2] ) ) and IsCongruentForMorphisms( PreCompose( s[2], s[1] ), e );
+true
+gap> d := KrullSchmidtDecompositionOfObject( X );;
+gap> [ List( d, Length ), HasKrullSchmidtDecompositionFromAmbientCategory( X ) ];
+[ [ 2, 2 ], false ]
+gap> Y := ( 3 / C ) / Q;;
+gap> KrullSchmidtDecompositionOfObject( UnderlyingCell( Y ) );;
+gap> KrullSchmidtDecompositionOfObject( Y );;
+gap> HasKrullSchmidtDecompositionFromAmbientCategory( Y );
+true
+gap> STOP_TEST( "CAPQuotientSplitting.tst", 1 );

@@ -384,18 +384,10 @@ end );
 # In the algebra k[f], the descending chain of ideals (f^n) stabilizes
 # by d = dim End(X). Solve f^(2d) b = f^d in k[f]. Then e = f^d b
 # satisfies e^2 = e. In the quotient w^d = w^(2d) = w, hence [e] = w.
-InstallMethod( StrictifyIdempotent, [ IsQuotientCategoryMorphism ],
-  function ( w )
-    local Q, C, f, X, k, coordinates, d, powers, i, coeffs, e;
-
-    Q := CapCategory( w );
-    C := AmbientCategory( Q );
-    f := UnderlyingCell( w );
+BindGlobal( "FP_LINEAR_LIFT_PROJECTOR",
+  function ( C, f )
+    local X, k, coordinates, d, powers, i, coeffs, e;
     X := Source( f );
-    if not IsEqualForObjects( C, X, Range( f ) ) or
-       not IsCongruentForMorphisms( Q, PreCompose( Q, w, w ), w ) then
-        Error( "expected an idempotent modulo the quotient ideal" );
-    fi;
     if IsCongruentForMorphisms( C, PreCompose( C, f, f ), f ) then
         return f;
     fi;
@@ -415,9 +407,27 @@ InstallMethod( StrictifyIdempotent, [ IsQuotientCategoryMorphism ],
         Error( "failed to express the stabilized power" );
     fi;
     e := LinearCombinationOfMorphisms( C, X, coeffs, powers{[ d .. 2*d - 1 ]}, X );
-    if not IsCongruentForMorphisms( C, PreCompose( C, e, e ), e ) or
-       not IsCongruentForMorphisms( Q, MorphismConstructor( Q, Source( w ), e, Range( w ) ), w ) then
+    if not IsCongruentForMorphisms( C, PreCompose( C, e, e ), e ) then
         Error( "strict idempotent failed verification" );
+    fi;
+    return e;
+end );
+
+InstallMethod( StrictifyIdempotent, [ IsQuotientCategoryMorphism ],
+  function ( w )
+    local Q, C, f, X, e;
+
+    Q := CapCategory( w );
+    C := AmbientCategory( Q );
+    f := UnderlyingCell( w );
+    X := Source( f );
+    if not IsEqualForObjects( C, X, Range( f ) ) or
+       not IsCongruentForMorphisms( Q, PreCompose( Q, w, w ), w ) then
+        Error( "expected an idempotent modulo the quotient ideal" );
+    fi;
+    e := FP_LINEAR_LIFT_PROJECTOR( C, f );
+    if not IsCongruentForMorphisms( Q, MorphismConstructor( Q, Source( w ), e, Range( w ) ), w ) then
+        Error( "the lift does not represent the quotient idempotent" );
     fi;
     return e;
 end );
