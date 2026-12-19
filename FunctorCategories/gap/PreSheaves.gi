@@ -2252,6 +2252,16 @@ InstallMethodWithCache( PreSheavesOfFpEnrichedCategory,
             if IsAdmissibleAlgebroid( B ) then
                 
                 ADD_ADMISSIBLE_ALGEBROID_STRUCTURE_TO_PRESHEAF_CATEGORY( PSh );
+
+                # Finite-dimensional modules over an admissible algebroid
+                # have almost split morphisms even in infinite type.
+                if IsFpAlgebroid( B ) and ( IsCategoryOfRows( D ) or IsMatrixCategory( D ) ) and
+                   HasCommutativeSemiringOfLinearCategory( D ) and
+                   HasIsFieldForHomalg( CommutativeSemiringOfLinearCategory( D ) ) and
+                   IsFieldForHomalg( CommutativeSemiringOfLinearCategory( D ) ) then
+                    SetIsCategoryWithRightAlmostSplitMorphisms( PSh, true );
+                    SetIsCategoryWithLeftAlmostSplitMorphisms( PSh, true );
+                fi;
                 
             fi;
             
