@@ -394,12 +394,18 @@ InstallMethod( KrullSchmidtDecompositionFromAmbientCategory,
             { Y, p } -> MorphismConstructor( Q, X, p, Y ) ) );
 end );
 
-# Use the smaller quotient endomorphism algebra when it has coordinates.
-# Otherwise both operations share one cached ambient decomposition.
+# Both operations can reuse a certified family of splittings.
 BindGlobal( "FP_LINEAR_QUOTIENT_DECOMPOSITION",
   function ( Q, X )
     if not IsIdenticalObj( Q, CapCategory( X ) ) then
         Error( "the object must belong to the supplied quotient category" );
+    fi;
+    if HasKrullSchmidtDecomposition( X ) then
+        return KrullSchmidtDecomposition( X );
+    fi;
+    if HasKrullSchmidtDecompositionFromAmbientCategory( X ) or
+       HasKrullSchmidtDecomposition( UnderlyingCell( X ) ) then
+        return KrullSchmidtDecompositionFromAmbientCategory( X );
     fi;
     if CanCompute( Q, "BasisOfExternalHom" ) and CanCompute( Q, "CoefficientsOfMorphism" ) then
         return fail;
