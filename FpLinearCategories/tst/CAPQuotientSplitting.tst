@@ -30,4 +30,9 @@ gap> KrullSchmidtDecompositionOfObject( UnderlyingCell( Y ) );;
 gap> KrullSchmidtDecompositionOfObject( Y );;
 gap> HasKrullSchmidtDecompositionFromAmbientCategory( Y );
 true
+gap> Y := ( 4 / C ) / Q;;
+gap> d := KrullSchmidtDecompositionOfObjectOrFail( UnderlyingCell( Y ) );;
+gap> KrullSchmidtDecompositionOfObjectOrFail( Y : UseQuotientDimensionHeuristic := false );;
+gap> HasKrullSchmidtDecompositionFromAmbientCategory( Y );
+true
 gap> STOP_TEST( "CAPQuotientSplitting.tst", 1 );
