@@ -25,11 +25,10 @@ end );
 InstallMethod( SemisimpleQuotientOfEndomorphismAlgebra, [ IsCapCategoryObject ],
     X -> SemisimpleQuotientOfEndomorphismAlgebra( CapCategory( X ), X ) );
 
-InstallMethod( SimpleComponentsOfEndomorphismAlgebra, [ IsCapCategory, IsCapCategoryObject ],
-  function ( C, X )
-    local q, component;
+BindGlobal( "FP_LINEAR_SIMPLE_COMPONENTS",
+  function ( q )
+    local component;
 
-    q := SemisimpleQuotientOfEndomorphismAlgebra( C, X );
     if IsEmpty( q.images ) then
         return [];
     fi;
@@ -44,6 +43,9 @@ InstallMethod( SimpleComponentsOfEndomorphismAlgebra, [ IsCapCategory, IsCapCate
     end;
     return List( CentralIdempotentsOfAlgebra( q.quotient ), component );
 end );
+
+InstallMethod( SimpleComponentsOfEndomorphismAlgebra, [ IsCapCategory, IsCapCategoryObject ],
+    { C, X } -> FP_LINEAR_SIMPLE_COMPONENTS( SemisimpleQuotientOfEndomorphismAlgebra( C, X ) ) );
 
 InstallMethod( SimpleComponentsOfEndomorphismAlgebra, [ IsCapCategoryObject ],
     X -> SimpleComponentsOfEndomorphismAlgebra( CapCategory( X ), X ) );
@@ -218,3 +220,52 @@ InstallMethod( SchurIndexOfSimpleComponent, [ IsRecord ],
     fi;
     return fail;
 end );
+
+BindGlobal( "FP_LINEAR_COMPONENT_DIAGONAL",
+  function ( component )
+    local data, block, n, images, units;
+
+    if component.degree = 1 then
+        return [ component.central_idempotent ];
+    fi;
+    data := QuaternionMatrixUnitsOfSimpleComponent( component );
+    if data <> fail then
+        return List( [ 1 .. data.multiplicity ], i -> data.matrix_units[i][i] );
+    fi;
+    block := FP_LINEAR_SPLIT_BLOCK( component );
+    if block = fail then
+        return fail;
+    fi;
+    n := component.degree;
+    images := List( block, Flat );
+    units := IdentityMat( n^2 );
+    return List( [ 1 .. n ], i -> Sum( ListN( SolutionMat( images, units[( i - 1 ) * n + i] ),
+        component.images, { c, a } -> c*a ) ) );
+end );
+
+InstallMethod( PrimitiveIdempotentsFromWedderburnDecomposition, [ IsCapCategory, IsCapCategoryObject ],
+  function ( C, X )
+    local q, diagonal, component, ids, lifts, es;
+
+    q := SemisimpleQuotientOfEndomorphismAlgebra( C, X );
+    if IsEmpty( q.images ) then
+        return [];
+    fi;
+    diagonal := [];
+    for component in FP_LINEAR_SIMPLE_COMPONENTS( q ) do
+        ids := FP_LINEAR_COMPONENT_DIAGONAL( component );
+        if ids = fail then
+            return fail;
+        fi;
+        Append( diagonal, ids );
+    od;
+    lifts := List( diagonal, e -> PreImagesRepresentative( q.projection, e ) );
+    es := FP_LINEAR_LIFT_PROJECTORS( C, X, BasisOfExternalHom( C, X, X ), lifts );
+    if VerifyPrimitiveIdempotents( C, X, es ) <> true then
+        return fail;
+    fi;
+    return es;
+end );
+
+InstallMethod( PrimitiveIdempotentsFromWedderburnDecomposition, [ IsCapCategoryObject ],
+    X -> PrimitiveIdempotentsFromWedderburnDecomposition( CapCategory( X ), X ) );
