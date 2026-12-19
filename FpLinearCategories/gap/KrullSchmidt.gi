@@ -217,14 +217,6 @@ AddDerivationToCAP( PrimitiveIdempotentsOfIdentity,
     { cat, a } -> FP_LINEAR_PRIMITIVE_PROJECTORS( cat, a )
     : CategoryFilter := FP_LINEAR_HAS_ENDOMORPHISM_FIELD );
 
-InstallMethod( PrimitiveIdempotentsOfObject, [ IsCapCategory, IsCapCategoryObject ],
-  function ( A, X )
-    if CanCompute( A, "PrimitiveIdempotentsOfIdentity" ) then
-        return PrimitiveIdempotentsOfIdentity( A, X );
-    fi;
-    return FP_LINEAR_PRIMITIVE_PROJECTORS( A, X );
-end );
-
 InstallMethod( IndecomposableSummands, [ IsCapCategory, IsCapCategoryObject ],
   function ( C, M )
     local pair;
@@ -234,7 +226,7 @@ InstallMethod( IndecomposableSummands, [ IsCapCategory, IsCapCategoryObject ],
     # A nonadditive Karoubi envelope can split individual projectors
     # without satisfying the additive Krull-Schmidt doctrine.
     if not CanCompute( C, "KrullSchmidtDecompositionOfObjectOrFail" ) then
-        return List( PrimitiveIdempotentsOfObject( M ), e -> Source( IdempotentSplitting( C, e )[1] ) );
+        return List( PrimitiveIdempotentsOfIdentity( M ), e -> Source( IdempotentSplitting( C, e )[1] ) );
     fi;
     pair := KrullSchmidtDecompositionOfObjectOrFail( M );
     if pair = fail then
@@ -250,9 +242,6 @@ InstallMethod( IsIndecomposable, [ IsCapCategory, IsCapCategoryObject ],
     fi;
     return Length( IndecomposableSummands( M ) ) = 1;
 end );
-
-InstallMethod( PrimitiveIdempotentsOfObject, [ IsCapCategoryObject ],
-    M -> PrimitiveIdempotentsOfObject( CapCategory( M ), M ) );
 
 InstallMethod( IndecomposableSummands, [ IsCapCategoryObject ],
     M -> IndecomposableSummands( CapCategory( M ), M ) );
@@ -526,7 +515,7 @@ BindGlobal( "FP_LINEAR_PREFER_AMBIENT_DECOMPOSITION",
   function ( Q, X )
     local T, C, H;
 
-    if HasPrimitiveIdempotentsOfIdentity( X ) or HasPrimitiveIdempotentsOfObject( X ) or
+    if HasPrimitiveIdempotentsOfIdentity( X ) or
        ValueOption( "UseQuotientDimensionHeuristic" ) = false then
         return false;
     fi;
@@ -564,30 +553,6 @@ BindGlobal( "FP_LINEAR_HAS_CACHED_DECOMPOSITION",
     X -> HasKrullSchmidtDecompositionOfObject( X ) or
          ( HasKrullSchmidtDecompositionOfObjectOrFail( X ) and
            KrullSchmidtDecompositionOfObjectOrFail( X ) <> fail ) );
-
-# Reuse a computed pair without splitting projectors just to obtain them.
-InstallMethod( PrimitiveIdempotentsOfObject,
-    [ IsQuotientCategory and IsAdditiveCategory, IsQuotientCategoryObject ],
-  function ( Q, X )
-    local pair;
-
-    if not IsIdenticalObj( Q, CapCategory( X ) ) then
-        Error( "the object must belong to the supplied quotient category" );
-    fi;
-    if HasKrullSchmidtDecompositionOfObject( X ) then
-        pair := KrullSchmidtDecompositionOfObject( X );
-    elif FP_LINEAR_HAS_CACHED_DECOMPOSITION( X ) or
-         ( not ( CanCompute( Q, "BasisOfExternalHom" ) and CanCompute( Q, "CoefficientsOfMorphism" ) )
-           and CanCompute( Q, "KrullSchmidtDecompositionOfObjectOrFail" ) ) then
-        pair := KrullSchmidtDecompositionOfObjectOrFail( X );
-        if pair = fail then
-            TryNextMethod( );
-        fi;
-    else
-        TryNextMethod( );
-    fi;
-    return ListN( pair[2], pair[1], { p, i } -> PreCompose( Q, p, i ) );
-end );
 
 # Local endomorphism rings descend to local rings or the zero ring.
 # Record this before CAP selects the derived operations.

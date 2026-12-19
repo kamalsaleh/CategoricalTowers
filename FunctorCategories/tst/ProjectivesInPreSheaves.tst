@@ -19,7 +19,7 @@ gap> check_projectives := function ( k )
 >         Assert( 0, IsCongruentForMorphisms( PA, ApplyFunctor( F,
 >             ApplyFunctor( J, AsAdditiveClosureMorphism( f ) ) ), ApplyFunctor( Y, f ) ) );
 >     od;
->     e := AsAdditiveClosureMorphism( PrimitiveIdempotentsOfObject( A.X1 )[1] );
+>     e := AsAdditiveClosureMorphism( PrimitiveIdempotentsOfIdentity( A.X1 )[1] );
 >     P := ObjectConstructor( K, [ U, e ] );
 >     M := ApplyFunctor( F, P );
 >     Assert( 0, HasIsProjective( M ) and IsProjective( M ) and RankOfObject( M( A.X1 ) ) = 2 );

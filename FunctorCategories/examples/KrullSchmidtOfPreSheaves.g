@@ -25,7 +25,7 @@ S := CokernelObject( C, ApplyFunctor( Y, R.z ) );;
 
 #! @Example
 M := DirectSum( C, [ P, S, S ] );;
-[ IsIndecomposable( M ), Length( PrimitiveIdempotentsOfObject( M ) ) ];
+[ IsIndecomposable( M ), Length( PrimitiveIdempotentsOfIdentity( M ) ) ];
 #! [ false, 3 ]
 rank := N -> RankOfObject( N( R.u ) );;
 SortedList( List( IndecomposableSummandsOfObject( M ), rank ) );

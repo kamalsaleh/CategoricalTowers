@@ -78,7 +78,7 @@ gap> for F in [ k, HomalgRingOfIntegers( 2 ) ] do
 >         Assert( 0, IsSplitAlgebroid( A ) );
 >         Assert( 0, IsSplitBasicAlgebroid( A ) = IsEmpty( L ) );
 >     od;
->     Assert( 0, Length( PrimitiveIdempotentsOfObject( A.X1 ) ) = 2 );
+>     Assert( 0, Length( PrimitiveIdempotentsOfIdentity( A.X1 ) ) = 2 );
 >     Assert( 0, IsSplitAlgebroid( BasicAlgebroid( A ) ) );
 > od;
 

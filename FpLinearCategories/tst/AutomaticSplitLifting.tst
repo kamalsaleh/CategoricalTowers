@@ -21,7 +21,7 @@ gap> hom := rec( basis := ms, pivot := 1 );;
 gap> tables := FP_LINEAR_TABLES_FROM_BASES( k, [ [ hom ] ],
 >     { i, f, g, j } -> Flat( f*g ) * coords );;
 gap> A := AlgebroidFromDataTables( tables );;
-gap> es := PrimitiveIdempotentsOfObject( A.X1 );;
+gap> es := PrimitiveIdempotentsOfIdentity( A.X1 );;
 gap> List( es, e -> RankMat( Sum( ListN( CoefficientsList( e ), ms, { c, m } -> c*m ) ) ) );
 [ 1, 1, 1 ]
 gap> VerifyPrimitiveIdempotents( A.X1, es );

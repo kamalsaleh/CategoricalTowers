@@ -10,9 +10,8 @@
 DeclareOperation( "NontrivialIdempotentOfObject", [ IsCapCategoryObject ] );
 DeclareOperation( "NontrivialIdempotentOfObject", [ IsCapCategory, IsCapCategoryObject ] );
 
-#! @Description
-#!  Prefer the CAP operation <C>PrimitiveIdempotentsOfIdentity</C> in new code.
-#!  Return pairwise orthogonal primitive endomorphisms of <A>M</A>
+#!  The CAP operation <C>PrimitiveIdempotentsOfIdentity</C> computes
+#!  pairwise orthogonal primitive endomorphisms of an object
 #!  whose sum is the identity. The zero object gives the empty list.
 #!  This only requires a finite-dimensional endomorphism algebra with
 #!  computable basis, coordinates, composition and linear combinations.
@@ -23,10 +22,6 @@ DeclareOperation( "NontrivialIdempotentOfObject", [ IsCapCategory, IsCapCategory
 #!  It may enumerate linear combinations and raises an error if locality
 #!  over the rationals remains undecided. The idempotents need not split
 #!  in the given category.
-#! @Arguments M
-#! @Returns a list of idempotents
-DeclareAttribute( "PrimitiveIdempotentsOfObject", IsCapCategoryObject );
-DeclareOperation( "PrimitiveIdempotentsOfObject", [ IsCapCategory, IsCapCategoryObject ] );
 
 #! @InsertChunk FreydDecomposition
 

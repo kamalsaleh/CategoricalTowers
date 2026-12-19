@@ -2,6 +2,8 @@
 #@local C, Q, T, X, d, Y, e, H
 gap> LoadPackage( "FpLinearCategories", false );;
 gap> START_TEST( "QuotientStrategy.tst" );
+gap> IsBoundGlobal( "PrimitiveIdempotentsOfObject" );
+false
 gap> C := CategoryOfRows( HomalgFieldOfRationals( ) );;
 gap> Q := QuotientCategory( rec( underlying_category := C, name := "zero ideal",
 >     congruence_func := IsZeroForMorphisms, nr_arguments_of_congruence_func := 1 )
@@ -18,7 +20,7 @@ gap> Finalize( Q );;
 
 # Equal endomorphism dimensions favour splitting upstairs.
 gap> T := 2 / C;; X := T / Q;;
-gap> [ HasKrullSchmidtDecompositionOfObjectOrFail( T ), HasPrimitiveIdempotentsOfObject( X ) ];
+gap> [ HasKrullSchmidtDecompositionOfObjectOrFail( T ), HasPrimitiveIdempotentsOfIdentity( X ) ];
 [ false, false ]
 gap> d := KrullSchmidtDecompositionOfObjectOrFail( X );;
 gap> [ FP_LINEAR_HAS_CACHED_DECOMPOSITION( UnderlyingCell( X ) ), Length( d[1] ) ];
@@ -28,7 +30,7 @@ true
 
 # Computing primitive idempotents alone must not require splittings.
 gap> Y := ( 3 / C ) / Q;;
-gap> e := PrimitiveIdempotentsOfObject( Y );;
+gap> e := PrimitiveIdempotentsOfIdentity( Y );;
 gap> [ Length( e ), HasKrullSchmidtDecompositionOfObjectOrFail( UnderlyingCell( Y ) ) ];
 [ 3, false ]
 gap> FP_LINEAR_PREFER_AMBIENT_DECOMPOSITION( Q, Y );
