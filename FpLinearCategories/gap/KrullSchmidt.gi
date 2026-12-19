@@ -72,10 +72,42 @@ BindGlobal( "FP_LINEAR_FIND_PROJECTOR",
     od;
 end );
 
+# For B of dimension n^2, try the action on a right ideal fB of
+# dimension n. A faithful action identifies B with all n by n matrices.
+BindGlobal( "FP_LINEAR_DIAGONAL_PROJECTORS_OR_FAIL",
+  function ( matrices, unit, p )
+    local d, n, rank, f, ideal, action, inverse;
+
+    d := Length( matrices );
+    n := RootInt( d );
+    if n < 3 or n^2 <> d then
+        return fail;
+    fi;
+    rank := RankMat( p );
+    if rank = n then
+        f := unit * p;
+    elif d - rank = n then
+        f := unit - unit * p;
+    else
+        return fail;
+    fi;
+    ideal := BaseMat( List( matrices, m -> f * m ) );
+    if Length( ideal ) <> n then
+        return fail;
+    fi;
+    action := List( matrices, m -> Flat( List( ideal, w -> SolutionMat( ideal, w * m ) ) ) );
+    if RankMat( action ) <> d then
+        return fail;
+    fi;
+    # Pull back the diagonal matrix units in row-major order.
+    inverse := action^-1;
+    return List( [ 1 .. n ], i -> inverse[( i - 1 ) * n + i] );
+end );
+
 InstallMethod( PrimitiveIdempotentsOfObject,
         [ IsCapCategory, IsCapCategoryObject ],
   function ( A, X )
-    local k, F, coordinates, combine, basis, pending, result, e, rows, corner, matrices, p, f;
+    local k, F, coordinates, combine, basis, pending, result, e, rows, corner, matrices, p, f, unit, projectors;
 
     k := CommutativeSemiringOfLinearCategory( A );
     if not IsHomalgInternalRingRep( k ) or not IsFieldForHomalg( k ) or
@@ -100,7 +132,15 @@ InstallMethod( PrimitiveIdempotentsOfObject,
         if p = fail then
             Add( result, e );
         else
-            f := combine( SolutionMat( rows, coordinates( e ) ) * p * rows );
+            unit := SolutionMat( rows, coordinates( e ) );
+            if IsIdenticalObj( F, Rationals ) then
+                projectors := FP_LINEAR_DIAGONAL_PROJECTORS_OR_FAIL( matrices, unit, p );
+                if projectors <> fail then
+                    Append( result, List( projectors, row -> combine( row * rows ) ) );
+                    continue;
+                fi;
+            fi;
+            f := combine( unit * p * rows );
             Add( pending, e - f );
             Add( pending, f );
         fi;
