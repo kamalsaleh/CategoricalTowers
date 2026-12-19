@@ -389,7 +389,11 @@ InstallMethod( DataTablesOfLinearCategory,
         inverse_on_morphisms := coordinates );
 
     product := { i, f, g, j } -> coordinates( i, PreCompose( C, f, g ), j );
-    tables := FP_LINEAR_TABLES_FROM_BASES( k, homs, product );
+    tables := FP_LINEAR_TABLES_FOR_HOMS( C, homs, product );
     return NTuple( 8, k, tables[2], tables[3], tables[4], tables[5], fail, fail, data );
 
 end );
+
+InstallMethod( FP_LINEAR_TABLES_FOR_HOMS, [ IsCapCategory, IsDenseList, IsFunction ],
+    { C, homs, product } -> FP_LINEAR_TABLES_FROM_BASES(
+        CommutativeSemiringOfLinearCategory( C ), homs, product ) );

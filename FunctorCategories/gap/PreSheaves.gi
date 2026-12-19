@@ -5453,3 +5453,33 @@ InstallMethod( LaTeXOutput,
     fi;
     
 end ) );
+
+# Evaluate a presheaf endomorphism basis once. The evaluation functors
+# are jointly faithful, so an invertible minor recovers all coefficients
+# in the original basis (including the chosen identity position).
+InstallMethod( FP_LINEAR_TABLES_FOR_HOMS, [ IsPreSheafCategory, IsDenseList, IsFunction ],
+  function ( C, homs, product )
+    local k, h, basis, vertices, matrices, rows, cols, inverse, multiply;
+
+    if Length( homs ) <> 1 or not IsFpAlgebroidFromDataTables( Source( C ) )
+       or not IsCategoryOfRows( Target( C ) ) then
+        TryNextMethod( );
+    fi;
+    k := CommutativeSemiringOfLinearCategory( C );
+    h := homs[1][1];
+    if Length( h.basis ) < 2 or not IsHomalgInternalRingRep( k )
+       or not IsIdenticalObj( k!.ring, Rationals ) then
+        TryNextMethod( );
+    fi;
+    # A zero-dimensional component contributes no entries to any product.
+    vertices := Filtered( SetOfObjects( Source( C ) ),
+        v -> RankOfObject( Source( h.basis[1] )( v ) ) > 0 );
+    matrices := List( h.basis, f -> List( vertices,
+        v -> EntriesOfHomalgMatrixAsListList( UnderlyingMatrix( f( v ) ) ) ) );
+    rows := List( matrices, Flat );
+    cols := List( BaseMat( rows ), r -> PositionProperty( r, a -> not IsZero( a ) ) );
+    inverse := List( rows, r -> r{cols} )^-1;
+    multiply := { i, x, y, j } -> Flat( ListN( x, y, { a, b } -> a*b ) ){cols} * inverse;
+    basis := [ [ rec( basis := matrices, pivot := h.pivot ) ] ];
+    return FP_LINEAR_TABLES_FROM_BASES( k, basis, multiply );
+end );
