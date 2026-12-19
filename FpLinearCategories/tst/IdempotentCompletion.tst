@@ -30,8 +30,9 @@ gap> check_karoubi := function ( k )
 >     Assert( 0, Source( d[1] ) = P and IsWellDefined( d[2] ) and IsWellDefined( d[1] ) );
 >     Assert( 0, PreCompose( d[1], d[2] ) = IdentityMorphism( P ) );
 >     Assert( 0, PreCompose( d[2], d[1] ) = ApplyFunctor( emb, es[1] ) );
->     parts := KrullSchmidtDecomposition( U );
->     Assert( 0, Length( parts.summands ) = 2 and ForAll( parts.summands, IsIndecomposable ) );
+>     parts := List( PrimitiveIdempotentsOfIdentity( U ), IdempotentSplitting );
+>     Assert( 0, IndecomposableSummands( U ) = List( parts, s -> Source( s[1] ) ) );
+>     Assert( 0, Length( parts ) = 2 and ForAll( parts, s -> IsIndecomposable( Source( s[1] ) ) ) );
 >     B := AlgebroidFromDataTables( DataTablesOfLinearCategory( K, [ P ] ) );
 >     Assert( 0, Dimension( B ) = 1 );
 >     H := ExtendFunctorToIdempotentCompletions( IdentityFunctor( A ) );
@@ -40,9 +41,9 @@ gap> check_karoubi := function ( k )
 >     Assert( 0, ApplyFunctor( H, P ) = P and ApplyFunctor( H, b[1] ) = b[1] );
 >     L := IdempotentCompletion( AdditiveClosure( A ) );
 >     V := ApplyFunctor( EmbeddingFunctorIntoIdempotentCompletion( AdditiveClosure( A ) ), AsAdditiveClosureObject( X ) );
->     parts := KrullSchmidtDecomposition( V );
->     Assert( 0, Length( parts.summands ) = 2 );
->     Assert( 0, IsWellDefined( DirectSum( L, parts.summands ) ) );
+>     parts := KrullSchmidtDecompositionOfObjectOrFail( V );
+>     Assert( 0, Length( parts[1] ) = 2 );
+>     Assert( 0, IsWellDefined( DirectSum( L, List( parts[1], Source ) ) ) );
 > end;;
 gap> check_karoubi( HomalgFieldOfRationals( ) );
 gap> check_karoubi( HomalgRingOfIntegers( 2 ) );

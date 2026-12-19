@@ -35,34 +35,6 @@ DeclareOperation( "NontrivialIdempotentOfObject", [ IsCapCategory, IsCapCategory
 DeclareAttribute( "PrimitiveIdempotentsOfObject", IsCapCategoryObject );
 DeclareOperation( "PrimitiveIdempotentsOfObject", [ IsCapCategory, IsCapCategoryObject ] );
 
-#! @Description
-#!  This compatibility attribute exposes the former record format.
-#!  The CAP operation <C>KrullSchmidtDecompositionOfObject( M )</C> returns
-#!  <C>[ embeddings, projections ]</C>. The sources of the embeddings
-#!  are the indecomposable summands, with multiplicities.
-#!  For additive quotients reuse cached ambient splittings. If the
-#!  quotient lacks Hom bases or coordinates, use
-#!  <C>KrullSchmidtDecompositionFromAmbientCategory</C>. For a fresh
-#!  decomposition with compatible Hom structures over the same field
-#!  and a positive <C>CanSplitIdempotents</C> test, prefer the ambient category
-#!  when the quotient retains more than four fifths of the endomorphism
-#!  dimension. Cached quotient idempotents bypass this estimate.
-#!  Set the option <C>UseQuotientDimensionHeuristic := false</C> to
-#!  skip the dimension comparison. The direct method will
-#!  split the primitive idempotents of <A>M</A> using images or kernels
-#!  of complementary idempotents. The record contains parallel lists
-#!  <C>summands</C>, <C>embeddings</C>, <C>projections</C> and
-#!  <C>idempotents</C>. For each index, the embedding followed by
-#!  the projection is the identity of the summand. In the reverse order
-#!  the composite is the corresponding idempotent on <A>M</A>.
-#!  Repeated isomorphic summands are retained. In an additive closure,
-#!  if every nonzero entry has primitive identity, use the canonical
-#!  inclusions and projections of the formal sum and omit zero entries.
-#! @Arguments M
-#! @Returns a record
-DeclareAttribute( "KrullSchmidtDecomposition", IsCapCategoryObject );
-DeclareOperation( "KrullSchmidtDecomposition", [ IsCapCategory, IsCapCategoryObject ] );
-
 #! @InsertChunk FreydDecomposition
 
 #! @Description
@@ -119,7 +91,7 @@ DeclareOperation( "VerifyPrimitiveIdempotents", [ IsCapCategory, IsCapCategoryOb
 #!  retained. This requires a Krull-Schmidt decomposition in the ambient
 #!  category and a test for zero morphisms in the quotient.
 #! @Arguments X
-#! @Returns a record with the same fields as <C>KrullSchmidtDecomposition</C>
+#! @Returns a record of summands, projectors and splitting maps
 DeclareAttribute( "KrullSchmidtDecompositionFromAmbientCategory", IsQuotientCategoryObject );
 DeclareOperation( "KrullSchmidtDecompositionFromAmbientCategory",
     [ IsQuotientCategory, IsQuotientCategoryObject ] );

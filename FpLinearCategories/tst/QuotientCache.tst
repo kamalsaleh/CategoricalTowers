@@ -12,14 +12,14 @@ gap> AddBasisOfExternalHom( Q, { cat, X, Y } -> List(
 gap> AddCoefficientsOfMorphism( Q, { cat, f } -> CoefficientsOfMorphism( UnderlyingCell( f ) ) );;
 gap> Finalize( Q );;
 gap> T := 2 / C;; X := T / Q;;
-gap> KrullSchmidtDecomposition( T );;
-gap> d := KrullSchmidtDecomposition( X );;
-gap> [ HasKrullSchmidtDecompositionFromAmbientCategory( X ), Length( d.summands ) ];
+gap> KrullSchmidtDecompositionOfObjectOrFail( T );;
+gap> d := KrullSchmidtDecompositionOfObjectOrFail( X );;
+gap> [ HasKrullSchmidtDecompositionFromAmbientCategory( X ), Length( d[1] ) ];
 [ true, 2 ]
-gap> IsIdenticalObj( PrimitiveIdempotentsOfObject( X ), d.idempotents );
+gap> PrimitiveIdempotentsOfObject( X ) = ListN( d[2], d[1], { p, i } -> PreCompose( p, i ) );
 true
 gap> Y := ( 3 / C ) / Q;;
 gap> e := KrullSchmidtDecompositionFromAmbientCategory( Y );;
-gap> IsIdenticalObj( KrullSchmidtDecomposition( Y ), e );
+gap> KrullSchmidtDecompositionOfObjectOrFail( Y ) = [ e.embeddings, e.projections ];
 true
 gap> STOP_TEST( "QuotientCache.tst", 1 );

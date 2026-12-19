@@ -10,9 +10,9 @@ gap> Q := QuotientCategory( rec( underlying_category := C, name := "zero ideal",
 gap> X := ( 3 / C ) / Q;;
 gap> Length( PrimitiveIdempotentsOfObject( X ) );
 3
-gap> d := KrullSchmidtDecomposition( Q, X );;
-gap> Length( d.summands ) = 3 and ForAll( d.summands, IsIndecomposable )
->     and IsCongruentForMorphisms( Q, Sum( d.idempotents ), IdentityMorphism( X ) );
+gap> d := KrullSchmidtDecompositionOfObjectOrFail( Q, X );;
+gap> Length( d[1] ) = 3 and ForAll( List( d[1], Source ), IsIndecomposable )
+>     and IsCongruentForMorphisms( Q, Sum( ListN( d[2], d[1], { p, i } -> PreCompose( p, i ) ) ), IdentityMorphism( X ) );
 true
 gap> IndecomposableSummands( ZeroObject( C ) / Q );
 [ ]
@@ -21,9 +21,9 @@ gap> IndecomposableSummands( ZeroObject( C ) / Q );
 gap> R := QuotientCategory( rec( underlying_category := Q, name := "whole ideal",
 >     congruence_func := f -> true, nr_arguments_of_congruence_func := 1 ) );;
 gap> Y := X / R;;
-gap> z := KrullSchmidtDecomposition( Y );;
-gap> [ z.summands, z.idempotents, z.embeddings, z.projections ];
-[ [ ], [ ], [ ], [ ] ]
+gap> z := KrullSchmidtDecompositionOfObjectOrFail( Y );;
+gap> z;
+[ [ ], [ ] ]
 gap> [ PrimitiveIdempotentsOfObject( R, Y ), IsIndecomposable( Y ) ];
 [ [ ], false ]
 gap> STOP_TEST( "QuotientDecompositionFallback.tst", 1 );
