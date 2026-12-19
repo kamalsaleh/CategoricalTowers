@@ -235,7 +235,15 @@ BindGlobal( "FP_LINEAR_FITTING_PROBE", function ( cat, f, bound )
             break;
         fi;
         if r+1 >= bound then
-            return [ h, r+1, d ];
+            # Dense rational powers can cause severe coefficient growth
+            # in the stabilized solve. Continue elimination when more
+            # than a quarter of the coordinates are nonzero.
+            if IsIdenticalObj( CommutativeSemiringOfLinearCategory( cat )!.ring, Rationals )
+               and 4 * Number( row, x -> not IsZero( x ) ) > d then
+                bound := infinity;
+            else
+                return [ h, r+1, d ];
+            fi;
         fi;
         Add( powers, h );
         h := PreCompose( cat, h, f );
