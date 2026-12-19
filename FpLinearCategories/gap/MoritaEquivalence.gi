@@ -205,3 +205,33 @@ InstallMethod( MoritaEquivalenceFromBasicAlgebroid, [ IsFpAlgebroidFromDataTable
         ApplyFunctor( realize, RelationMorphism( Target( f ) ) ), t ) );
     return backward;
 end );
+
+InstallMethod( MorphismFromBasicProjectiveMatrix,
+        [ IsFpAlgebroidFromDataTables, IsCapCategoryObject, IsAdditiveClosureMorphism, IsCapCategoryObject ],
+  function ( A, X, matrix, Y )
+    local data, F, D, J, left, right, entry;
+
+    data := FP_LINEAR_MORITA_DATA( A );
+    F := FunctorToAdditiveClosureOfBasicAlgebroid( A );
+    D := RangeOfFunctor( F );
+    if not IsIdenticalObj( A, CapCategory( X ) ) or not IsIdenticalObj( A, CapCategory( Y ) )
+       or not IsIdenticalObj( D, CapCategory( matrix ) )
+       or not IsEqualForObjects( D, Source( matrix ), ApplyFunctor( F, X ) )
+       or not IsEqualForObjects( D, Range( matrix ), ApplyFunctor( F, Y ) ) then
+        Error( "the matrix must act between the given basic projective sums" );
+    fi;
+    if NrRows( matrix ) = 0 or NrCols( matrix ) = 0 then
+        return ZeroMorphism( A, X, Y );
+    elif IsIdenticalObj( data.basic, A ) then
+        return matrix[1,1];
+    fi;
+    J := EmbeddingFunctorOfBasicAlgebroidIntoIdempotentCompletion( A );
+    left := data.parts[ObjectIndex( X )];
+    right := data.parts[ObjectIndex( Y )];
+    entry := function ( i, j )
+        local h;
+        h := UnderlyingMorphism( ApplyFunctor( J, matrix[i,j] ) );
+        return PreCompose( A, left[i].projection, PreCompose( A, h, right[j].inclusion ) );
+    end;
+    return Sum( [ 1 .. NrRows( matrix ) ], i -> Sum( [ 1 .. NrCols( matrix ) ], j -> entry( i, j ) ) );
+end );

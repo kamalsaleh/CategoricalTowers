@@ -60,3 +60,14 @@ DeclareAttribute( "EmbeddingFunctorOfBasicAlgebroidIntoIdempotentCompletion", Is
 #! @Arguments A
 #! @Returns a CAP functor
 DeclareAttribute( "EmbeddingFunctorOfBasicAlgebroid", IsFpAlgebroidFromDataTables );
+
+#! @Description
+#!  Recover a morphism from <A>X</A> to <A>Y</A> from its matrix
+#!  under <C>FunctorToAdditiveClosureOfBasicAlgebroid</C>. The original
+#!  vertices are needed since different vertices can have equal images.
+#! @Arguments A, X, matrix, Y
+#! @Returns a morphism in A
+DeclareOperation( "MorphismFromBasicProjectiveMatrix",
+    [ IsFpAlgebroidFromDataTables, IsCapCategoryObject, IsAdditiveClosureMorphism, IsCapCategoryObject ] );
+
+#! @InsertChunk QuaternionMorita
