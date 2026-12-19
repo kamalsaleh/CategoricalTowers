@@ -24,3 +24,26 @@ end );
 
 InstallMethod( SemisimpleQuotientOfEndomorphismAlgebra, [ IsCapCategoryObject ],
     X -> SemisimpleQuotientOfEndomorphismAlgebra( CapCategory( X ), X ) );
+
+InstallMethod( SimpleComponentsOfEndomorphismAlgebra, [ IsCapCategory, IsCapCategoryObject ],
+  function ( C, X )
+    local q, component;
+
+    q := SemisimpleQuotientOfEndomorphismAlgebra( C, X );
+    if IsEmpty( q.images ) then
+        return [];
+    fi;
+    component := function ( z )
+        local B, K;
+
+        B := Ideal( q.quotient, [ z ] );
+        K := Centre( B );
+        return rec( algebra := B, central_idempotent := z, center := K,
+                    degree := RootInt( Dimension( B ) / Dimension( K ) ),
+                    images := List( q.images, a -> z*a ) );
+    end;
+    return List( CentralIdempotentsOfAlgebra( q.quotient ), component );
+end );
+
+InstallMethod( SimpleComponentsOfEndomorphismAlgebra, [ IsCapCategoryObject ],
+    X -> SimpleComponentsOfEndomorphismAlgebra( CapCategory( X ), X ) );
