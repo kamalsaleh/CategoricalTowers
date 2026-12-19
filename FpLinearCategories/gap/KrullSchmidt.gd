@@ -37,7 +37,13 @@ DeclareOperation( "PrimitiveIdempotentsOfObject", [ IsCapCategory, IsCapCategory
 #! @Description
 #!  For additive quotients reuse cached ambient splittings. If the
 #!  quotient lacks Hom bases or coordinates, use
-#!  <C>KrullSchmidtDecompositionFromAmbientCategory</C>. Otherwise
+#!  <C>KrullSchmidtDecompositionFromAmbientCategory</C>. For a fresh
+#!  decomposition with compatible Hom structures over the same field
+#!  and ambient image or kernel splittings, prefer the ambient category
+#!  when the quotient retains more than four fifths of the endomorphism
+#!  dimension. Cached quotient idempotents bypass this estimate.
+#!  Set the option <C>UseQuotientDimensionHeuristic := false</C> to
+#!  skip the dimension comparison. The direct method will
 #!  split the primitive idempotents of <A>M</A> using images or kernels
 #!  of complementary idempotents. The record contains parallel lists
 #!  <C>summands</C>, <C>embeddings</C>, <C>projections</C> and

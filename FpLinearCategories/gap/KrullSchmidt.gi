@@ -394,6 +394,44 @@ InstallMethod( KrullSchmidtDecompositionFromAmbientCategory,
             { Y, p } -> MorphismConstructor( Q, X, p, Y ) ) );
 end );
 
+# Empirical crossover for cold decompositions. Compare exact integers,
+# including the zero algebra, without forming a ratio.
+BindGlobal( "FP_LINEAR_PREFER_AMBIENT_DIMENSIONS",
+    { a, q } -> 5 * q > 4 * a );
+
+BindGlobal( "FP_LINEAR_PREFER_AMBIENT_DECOMPOSITION",
+  function ( Q, X )
+    local T, C, H;
+
+    if HasPrimitiveIdempotentsOfObject( X ) or
+       ValueOption( "UseQuotientDimensionHeuristic" ) = false then
+        return false;
+    fi;
+    T := UnderlyingCell( X );
+    C := CapCategory( T );
+    # Compare ranks over the same field. Never build two external bases
+    # to decide, or assume a specialised ambient splitting method exists.
+    if not HasRangeCategoryOfHomomorphismStructure( C ) or
+       not HasRangeCategoryOfHomomorphismStructure( Q ) then
+        return false;
+    fi;
+    H := RangeCategoryOfHomomorphismStructure( C );
+    if not IsIdenticalObj( H, RangeCategoryOfHomomorphismStructure( Q ) ) or
+       not IsCategoryOfRows( H ) or
+       not IsFieldForHomalg( CommutativeSemiringOfLinearCategory( H ) ) or
+       not CanCompute( Q, "HomomorphismStructureOnObjects" ) or
+       not CanCompute( C, "HomomorphismStructureOnObjects" ) or
+       not CanCompute( C, "BasisOfExternalHom" ) or
+       not CanCompute( C, "CoefficientsOfMorphism" ) or
+       not ( ( CanCompute( C, "ImageEmbedding" ) and CanCompute( C, "CoastrictionToImage" ) ) or
+             ( CanCompute( C, "KernelEmbedding" ) and CanCompute( C, "KernelLift" ) ) ) then
+        return false;
+    fi;
+    return FP_LINEAR_PREFER_AMBIENT_DIMENSIONS(
+        RankOfObject( HomomorphismStructureOnObjects( T, T ) ),
+        RankOfObject( HomomorphismStructureOnObjects( X, X ) ) );
+end );
+
 # Both operations can reuse a certified family of splittings.
 BindGlobal( "FP_LINEAR_QUOTIENT_DECOMPOSITION",
   function ( Q, X )
@@ -419,6 +457,9 @@ InstallMethod( KrullSchmidtDecomposition,
     local d;
     d := FP_LINEAR_QUOTIENT_DECOMPOSITION( Q, X );
     if d = fail then
+        if FP_LINEAR_PREFER_AMBIENT_DECOMPOSITION( Q, X ) then
+            return KrullSchmidtDecompositionFromAmbientCategory( X );
+        fi;
         TryNextMethod( );
     fi;
     return d;
