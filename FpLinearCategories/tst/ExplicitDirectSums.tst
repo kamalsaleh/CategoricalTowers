@@ -3,6 +3,10 @@ gap> START_TEST( "ExplicitDirectSums.tst" );
 gap> C := CategoryOfRows( HomalgFieldOfRationals( ) );;
 gap> A := AlgebroidFromDataTables( DataTablesOfLinearCategory( C, [ 1 / C, 0 / C ] ) );;
 gap> D := AdditiveClosure( A );; U := AsAdditiveClosureObject( A.X1 );; Z0 := AsAdditiveClosureObject( A.X2 );;
+gap> [ IsKrullSchmidtCategory( D ), CanCompute( D, "KrullSchmidtDecompositionOfObject" ) ];
+[ true, true ]
+gap> KrullSchmidtDecompositionOfObject( D, Z0 );
+[ [ ], [ ] ]
 gap> W := DirectSum( D, [ U, U ] );;
 gap> IsIndecomposable( D, W );
 false
