@@ -3,6 +3,9 @@
 #! @Section Auslander-Reiten theory and extensions
 
 #! @Description
+#!  This delegates to <C>AuslanderReitenTranslateOrFail</C>. Its dual
+#!  <C>InverseAuslanderReitenTranslateOrFail</C> uses an injective
+#!  copresentation and returns <K>fail</K> on injectives.
 #!  Compute $D\operatorname{Tr} M$ without a list of indecomposables.
 #!  For the minimal projective presentation $P_1\xrightarrow{d}P_0\to M$
 #!  take the kernel of $\nu(d)$, where $\nu$ is the Nakayama functor.

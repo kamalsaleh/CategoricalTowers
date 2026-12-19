@@ -10,19 +10,49 @@ BindGlobal( "FC_AR_COVER", function ( C, M )
     return EpimorphismFromProjectiveCoverObject( C, M );
 end );
 
-InstallMethodWithCache( AuslanderReitenTranslate, [ IsPreSheafCategory, IsObjectInPreSheafCategory ],
-  function ( C, M )
-    local A, u, d;
+BindGlobal( "FC_AR_PRESHEAVES", C ->
+    IsPreSheafCategoryOfFpEnrichedCategory( C ) and IsFpAlgebroid( Source( C ) ) and
+    HasIsAdmissibleAlgebroid( Source( C ) ) and IsAdmissibleAlgebroid( Source( C ) ) and
+    HasIsHomFiniteLinearCategory( C ) and IsHomFiniteLinearCategory( C ) and
+    ( IsCategoryOfRows( Target( C ) ) or IsMatrixCategory( Target( C ) ) ) );
 
-    A := Source( C );
-    u := KernelEmbedding( C, FC_AR_COVER( C, M ) );
-    if IsZeroForObjects( C, Source( u ) ) then
+# Use the actual pair of categories, also for non-default presheaf targets.
+AddDerivationToCAP( AuslanderReitenTranslateOrFail,
+    "Take the kernel of the Nakayama image of a minimal projective presentation",
+    [ [ EpimorphismFromProjectiveCoverObject, 2 ], [ KernelEmbedding, 1 ],
+      [ IsZeroForObjects, 1 ], [ PreCompose, 1 ], [ KernelObject, 1 ] ],
+  function ( cat, M )
+    local u, d, D;
+
+    u := KernelEmbedding( cat, EpimorphismFromProjectiveCoverObject( cat, M ) );
+    if IsZeroForObjects( cat, Source( u ) ) then
         return fail;
     fi;
-    d := PreCompose( C, FC_AR_COVER( C, Source( u ) ), u );
-    return KernelObject( C, ApplyFunctor( NakayamaRightAdjoint( A ),
-        ApplyFunctor( IsbellLeftAdjoint( A ), d ) ) );
-end );
+    d := PreCompose( cat, EpimorphismFromProjectiveCoverObject( cat, Source( u ) ), u );
+    D := AssociatedCategoryOfCoPreSheaves( cat );
+    return KernelObject( cat, ApplyFunctor( NakayamaRightAdjoint( D, cat ),
+        ApplyFunctor( IsbellLeftAdjoint( cat, D ), d ) ) );
+end : CategoryFilter := FC_AR_PRESHEAVES );
+
+AddDerivationToCAP( InverseAuslanderReitenTranslateOrFail,
+    "Take the cokernel of the inverse Nakayama image of a minimal injective copresentation",
+    [ [ MonomorphismIntoInjectiveEnvelopeObject, 2 ], [ CokernelProjection, 1 ],
+      [ IsZeroForObjects, 1 ], [ PreCompose, 1 ], [ CokernelObject, 1 ] ],
+  function ( cat, M )
+    local p, d, D;
+
+    p := CokernelProjection( cat, MonomorphismIntoInjectiveEnvelopeObject( cat, M ) );
+    if IsZeroForObjects( cat, Range( p ) ) then
+        return fail;
+    fi;
+    d := PreCompose( cat, p, MonomorphismIntoInjectiveEnvelopeObject( cat, Range( p ) ) );
+    D := AssociatedCategoryOfCoPreSheaves( cat );
+    return CokernelObject( cat, ApplyFunctor( IsbellRightAdjoint( D, cat ),
+        ApplyFunctor( NakayamaLeftAdjoint( cat, D ), d ) ) );
+end : CategoryFilter := FC_AR_PRESHEAVES );
+
+InstallMethod( AuslanderReitenTranslate, [ IsPreSheafCategory, IsObjectInPreSheafCategory ],
+    { C, M } -> AuslanderReitenTranslateOrFail( C, M ) );
 
 # Representatives in Hom(Omega M,N) modulo maps extending to P_0.
 BindGlobal( "FC_AR_EXT_REPRESENTATIVES", function ( C, u, N )
