@@ -74,6 +74,10 @@
 
 @InsertChunk AuslanderReitenA3
 
+@Subsection Certifying completeness by almost split morphisms
+
+@InsertChunk ARCompletenessA3
+
 @Chapter Finite cocompletion of a finitely presented (linear) category
 
 @Section Constructors
