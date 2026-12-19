@@ -190,6 +190,28 @@ InstallMethod( ExtDataOfPeriodicSelfExtension,
         fi;
         return Length( ext );
     end;
-    return rec( differential := PreCompose( C, p, u ), degree_zero := hom,
+    return rec( inclusion := u, projection := p,
+                differential := PreCompose( C, p, u ), degree_zero := hom,
                 positive := ext, dimension := dimension );
+end );
+
+InstallMethod( YonedaProductOfPeriodicExtensions,
+        [ IsRecord, IsMorphismInPreSheafCategory, IsInt, IsMorphismInPreSheafCategory, IsInt ],
+  function ( data, f, m, g, n )
+    local u, p, C, S, i, lift;
+
+    u := data.inclusion;
+    p := data.projection;
+    C := CapCategory( p );
+    S := Range( p );
+    if m < 0 or n < 0 or not ForAll( [ f, g ], a ->
+        IsIdenticalObj( CapCategory( a ), C ) and IsEqualForObjects( C, Source( a ), S )
+        and IsEqualForObjects( C, Range( a ), S ) ) then
+        Error( "expected nonnegative degrees and endomorphisms of the periodic object" );
+    fi;
+    for i in [ 1 .. n ] do
+        lift := Lift( C, PreCompose( C, p, f ), p );
+        f := LiftAlongMonomorphism( C, u, PreCompose( C, u, lift ) );
+    od;
+    return PreCompose( C, f, g );
 end );

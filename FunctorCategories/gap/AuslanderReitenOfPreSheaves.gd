@@ -98,3 +98,16 @@ DeclareOperation( "ExtDataOfPeriodicSelfExtension",
     [ IsPreSheafCategory, IsMorphismInPreSheafCategory, IsMorphismInPreSheafCategory ] );
 
 #! @InsertChunk QuaternionDualNumbers
+
+#! @Description
+#!  Compose periodic Ext representatives in CAP order, first $f$ of
+#!  degree $m$, then $g$ of degree $n$. Lift $f$ through the chosen
+#!  projective epimorphism $n$ times and restrict to the kernel each
+#!  time. The resulting endomorphism represents $g\circ\Omega^n(f)$
+#!  modulo maps extending to the projective in positive degree.
+#! @Arguments data, f, m, g, n
+#! @Returns a representative in degree m+n
+DeclareOperation( "YonedaProductOfPeriodicExtensions",
+    [ IsRecord, IsMorphismInPreSheafCategory, IsInt, IsMorphismInPreSheafCategory, IsInt ] );
+
+#! @InsertChunk QuaternionYoneda
