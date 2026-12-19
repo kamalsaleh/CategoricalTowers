@@ -725,3 +725,33 @@ AddDerivationToCAP( KrullSchmidtDecompositionOfObject,
     return [ List( pairs, s -> s[1] ), List( pairs, s -> s[2] ) ];
 end : CategoryFilter := Q -> IsQuotientCategory( Q ) and HasIsKrullSchmidtCategory( Q ) and IsKrullSchmidtCategory( Q ),
       WeightLoopMultiple := 1 );
+
+# A quotient may kill an unsplittable summand. Handle the zero and
+# identity classes before trying a particular strict lift upstairs.
+AddDerivationToCAP( IdempotentSplittingOrFail,
+    "Try to split a strict lift and descend its two maps",
+    [ [ IdempotentSplittingOrFail, 1, AmbientCategory ],
+      [ CoefficientsOfMorphism, 1, AmbientCategory ],
+      [ LinearCombinationOfMorphisms, 1, AmbientCategory ],
+      [ PreCompose, 1, AmbientCategory ], [ MorphismConstructor, 2 ],
+      [ IsCongruentForMorphisms, 1, AmbientCategory ], [ ObjectConstructor, 1 ],
+      [ IsZeroForMorphisms, 1 ], [ ZeroObject, 1 ], [ ZeroMorphism, 2 ],
+      [ IdentityMorphism, 1 ], [ IsCongruentForMorphisms, 1 ] ],
+  function ( cat, e )
+    local ambient, s, X, Y;
+    X := Source( e );
+    if IsZeroForMorphisms( cat, e ) then
+        Y := ZeroObject( cat );
+        return [ ZeroMorphism( cat, Y, X ), ZeroMorphism( cat, X, Y ) ];
+    elif IsCongruentForMorphisms( cat, e, IdentityMorphism( cat, X ) ) then
+        return [ e, e ];
+    fi;
+    ambient := AmbientCategory( cat );
+    s := IdempotentSplittingOrFail( ambient, FP_LINEAR_LIFT_PROJECTOR( ambient, UnderlyingCell( e ) ) );
+    if s = fail then
+        return fail;
+    fi;
+    Y := ObjectConstructor( cat, Source( s[1] ) );
+    return [ MorphismConstructor( cat, Y, s[1], X ), MorphismConstructor( cat, X, s[2], Y ) ];
+end : CategoryFilter := Q -> IsQuotientCategory( Q ) and FP_LINEAR_HAS_ENDOMORPHISM_FIELD( AmbientCategory( Q ) ),
+      CategoryGetters := rec( ambient := AmbientCategory ) );
