@@ -106,28 +106,6 @@ BindGlobal( "FP_LINEAR_LOCALITY_OF_ENDOMORPHISMS",
     return FP_LINEAR_LOCALITY_WITH_WITNESSES( matrices, FP_LINEAR_ENDOMORPHISM_FIELD( A ) );
 end );
 
-InstallMethod( NontrivialIdempotentOfObject, [ IsCapCategory, IsCapCategoryObject ],
-  function ( A, X )
-    local basis, matrices, p, unit;
-
-    basis := BasisOfExternalHom( A, X, X );
-    if IsEmpty( basis ) then
-        return fail;
-    fi;
-    matrices := FP_LINEAR_RIGHT_MULTIPLICATION_MATRICES( A, basis );
-    p := FP_LINEAR_FIND_PROJECTOR( FP_LINEAR_ENDOMORPHISM_FIELD( A ), matrices, A, X );
-    if IsRecord( p ) then
-        return p.family[1];
-    elif p = fail then
-        return fail;
-    fi;
-    unit := CoefficientsOfMorphism( A, IdentityMorphism( A, X ) );
-    return LinearCombinationOfMorphisms( A, X, unit * p, basis, X );
-end );
-
-InstallMethod( NontrivialIdempotentOfObject, [ IsCapCategoryObject ],
-    X -> NontrivialIdempotentOfObject( CapCategory( X ), X ) );
-
 BindGlobal( "FP_LINEAR_PRIMITIVE_PROJECTORS",
   function ( A, X )
     local F, coordinates, combine, basis, pending, result, e, rows, corner, matrices, p, f, unit, projectors;
@@ -322,6 +300,7 @@ end );
 
 # Expose the categorical dependencies of the algebra routines to CAP.
 CAP_INTERNAL_ADD_REPLACEMENTS_FOR_METHOD_RECORD( rec(
+    FP_LINEAR_RIGHT_MULTIPLICATION_MATRICES := [ [ "PreCompose", 1 ], [ "CoefficientsOfMorphism", 1 ] ],
     FP_LINEAR_LOCALITY_OF_ENDOMORPHISMS := [
         [ "BasisOfExternalHom", 1 ], [ "PreCompose", 1 ], [ "CoefficientsOfMorphism", 1 ] ],
     FP_LINEAR_PRIMITIVE_PROJECTORS := [
@@ -347,6 +326,28 @@ AddDerivationToCAP( IsLocalEndomorphismRing,
         Error( "locality of the endomorphism ring is undecided" );
     fi;
     return result;
+end : CategoryFilter := FP_LINEAR_HAS_ENDOMORPHISM_FIELD );
+
+AddDerivationToCAP( NontrivialIdempotentOfObjectOrFail,
+    "Find a proper projector in the right regular representation",
+    [ [ BasisOfExternalHom, 1 ], [ PreCompose, 1 ], [ CoefficientsOfMorphism, 2 ],
+      [ IdentityMorphism, 1 ], [ LinearCombinationOfMorphisms, 1 ] ],
+  function ( cat, X )
+    local basis, matrices, p, unit;
+
+    basis := BasisOfExternalHom( cat, X, X );
+    if IsEmpty( basis ) then
+        return fail;
+    fi;
+    matrices := FP_LINEAR_RIGHT_MULTIPLICATION_MATRICES( cat, basis );
+    p := FP_LINEAR_FIND_PROJECTOR( FP_LINEAR_ENDOMORPHISM_FIELD( cat ), matrices, cat, X );
+    if IsRecord( p ) then
+        return p.family[1];
+    elif p = fail then
+        return fail;
+    fi;
+    unit := CoefficientsOfMorphism( cat, IdentityMorphism( cat, X ) );
+    return LinearCombinationOfMorphisms( cat, X, unit * p, basis, X );
 end : CategoryFilter := FP_LINEAR_HAS_ENDOMORPHISM_FIELD );
 
 AddDerivationToCAP( PrimitiveIdempotentsOfIdentity,
