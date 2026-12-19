@@ -35,16 +35,6 @@ DeclareAttribute( "IdempotentCompletion", IsCapCategory );
 DeclareAttribute( "EmbeddingFunctorIntoIdempotentCompletion", IsCapCategory );
 
 #! @Description
-#!  Test whether a constructive splitting algorithm is known for all
-#!  idempotents in <A>C</A>, or just those on the optional object <A>X</A>.
-#!  A negative answer is inconclusive. Specialised categories can install
-#!  a method alongside <C>IdempotentSplittingOrFail</C>. The object argument
-#!  must belong to <A>C</A>.
-#! @Arguments C[, X]
-DeclareOperation( "CanSplitIdempotents", [ IsCapCategory ] );
-DeclareOperation( "CanSplitIdempotents", [ IsCapCategory, IsCapCategoryObject ] );
-
-#! @Description
 #!  Extend $F:C\to D$ to the idempotent completion of $C$ by sending
 #!  $(X,e)$ to a chosen splitting of $F(e)$. The range must support
 #!  <C>IdempotentSplittingOrFail</C> and split every image idempotent. This realizes
