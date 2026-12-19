@@ -543,12 +543,12 @@ BindGlobal( "FP_LINEAR_PREFER_AMBIENT_DECOMPOSITION",
     if CanCompute( C, "DimensionOfExternalHom" ) and CanCompute( Q, "DimensionOfExternalHom" ) then
         return FP_LINEAR_PREFER_AMBIENT_DIMENSIONS(
             DimensionOfExternalHom( C, T, T ), DimensionOfExternalHom( Q, X, X ) ) and
-            CanSplitIdempotents( C, T );
+            CanCompute( C, "KrullSchmidtDecompositionOfObject" );
     fi;
     return FP_LINEAR_PREFER_AMBIENT_DIMENSIONS(
         RankOfObject( HomomorphismStructureOnObjects( T, T ) ),
         RankOfObject( HomomorphismStructureOnObjects( X, X ) ) ) and
-        CanSplitIdempotents( C, T );
+        CanCompute( C, "KrullSchmidtDecompositionOfObject" );
 end );
 
 # A cached failure is not a family of retracts.

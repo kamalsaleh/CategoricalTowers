@@ -20,7 +20,7 @@ gap> AddHomomorphismStructureOnObjects( Q, { cat, X, Y } ->
 gap> Finalize( Q );;
 
 gap> T := DirectSum( C, [ u, u ] );; X := T / Q;;
-gap> [ CanCompute( C, "ImageEmbedding" ), CanCompute( C, "KernelEmbedding" ), CanSplitIdempotents( C, T ) ];
+gap> [ CanCompute( C, "ImageEmbedding" ), CanCompute( C, "KernelEmbedding" ), CanCompute( C, "IdempotentSplitting" ) ];
 [ false, false, true ]
 gap> d := KrullSchmidtDecompositionOfObjectOrFail( X );;
 gap> [ FP_LINEAR_HAS_CACHED_DECOMPOSITION( UnderlyingCell( X ) ), Length( d[1] ) ];

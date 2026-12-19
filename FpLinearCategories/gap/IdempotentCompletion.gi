@@ -271,38 +271,6 @@ BindGlobal( "FP_LINEAR_SPLIT_BY_ENTRIES",
              UniversalMorphismIntoDirectSum( D, objects, X, List( parts, s -> s[2] ) ) ];
 end );
 
-BindGlobal( "FP_LINEAR_HAS_ENTRY_SPLITTING",
-    C -> IsAdditiveClosureCategory( C ) and IsFpAlgebroidFromDataTables( UnderlyingCategory( C ) )
-         and IsFieldForHomalg( CommutativeSemiringOfLinearCategory( C ) ) and CanCompute( C, "IsIsomorphism" )
-         and CanCompute( C, "InverseForMorphisms" ) );
-
-InstallMethod( CanSplitIdempotents, [ IsCapCategory ],
-    C -> CanCompute( C, "IdempotentSplitting" ) or
-         ( CanCompute( C, "ImageEmbedding" ) and CanCompute( C, "CoastrictionToImage" ) ) or
-         ( CanCompute( C, "KernelEmbedding" ) and CanCompute( C, "KernelLift" )
-           and CanCompute( C, "SubtractionForMorphisms" ) ) );
-
-InstallMethod( CanSplitIdempotents, [ IsCapCategory, IsCapCategoryObject ],
-    { C, X } -> CanSplitIdempotents( C ) );
-
-InstallMethod( CanSplitIdempotents, [ IsAdditiveClosureCategory, IsAdditiveClosureObject ],
-  function ( D, X )
-    local k;
-
-    if CanSplitIdempotents( D ) then
-        return true;
-    fi;
-    if not FP_LINEAR_HAS_ENTRY_SPLITTING( D ) then
-        return false;
-    fi;
-    k := CommutativeSemiringOfLinearCategory( D );
-    # Over local endomorphism rings a nonzero projector has an
-    # invertible entry. An undecided locality test gives no certificate.
-    return IsHomalgInternalRingRep( k ) and
-        ( IsFinite( k!.ring ) or IsIdenticalObj( k!.ring, Rationals ) ) and
-        ForAll( ObjectList( X ), x -> IsLocalEndomorphismAlgebra( x ) = true );
-end );
-
 InstallMethod( ExtendFunctorFromIdempotentCompletion, [ IsCapFunctor ],
   function ( F )
     local K, D, G, split;
