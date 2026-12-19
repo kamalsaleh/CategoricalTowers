@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-#@local k, A, D, u, v, ideal, Q, T, d, ids, entry
+#@local k, A, D, u, v, ideal, Q, T, d, ids, entry, f, w, s
 gap> LoadPackage( "FpLinearCategories", false );;
 gap> START_TEST( "QuotientDecomposition.tst" );
 
@@ -32,4 +32,14 @@ gap> IsCongruentForMorphisms( Q, Sum( d.idempotents ), IdentityMorphism( T ) )
 true
 gap> KrullSchmidtDecompositionFromAmbientCategory( Q, v / Q ).summands;
 [ ]
+
+# The representative acts by two on a killed summand.
+gap> f := DirectSumFunctorial( D, [ IdentityMorphism( u ), 2 * IdentityMorphism( v ), ZeroMorphism( D, u, u ) ] );;
+gap> T := Source( f ) / Q;;
+gap> w := MorphismConstructor( Q, T, f, T );;
+gap> [ IsIdempotent( f ), IsIdempotent( w ) ];
+[ false, true ]
+gap> s := IdempotentSplitting( Q, w );;
+gap> IsOne( PreCompose( s[1], s[2] ) ) and IsCongruentForMorphisms( Q, PreCompose( s[2], s[1] ), w );
+true
 gap> STOP_TEST( "QuotientDecomposition.tst", 1 );

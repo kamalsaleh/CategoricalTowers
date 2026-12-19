@@ -260,13 +260,15 @@ BindGlobal( "FP_LINEAR_SPLIT_BY_ENTRIES",
         fi;
         i := a;
         p := PreCompose( D, b, pivot );
-        Add( parts, rec( inclusion := i, projection := p ) );
+        Add( parts, [ i, p ] );
         e := e - PreCompose( D, p, i );
     od;
-    objects := List( parts, s -> Source( s.inclusion ) );
-    return rec( summand := DirectSum( D, objects ),
-        inclusion := UniversalMorphismFromDirectSum( D, objects, X, List( parts, s -> s.inclusion ) ),
-        projection := UniversalMorphismIntoDirectSum( D, objects, X, List( parts, s -> s.projection ) ) );
+    if IsEmpty( parts ) then
+        return [ ZeroMorphism( D, ZeroObject( D ), X ), ZeroMorphism( D, X, ZeroObject( D ) ) ];
+    fi;
+    objects := List( parts, s -> Source( s[1] ) );
+    return [ UniversalMorphismFromDirectSum( D, objects, X, List( parts, s -> s[1] ) ),
+             UniversalMorphismIntoDirectSum( D, objects, X, List( parts, s -> s[2] ) ) ];
 end );
 
 BindGlobal( "FP_LINEAR_HAS_ENTRY_SPLITTING",
@@ -336,7 +338,9 @@ InstallMethod( SplittingOfIdempotent, [ IsCapCategory, IsCapCategoryMorphism ],
         i := KernelEmbedding( C, a );
         p := KernelLift( C, a, X, e );
     elif FP_LINEAR_HAS_ENTRY_SPLITTING( C ) then
-        return FP_LINEAR_SPLIT_BY_ENTRIES( C, e );
+        a := FP_LINEAR_SPLIT_BY_ENTRIES( C, e );
+        i := a[1];
+        p := a[2];
     else
         Error( "no splitting available in the given category; use its idempotent completion" );
     fi;
