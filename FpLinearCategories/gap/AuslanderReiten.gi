@@ -133,13 +133,24 @@ end );
 
 InstallMethod( AuslanderReitenTranslate, [ IsAbelianCategory, IsDenseList, IsCapCategoryObject ],
   function ( C, L, X )
-    local sequence;
+    local objects, data, j, W, translate;
 
-    sequence := AlmostSplitSequenceEndingIn( C, L, X );
-    if sequence = fail then
+    objects := Immutable( L );
+    data := FP_LINEAR_AR_DATA( C, objects );
+    j := FP_LINEAR_AR_INDEX( C, data, X );
+    if CanCompute( C, "AuslanderReitenTranslateOrFail" ) then
+        translate := AuslanderReitenTranslateOrFail( C, objects[j] );
+    else
+        W := FP_LINEAR_AR_CATEGORY( C, objects );
+        translate := AuslanderReitenTranslateOrFail( W, AsObjectInWrapperCategory( W, objects[j] ) );
+        if translate <> fail then
+            translate := UnderlyingCell( translate );
+        fi;
+    fi;
+    if translate = fail then
         return fail;
     fi;
-    return Source( sequence[1] );
+    return Source( FP_LINEAR_AR_IDENTIFICATION( C, objects, translate ) );
 end );
 
 InstallMethod( MeshRelations, [ IsAbelianCategory, IsDenseList ],

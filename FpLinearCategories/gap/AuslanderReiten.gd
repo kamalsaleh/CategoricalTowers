@@ -51,6 +51,8 @@ DeclareOperation( "IrreducibleMorphismsStartingIn", [ IsCapCategory, IsDenseList
 DeclareOperation( "AlmostSplitSequenceEndingIn", [ IsCapCategory, IsDenseList, IsCapCategoryObject ] );
 
 #! @Description
+#!  Compute the translate using <C>AuslanderReitenTranslateOrFail</C> in
+#!  the ambient category or the wrapper associated with <A>L</A>.
 #!  Return the representative of $\tau X$ in <A>L</A> for abelian <A>C</A>,
 #!  or <K>fail</K> if <A>X</A> is projective.
 #! @Arguments C, L, X
