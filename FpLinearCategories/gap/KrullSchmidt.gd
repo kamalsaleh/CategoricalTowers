@@ -96,3 +96,16 @@ DeclareOperation( "IsPrimitiveIdempotent", [ IsCapCategory, IsCapCategoryMorphis
 #! @Arguments X, family
 DeclareOperation( "VerifyPrimitiveIdempotents", [ IsCapCategoryObject, IsList ] );
 DeclareOperation( "VerifyPrimitiveIdempotents", [ IsCapCategory, IsCapCategoryObject, IsList ] );
+
+#! @Description
+#!  Decompose the underlying object of <A>X</A> and project the splitting
+#!  maps to its additive quotient. Discard precisely the summands whose
+#!  identities vanish. Every surviving summand has a local endomorphism
+#!  ring, as it is a nonzero quotient of a local ring. Multiplicities are
+#!  retained. This requires a Krull-Schmidt decomposition in the ambient
+#!  category and a test for zero morphisms in the quotient.
+#! @Arguments X
+#! @Returns a record with the same fields as <C>KrullSchmidtDecomposition</C>
+DeclareAttribute( "KrullSchmidtDecompositionFromAmbientCategory", IsQuotientCategoryObject );
+DeclareOperation( "KrullSchmidtDecompositionFromAmbientCategory",
+    [ IsQuotientCategory, IsQuotientCategoryObject ] );
