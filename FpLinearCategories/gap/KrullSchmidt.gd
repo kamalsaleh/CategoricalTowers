@@ -49,6 +49,8 @@ DeclareOperation( "PrimitiveIdempotentsOfObject", [ IsCapCategory, IsCapCategory
 DeclareAttribute( "KrullSchmidtDecomposition", IsCapCategoryObject );
 DeclareOperation( "KrullSchmidtDecomposition", [ IsCapCategory, IsCapCategoryObject ] );
 
+#! @InsertChunk FreydDecomposition
+
 #! @Description
 #!  Return the summands of <C>KrullSchmidtDecomposition( M )</C>
 #!  with multiplicities.
