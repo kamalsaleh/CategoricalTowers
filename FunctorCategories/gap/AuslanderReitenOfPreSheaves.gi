@@ -160,6 +160,43 @@ end : CategoryFilter := FC_AR_PRESHEAVES );
 InstallMethod( AlmostSplitSequenceEndingIn, [ IsPreSheafCategory, IsObjectInPreSheafCategory ],
     { C, M } -> AlmostSplitSequenceEndingInOrFail( C, M ) );
 
+AddDerivationToCAP( MinimalRightAlmostSplitMorphism,
+    "Use the almost split sequence or the radical inclusion of an indecomposable projective",
+    [ [ AlmostSplitSequenceEndingInOrFail, 1 ] ],
+  function ( cat, M )
+    local pair;
+
+    pair := AlmostSplitSequenceEndingInOrFail( cat, M );
+    if pair = fail then
+        return RadicalInclusionOfPreSheaf( cat, M );
+    fi;
+    return pair[2];
+end : CategoryFilter := FC_AR_PRESHEAVES );
+
+AddDerivationToCAP( MinimalLeftAlmostSplitMorphism,
+    "Use the almost split sequence or divide an indecomposable injective by its socle",
+    [ [ AlmostSplitSequenceStartingInOrFail, 1 ], [ IndecomposableProjectiveObjects, 2 ],
+      [ CokernelObject, 2 ], [ BasisOfExternalHom, 2 ], [ CokernelProjection, 2 ] ],
+  function ( cat, M )
+    local pair, P, simple, maps;
+
+    pair := AlmostSplitSequenceStartingInOrFail( cat, M );
+    if pair <> fail then
+        return pair[1];
+    fi;
+
+    # An indecomposable injective has simple essential socle. Any
+    # nonzero map from a projective top into M has exactly this image.
+    for P in IndecomposableProjectiveObjects( cat ) do
+        simple := CokernelObject( cat, RadicalInclusionOfPreSheaf( cat, P ) );
+        maps := BasisOfExternalHom( cat, simple, M );
+        if not IsEmpty( maps ) then
+            return CokernelProjection( cat, maps[1] );
+        fi;
+    od;
+    Error( "the indecomposable injective has no known simple subobject" );
+end : CategoryFilter := FC_AR_PRESHEAVES );
+
 InstallMethod( DimensionOfExtByProjectiveCovers,
         [ IsPreSheafCategory, IsObjectInPreSheafCategory, IsObjectInPreSheafCategory, IsInt ],
   function ( C, M, N, n )

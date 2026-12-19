@@ -25,6 +25,10 @@ DeclareOperation( "AuslanderReitenTranslate", [ IsPreSheafCategory, IsObjectInPr
 #!  This delegates to <C>AlmostSplitSequenceEndingInOrFail</C>. The dual
 #!  <C>AlmostSplitSequenceStartingInOrFail</C> uses the inverse translate.
 #!  Neither direction requires finite representation type.
+#!  At the boundaries <C>MinimalRightAlmostSplitMorphism</C> includes
+#!  the radical of an indecomposable projective and
+#!  <C>MinimalLeftAlmostSplitMorphism</C> projects an indecomposable
+#!  injective onto its quotient by the socle.
 #! @Arguments C, M
 #! @Returns a pair of morphisms or fail
 DeclareOperation( "AlmostSplitSequenceEndingIn", [ IsPreSheafCategory, IsObjectInPreSheafCategory ] );
