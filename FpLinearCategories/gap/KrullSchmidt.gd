@@ -2,14 +2,10 @@
 #! @Chapter Algebroids from data tables
 #! @Section Decomposing objects in linear categories
 
-#! @Description
-#!  Construct one nonzero idempotent distinct from the identity.
-#!  Return <K>fail</K> for zero and local algebras. An undecided
-#!  rational corner raises an error.
-#! @Arguments X
-DeclareOperation( "NontrivialIdempotentOfObject", [ IsCapCategoryObject ] );
-DeclareOperation( "NontrivialIdempotentOfObject", [ IsCapCategory, IsCapCategoryObject ] );
-
+#!  <C>NontrivialIdempotentOfObjectOrFail</C> searches for one
+#!  nonzero proper projector without requiring the full decomposition.
+#!  An undecided rational corner can still raise an error.
+#!
 #!  The CAP operation <C>PrimitiveIdempotentsOfIdentity</C> computes
 #!  pairwise orthogonal primitive endomorphisms of an object
 #!  whose sum is the identity. The zero object gives the empty list.

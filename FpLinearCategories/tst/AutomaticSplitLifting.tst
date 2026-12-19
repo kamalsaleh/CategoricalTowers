@@ -30,7 +30,7 @@ gap> IsBasicAlgebroid( A );
 false
 gap> IsLocalEndomorphismRing( A.X1 );
 false
-gap> IsPrimitiveIdempotentMorphism( NontrivialIdempotentOfObject( A.X1 ) );
+gap> IsPrimitiveIdempotentMorphism( NontrivialIdempotentOfObjectOrFail( A.X1 ) );
 true
 
 # Lift in the presence of a nonzero radical, without supplying blocks.
