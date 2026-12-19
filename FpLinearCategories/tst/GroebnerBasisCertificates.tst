@@ -82,4 +82,29 @@ gap> L := HomalgRingOfIntegers( 5 )[C];; relations := [ 2 * ( L.x * L.y - L.x ),
 gap> cert := EqualityCertificateForMorphisms( L, L.x^2, L.x, relations );;
 gap> VerifyEqualityCertificateForMorphisms( L, L.x^2, L.x, relations, cert );
 true
+
+# Both relations vanish modulo (2,x^2), but y survives.
+gap> L := HomalgRingOfIntegers( )[C];;
+gap> half := MorphismConstructor( L, L.o, Pair( [ 1/2 ], [ IdentityMorphism( C, C.o ) ] ), L.o );;
+gap> bad := rec( terms := [ [ 1, half, 1, L.id_o ], [ -1, half, 2, L.id_o ] ] );;
+gap> VerifyEqualityCertificateForMorphisms( L, L.y, L.y - L.y, [ L.x * L.x + 2 * L.y, L.x * L.x ], bad );
+false
+
+# A length-zero path cannot connect distinct vertices.
+gap> C := PathCategory( FinQuiver( "q(u,v)[]" ) );; L := HomalgFieldOfRationals( )[C];;
+gap> p := MorphismConstructor( C, C.u, Pair( 0, [] ), C.v );;
+gap> q := MorphismConstructor( C, C.v, Pair( 0, [] ), C.u );;
+gap> make_bad := function( p, q )
+>     local a, b;
+>     a := MorphismConstructor( L, L.u, Pair( [ 1 ], [ p ] ), L.v );
+>     b := MorphismConstructor( L, L.v, Pair( [ 1 ], [ q ] ), L.u );
+>     return rec( terms := [ [ 1, a, 1, b ] ] );
+> end;;
+gap> z := ZeroMorphism( L, L.u, L.u );;
+gap> VerifyEqualityCertificateForMorphisms( L, L.id_u, z, [ L.id_v ], make_bad( p, q ) );
+false
+
+# Valid paths must agree with the endpoints of their linear combination.
+gap> VerifyEqualityCertificateForMorphisms( L, L.id_u, z, [ L.id_v ], make_bad( IdentityMorphism( C, C.u ), IdentityMorphism( C, C.v ) ) );
+false
 gap> STOP_TEST( "GroebnerBasisCertificates.tst", 1 );

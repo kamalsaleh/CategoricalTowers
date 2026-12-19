@@ -320,7 +320,30 @@ end );
 InstallMethod( VerifyEqualityCertificateForMorphisms,
         [ IsLinearClosure, IsLinearClosureMorphism, IsLinearClosureMorphism, IsDenseList, IsRecord ],
   function ( kC, f, g, relations, certificate )
-    local sum, t, relation;
+    local sum, t, relation, C, valid_context;
+
+    # A linear closure can store a path whose endpoints disagree with
+    # those of the enclosing morphism. Check the path before composing.
+    C := UnderlyingCategory( kC );
+    valid_context := function ( h )
+        local s, r;
+
+        if not IsIdenticalObj( CapCategory( h ), kC ) or not IsWellDefinedForMorphisms( kC, h ) then
+            return false;
+        fi;
+        s := ObjectDatum( kC, Source( h ) );
+        r := ObjectDatum( kC, Target( h ) );
+        return ForAll( SupportMorphisms( h ), p ->
+            IsCapCategoryMorphism( p ) and IsIdenticalObj( CapCategory( p ), C ) and
+            IsEqualForObjects( C, Source( p ), s ) and IsEqualForObjects( C, Target( p ), r ) and
+            ( not IsPathCategory( C ) or
+              ( MorphismLength( p ) = Length( MorphismIndices( p ) ) and
+                ( MorphismLength( p ) > 0 or IsEqualForObjects( C, s, r ) ) and
+                ForAll( MorphismIndices( p ), i -> IsPosInt( i ) and
+                    i <= NumberOfMorphisms( UnderlyingQuiver( C ) ) ) ) ) and
+            IsWellDefinedForMorphisms( C, p ) );
+    end;
+
     if not IsEqualForObjects( kC, Source( f ), Source( g ) ) or
        not IsEqualForObjects( kC, Target( f ), Target( g ) ) or
        not IsBound( certificate.terms ) or not IsDenseList( certificate.terms ) then
@@ -335,8 +358,7 @@ InstallMethod( VerifyEqualityCertificateForMorphisms,
             return false;
         fi;
         relation := relations[t[3]];
-        if not IsIdenticalObj( CapCategory( t[2] ), kC ) or
-           not IsIdenticalObj( CapCategory( t[4] ), kC ) or
+        if not valid_context( t[2] ) or not valid_context( t[4] ) or
            not IsEqualForObjects( kC, Source( t[2] ), Source( f ) ) or
            not IsEqualForObjects( kC, Target( t[2] ), Source( relation ) ) or
            not IsEqualForObjects( kC, Source( t[4] ), Target( relation ) ) or
