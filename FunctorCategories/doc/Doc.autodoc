@@ -78,6 +78,10 @@
 
 @InsertChunk FiniteRepresentationType
 
+@Subsection The Auslander algebra from certified generators
+
+@InsertChunk IntrinsicAuslanderAlgebra
+
 @Subsection Certifying completeness by almost split morphisms
 
 @InsertChunk ARCompletenessA3

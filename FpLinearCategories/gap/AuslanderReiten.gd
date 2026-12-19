@@ -2,9 +2,26 @@
 #! @Chapter Algebroids from data tables
 #! @Section Auslander-Reiten theory in finite type
 
+DeclareOperation( "FP_LINEAR_AR_TABLES", [ IsCapCategory, IsDenseList ] );
 DeclareOperation( "FP_LINEAR_AR_DATA", [ IsCapCategory, IsDenseList ] );
 DeclareOperation( "FP_LINEAR_AR_CATEGORY", [ IsCapCategory, IsDenseList ] );
 DeclareOperation( "FP_LINEAR_AR_SEQUENCE", [ IsCapCategory, IsDenseList, IsPosInt ] );
+
+#! @Description
+#!  Return the many-object Auslander algebra of a Hom-finite
+#!  linear Krull-Schmidt category <A>C</A> over a field. This requires
+#!  <C>CertifiedAdditiveGenerators</C> and <C>DataTablesOfLinearCategory</C>.
+#!  For the certified representatives $X_i$ the block from $i$ to $j$
+#!  is $\mathrm{Hom}_C(X_i,X_j)$. Multiplication is in diagram order.
+#!  With the usual right-to-left endomorphism multiplication the category
+#!  algebra is $\mathrm{End}_C(\bigoplus_i X_i)^{\mathrm{op}}$.
+#!  For split residue fields apply <C>GabrielQuiver</C> to the result
+#!  and <C>SetOfDefiningLinearRelationsOfLinearCategory</C> to its
+#!  <C>MinimalPresentationOfAlgebroid</C>. The arrows are minimal.
+#!  The defining relations may be redundant.
+#! @Arguments C
+#! @Returns an algebroid from data tables
+DeclareAttribute( "AuslanderAlgebra", IsCapCategory );
 
 #! @Description
 #!  Return the underlying Auslander-Reiten quiver of a Hom-finite

@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
 # Use an immutable snapshot of the ordered list as the cache key.
-InstallMethodWithCache( FP_LINEAR_AR_DATA, [ IsCapCategory, IsDenseList ],
+InstallMethodWithCache( FP_LINEAR_AR_TABLES, [ IsCapCategory, IsDenseList ],
   function ( C, L )
-    local tables, B, Q, maps;
+    local tables, B;
 
     tables := DataTablesOfLinearCategory( C, L );
     B := AlgebroidFromDataTables( tables : FinalizeCategory := false );
@@ -21,13 +21,25 @@ InstallMethodWithCache( FP_LINEAR_AR_DATA, [ IsCapCategory, IsDenseList ],
         end );
     fi;
     Finalize( B );
+    return rec( algebra := B, coordinates := tables[8] );
+end );
+
+InstallMethod( AuslanderAlgebra, [ IsCapCategory ],
+    C -> FP_LINEAR_AR_TABLES( C, Immutable( CertifiedAdditiveGenerators( C ) ) ).algebra );
+
+InstallMethodWithCache( FP_LINEAR_AR_DATA, [ IsCapCategory, IsDenseList ],
+  function ( C, L )
+    local data, B, Q, maps;
+
+    data := FP_LINEAR_AR_TABLES( C, L );
+    B := data.algebra;
     if not IsSplitBasicAlgebroid( B ) then
         Error( "expected pairwise non-isomorphic nonzero indecomposables with split residue fields" );
     fi;
     Q := GabrielQuiver( B );
     maps := List( MinimalSetOfGeneratingMorphisms( B ), a ->
-        tables[8].embedding_on_morphisms( L[ObjectIndex( Source( a ) )], a, L[ObjectIndex( Range( a ) )] ) );
-    return rec( algebra := B, quiver := Q, maps := maps, coordinates := tables[8] );
+        data.coordinates.embedding_on_morphisms( L[ObjectIndex( Source( a ) )], a, L[ObjectIndex( Range( a ) )] ) );
+    return rec( algebra := B, quiver := Q, maps := maps, coordinates := data.coordinates );
 end );
 
 BindGlobal( "FP_LINEAR_AR_INDEX", function ( C, data, X )
