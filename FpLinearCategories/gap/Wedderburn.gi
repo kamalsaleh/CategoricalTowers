@@ -131,3 +131,17 @@ end );
 
 InstallMethod( PrimitiveIdempotentsFromSplitQuotient, [ IsCapCategoryObject ],
     X -> PrimitiveIdempotentsFromSplitQuotient( CapCategory( X ), X ) );
+
+InstallMethod( SchurIndexOfSimpleComponent, [ IsRecord ],
+  function ( component )
+    if component.degree = 1 then
+        return 1;
+    elif component.degree = 2 and Dimension( component.center ) = 1 then
+        if FP_LINEAR_IS_RATIONAL_QUATERNION_DIVISION_ALGEBRA(
+                component.algebra, component.central_idempotent ) then
+            return 2;
+        fi;
+        return 1;
+    fi;
+    return fail;
+end );
