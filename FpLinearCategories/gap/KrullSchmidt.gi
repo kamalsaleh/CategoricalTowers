@@ -213,47 +213,93 @@ end );
 # The first dependence among positive powers gives f^s (1-u) = 0
 # with u in (f). Thus u^n acts as the identity on (f^s) and belongs
 # to (f^s) for n >= s. This avoids solving in the full endomorphism ring.
+# A zero exponent signals a finished projector. Otherwise retain the
+# last power, its exponent and the dimension for the two-sided solve.
+BindGlobal( "FP_LINEAR_FITTING_PROBE", function ( cat, f, bound )
+    local h, powers, state, r, row, d, coeffs, s, weights, u, n;
+
+    h := PreCompose( cat, f, f );
+    if IsCongruentForMorphisms( cat, h, f ) then
+        return [ f, 0, 0 ];
+    fi;
+
+    powers := [ f ];
+    state := [ [], [], [] ];
+    row := CoefficientsOfMorphism( cat, f );
+    FP_LINEAR_EXTEND_POWER_BASIS( state, row );
+    d := Length( row );
+    for r in [ 1 .. d ] do
+        row := CoefficientsOfMorphism( cat, h );
+        coeffs := FP_LINEAR_EXTEND_POWER_BASIS( state, row );
+        if coeffs <> fail then
+            break;
+        fi;
+        if r+1 >= bound then
+            return [ h, r+1, d ];
+        fi;
+        Add( powers, h );
+        h := PreCompose( cat, h, f );
+    od;
+
+    s := PositionProperty( coeffs, c -> not IsZero( c ) );
+    if s = fail then
+        return [ h, 0, 0 ];
+    fi;
+
+    weights := Concatenation( List( [ s+1 .. r ], j -> -coeffs[j] / coeffs[s] ),
+                              [ One( coeffs[s] ) / coeffs[s] ] );
+    u := LinearCombinationOfMorphisms( cat, Source( f ), weights, powers{[ 1 .. r+1-s ]}, Source( f ) );
+    n := 1;
+    while n < s do
+        u := PreCompose( cat, u, u );
+        n := 2*n;
+    od;
+
+    return [ u, 0, 0 ];
+end );
+
+# Reuse the last tested power rather than starting again at f.
+BindGlobal( "FP_LINEAR_ADAPTIVE_FITTING", function ( cat, f, bound )
+    local probe, g, n, b;
+
+    probe := FP_LINEAR_FITTING_PROBE( cat, f, bound );
+    g := probe[1];
+    n := probe[2];
+    if n = 0 then
+        return g;
+    fi;
+    while n < probe[3] do
+        g := PreCompose( cat, g, g );
+        n := 2*n;
+    od;
+    b := SolveLinearSystemInAbCategory( cat,
+        [ [ PreCompose( cat, g, g ) ] ], [ [ g ] ], [ g ] )[1];
+    return PreCompose( cat, PreCompose( cat, g, b ), g );
+end );
+
+CAP_INTERNAL_ADD_REPLACEMENTS_FOR_METHOD_RECORD( rec(
+    FP_LINEAR_FITTING_PROBE := [ [ "PreCompose", 5 ], [ "IsCongruentForMorphisms", 1 ],
+        [ "CoefficientsOfMorphism", 3 ], [ "LinearCombinationOfMorphisms", 1 ] ],
+    FP_LINEAR_ADAPTIVE_FITTING := [ [ "PreCompose", 9 ], [ "IsCongruentForMorphisms", 1 ],
+        [ "CoefficientsOfMorphism", 3 ], [ "LinearCombinationOfMorphisms", 1 ],
+        [ "SolveLinearSystemInAbCategory", 1 ] ],
+) );
+
 AddDerivationToCAP( FittingIdempotent,
     "Compute the Fitting idempotent from coordinates of positive powers",
     [ [ PreCompose, 5 ], [ IsCongruentForMorphisms, 1 ],
       [ CoefficientsOfMorphism, 3 ], [ LinearCombinationOfMorphisms, 1 ] ],
     function ( cat, f )
-        local h, powers, state, r, row, coeffs, s, weights, u, n;
+        return FP_LINEAR_FITTING_PROBE( cat, f, infinity )[1];
+    end : CategoryFilter := FP_LINEAR_HAS_INTERNAL_ENDOMORPHISM_FIELD );
 
-        h := PreCompose( cat, f, f );
-        if IsCongruentForMorphisms( cat, h, f ) then
-            return f;
-        fi;
-
-        powers := [ f ];
-        state := [ [], [], [] ];
-        row := CoefficientsOfMorphism( cat, f );
-        FP_LINEAR_EXTEND_POWER_BASIS( state, row );
-        for r in [ 1 .. Length( row ) ] do
-            row := CoefficientsOfMorphism( cat, h );
-            coeffs := FP_LINEAR_EXTEND_POWER_BASIS( state, row );
-            if coeffs <> fail then
-                break;
-            fi;
-            Add( powers, h );
-            h := PreCompose( cat, h, f );
-        od;
-
-        s := PositionProperty( coeffs, c -> not IsZero( c ) );
-        if s = fail then
-            return h;
-        fi;
-
-        weights := Concatenation( List( [ s+1 .. r ], j -> -coeffs[j] / coeffs[s] ),
-                                  [ One( coeffs[s] ) / coeffs[s] ] );
-        u := LinearCombinationOfMorphisms( cat, Source( f ), weights, powers{[ 1 .. r+1-s ]}, Source( f ) );
-        n := 1;
-        while n < s do
-            u := PreCompose( cat, u, u );
-            n := 2*n;
-        od;
-
-        return u;
+AddDerivationToCAP( FittingIdempotent,
+    "Test short power relations before solving a two-sided equation",
+    [ [ PreCompose, 9 ], [ IsCongruentForMorphisms, 1 ],
+      [ CoefficientsOfMorphism, 3 ], [ LinearCombinationOfMorphisms, 1 ],
+      [ SolveLinearSystemInAbCategory, 1 ] ],
+    function ( cat, f )
+        return FP_LINEAR_ADAPTIVE_FITTING( cat, f, 4 );
     end : CategoryFilter := FP_LINEAR_HAS_INTERNAL_ENDOMORPHISM_FIELD );
 
 BindGlobal( "FP_LINEAR_HAS_ENDOMORPHISM_FIELD", function ( C )
