@@ -314,38 +314,6 @@ InstallMethod( ExtendFunctorToIdempotentCompletions, [ IsCapFunctor ],
     return G;
 end );
 
-# In the algebra k[f], the descending chain of ideals (f^n) stabilizes
-# by d = dim End(X). Solve f^(2d) b = f^d in k[f]. Then e = f^d b
-# satisfies e^2 = e. In the quotient w^d = w^(2d) = w, hence [e] = w.
-BindGlobal( "FP_LINEAR_LIFT_PROJECTOR",
-  function ( C, f )
-    local X, k, coordinates, d, powers, i, coeffs, e;
-    X := Source( f );
-    if IsCongruentForMorphisms( C, PreCompose( C, f, f ), f ) then
-        return f;
-    fi;
-    k := CommutativeSemiringOfLinearCategory( C );
-    if not IsHomalgInternalRingRep( k ) or not IsFieldForHomalg( k ) then
-        Error( "strictification requires an internal coefficient field" );
-    fi;
-    coordinates := g -> CoefficientsOfMorphism( C, g );
-    d := Length( coordinates( f ) );
-    powers := [ f ];
-    for i in [ 2 .. 3*d - 1 ] do
-        Add( powers, PreCompose( C, powers[i-1], f ) );
-    od;
-    coeffs := SolutionMat( List( powers{[ 2*d .. 3*d - 1 ]}, coordinates ),
-                          coordinates( powers[d] ) );
-    if coeffs = fail then
-        Error( "failed to express the stabilized power" );
-    fi;
-    e := LinearCombinationOfMorphisms( C, X, coeffs, powers{[ d .. 2*d - 1 ]}, X );
-    if not IsCongruentForMorphisms( C, PreCompose( C, e, e ), e ) then
-        Error( "strict idempotent failed verification" );
-    fi;
-    return e;
-end );
-
 InstallMethod( StrictifyIdempotent, [ IsQuotientCategoryMorphism ],
   function ( w )
     local Q, C, f, X, e;
