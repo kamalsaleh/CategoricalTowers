@@ -55,8 +55,8 @@ DeclareOperation( "DimensionOfExtByProjectiveCovers",
 
 #! @Description
 #!  Starting from the indecomposable injectives, repeatedly take
-#!  indecomposable summands of the middle terms of almost split
-#!  sequences. For projectives use their radicals instead.
+#!  indecomposable summands of the source of <C>MinimalRightAlmostSplitMorphism</C>.
+#!  For projectives this source is their radical.
 #!  <P/>
 #!  Why does termination certify completeness? In the category of
 #!  finite-dimensional presheaves, every indecomposable admits a nonzero

@@ -250,11 +250,7 @@ BindGlobal( "FC_AR_DISCOVER", function ( C, limit )
             return fail;
         fi;
         M := known.objects[cursor];
-        if AuslanderReitenTranslate( C, M ) = fail then
-            middle := Source( RadicalInclusionOfPreSheaf( C, M ) );
-        else
-            middle := Source( AlmostSplitSequenceEndingIn( C, M )[2] );
-        fi;
+        middle := Source( MinimalRightAlmostSplitMorphism( C, M ) );
         if not IsZeroForObjects( C, middle ) then
             known := Iterated( Concatenation( [ known ], IndecomposableSummandsOfObject( middle ) ), insert );
         fi;
