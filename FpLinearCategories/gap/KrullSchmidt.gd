@@ -35,7 +35,9 @@ DeclareAttribute( "PrimitiveIdempotentsOfObject", IsCapCategoryObject );
 DeclareOperation( "PrimitiveIdempotentsOfObject", [ IsCapCategory, IsCapCategoryObject ] );
 
 #! @Description
-#!  Split the primitive idempotents of <A>M</A> using images or kernels
+#!  For additive quotients without Hom bases or coordinates, use
+#!  <C>KrullSchmidtDecompositionFromAmbientCategory</C>. Otherwise
+#!  split the primitive idempotents of <A>M</A> using images or kernels
 #!  of complementary idempotents. The record contains parallel lists
 #!  <C>summands</C>, <C>embeddings</C>, <C>projections</C> and
 #!  <C>idempotents</C>. For each index, the embedding followed by

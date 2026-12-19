@@ -393,3 +393,38 @@ InstallMethod( KrullSchmidtDecompositionFromAmbientCategory,
         projections := ListN( summands, d.projections{keep},
             { Y, p } -> MorphismConstructor( Q, X, p, Y ) ) );
 end );
+
+# Use the smaller quotient endomorphism algebra when it has coordinates.
+# Otherwise both operations share one cached ambient decomposition.
+BindGlobal( "FP_LINEAR_QUOTIENT_DECOMPOSITION",
+  function ( Q, X )
+    if not IsIdenticalObj( Q, CapCategory( X ) ) then
+        Error( "the object must belong to the supplied quotient category" );
+    fi;
+    if CanCompute( Q, "BasisOfExternalHom" ) and CanCompute( Q, "CoefficientsOfMorphism" ) then
+        return fail;
+    fi;
+    return KrullSchmidtDecompositionFromAmbientCategory( X );
+end );
+
+InstallMethod( KrullSchmidtDecomposition,
+    [ IsQuotientCategory and IsAdditiveCategory, IsQuotientCategoryObject ],
+  function ( Q, X )
+    local d;
+    d := FP_LINEAR_QUOTIENT_DECOMPOSITION( Q, X );
+    if d = fail then
+        TryNextMethod( );
+    fi;
+    return d;
+end );
+
+InstallMethod( PrimitiveIdempotentsOfObject,
+    [ IsQuotientCategory and IsAdditiveCategory, IsQuotientCategoryObject ],
+  function ( Q, X )
+    local d;
+    d := FP_LINEAR_QUOTIENT_DECOMPOSITION( Q, X );
+    if d = fail then
+        TryNextMethod( );
+    fi;
+    return d.idempotents;
+end );
