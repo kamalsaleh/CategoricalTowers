@@ -38,7 +38,7 @@ gap> [ S.degree, SchurIndexOfSimpleComponent( S ), QuaternionMatrixUnitsOfSimple
 [ 4, 1, fail ]
 
 # Pull the diagonal units back to the original CAP object.
-gap> es := PrimitiveIdempotentsFromWedderburnDecomposition( A.X1 );;
+gap> es := FP_LINEAR_WEDDERBURN_PROJECTORS_OR_FAIL( A, A.X1 );;
 gap> Length( es ) = 2 and IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( A.X1, es );
 true
 gap> images := List( es, e -> Sum( ListN( CoefficientsList( e ), ms, { c, m } -> c*m ) ) );;

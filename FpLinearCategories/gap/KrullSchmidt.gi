@@ -25,7 +25,7 @@ BindGlobal( "FP_LINEAR_FIND_PROJECTOR",
     # quotient of End(X). Its verified family replaces all partial
     # corner splittings, even if the current corner is proper.
     if IsIdenticalObj( F, Rationals ) then
-        es := PrimitiveIdempotentsFromWedderburnDecomposition( A, X );
+        es := FP_LINEAR_WEDDERBURN_PROJECTORS_OR_FAIL( A, X );
         if es <> fail and Length( es ) > 1 then
             return rec( family := es );
         fi;
