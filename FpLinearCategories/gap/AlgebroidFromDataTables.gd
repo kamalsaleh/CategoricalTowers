@@ -253,6 +253,9 @@ DeclareOperation( "DataTablesOfLinearCategory", [ IsCapCategory ] );
 #! @Returns a list of eight entries
 DeclareOperation( "DataTablesOfLinearCategory", [ IsCapCategory, IsDenseList ] );
 
+# Internal dispatch for tabulating products in the chosen bases.
+DeclareOperation( "FP_LINEAR_TABLES_FOR_HOMS", [ IsCapCategory, IsDenseList, IsFunction ] );
+
 ####################################
 #
 #! @Section Attributes
