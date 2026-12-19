@@ -221,49 +221,11 @@ InstallMethod( DimensionOfExtByProjectiveCovers,
     return Length( FC_AR_EXT_REPRESENTATIVES( C, u, N ) );
 end );
 
-# A finite predecessor-closed set containing the injectives is complete.
-# Otherwise a nonzero map from an omitted indecomposable to an injective
-# factors through arbitrarily long radical paths inside that finite set.
-BindGlobal( "FC_AR_DISCOVER", function ( C, limit )
-    local dimension, insert, known, cursor, M, middle;
-
-    if not CanCompute( C, "IndecomposableInjectiveObjects" ) then
-        Error( "check admissibility before constructing the presheaf category" );
-    fi;
-    dimension := X -> List( SetOfObjects( Source( C ) ), a -> RankOfObject( X( a ) ) );
-    insert := function ( state, X )
-        local dims, same;
-        dims := dimension( X );
-        same := Positions( state.dimensions, dims );
-        # Isomorphic indecomposables have an isomorphism in any Hom-basis.
-        if ForAny( same, i -> ForAny( BasisOfExternalHom( C, X, state.objects[i] ), IsIsomorphism ) ) then
-            return state;
-        fi;
-        return rec( objects := Concatenation( state.objects, [ X ] ),
-                    dimensions := Concatenation( state.dimensions, [ dims ] ) );
-    end;
-    known := rec( objects := [], dimensions := [] );
-    known := Iterated( Concatenation( [ known ], IndecomposableInjectiveObjects( C ) ), insert );
-    cursor := 1;
-    while cursor <= Length( known.objects ) do
-        if Length( known.objects ) > limit then
-            return fail;
-        fi;
-        M := known.objects[cursor];
-        middle := Source( MinimalRightAlmostSplitMorphism( C, M ) );
-        if not IsZeroForObjects( C, middle ) then
-            known := Iterated( Concatenation( [ known ], IndecomposableSummandsOfObject( middle ) ), insert );
-        fi;
-        cursor := cursor + 1;
-    od;
-    return known.objects;
-end );
-
 InstallMethod( IndecomposableObjectsByAuslanderReiten, [ IsPreSheafCategory, IsPosInt ],
-    { C, limit } -> FC_AR_DISCOVER( C, limit ) );
+    { C, limit } -> IndecomposablesFromInjectivesOrFail( C, limit ) );
 
 InstallMethod( IndecomposableObjectsByAuslanderReiten, [ IsPreSheafCategory ],
-    C -> FC_AR_DISCOVER( C, infinity ) );
+    C -> IndecomposablesFromInjectivesOrFail( C, infinity ) );
 
 InstallMethod( AuslanderReitenQuiver, [ IsPreSheafCategory ],
     C -> AuslanderReitenQuiver( C, IndecomposableObjectsByAuslanderReiten( C ) ) );

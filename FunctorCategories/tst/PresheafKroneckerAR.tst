@@ -25,4 +25,8 @@ gap> ForAll( pairs, s -> iso( Source( s[1] ) ) and iso( Range( s[2] ) ) and
 >     IsEpimorphism( s[2] ) and not IsSplitEpimorphism( s[2] ) and
 >     IsIsomorphism( KernelLift( C, s[2], s[1] ) ) );
 true
+
+# A bounded search cannot exhaust the preinjective or preprojective component.
+gap> [ IndecomposablesFromInjectivesOrFail( C, 3 ), IndecomposablesFromProjectivesOrFail( C, 3 ) ];
+[ fail, fail ]
 gap> STOP_TEST( "PresheafKroneckerAR", 1 );

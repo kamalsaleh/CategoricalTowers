@@ -71,9 +71,10 @@ DeclareOperation( "DimensionOfExtByProjectiveCovers",
 #!  of the direct sum of the listed objects is nilpotent, so every such
 #!  map must be zero. This contradicts the map to an injective.
 #!  <P/>
-#!  Isomorphism classes are compared using Hom-bases after filtering by
-#!  dimension vector. The computation requires split indecomposables
-#!  and the field support of the Krull-Schmidt implementation.
+#!  This delegates to <C>IndecomposablesFromInjectivesOrFail</C>.
+#!  For the dual traversal use <C>IndecomposablesFromProjectivesOrFail</C>.
+#!  The computation requires constructive Krull-Schmidt decomposition
+#!  and isomorphism tests for morphisms in external Hom bases.
 #!  The unbounded form assumes finite representation type and may run
 #!  forever otherwise. With a positive integer bound, return <K>fail</K>
 #!  if the number of discovered classes exceeds it. This does not decide

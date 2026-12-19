@@ -14,6 +14,9 @@ gap> dimvec := X -> List( [ A.u, A.v, A.w, A.z ], a -> RankOfObject( X( a ) ) );
 gap> thin := Filtered( Tuples( [ 0, 1 ], 4 ), d -> d[2] = 1 or Sum( d ) = 1 );;
 gap> SortedList( List( L, dimvec ) ) = Set( Concatenation( thin, [ [ 1, 2, 1, 1 ] ] ) );
 true
+gap> R := IndecomposablesFromProjectivesOrFail( C, 12 );;
+gap> SortedList( List( R, dimvec ) ) = SortedList( List( L, dimvec ) );
+true
 gap> Q := AuslanderReitenQuiver( C, L );;
 gap> [ NumberOfObjects( Q ), NumberOfMorphisms( Q ) ];
 [ 12, 15 ]
