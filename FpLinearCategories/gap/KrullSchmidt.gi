@@ -369,3 +369,27 @@ end );
 
 InstallMethod( VerifyPrimitiveIdempotents, [ IsCapCategoryObject, IsList ],
     { X, family } -> VerifyPrimitiveIdempotents( CapCategory( X ), X, family ) );
+
+InstallMethod( KrullSchmidtDecompositionFromAmbientCategory, [ IsQuotientCategoryObject ],
+    X -> KrullSchmidtDecompositionFromAmbientCategory( CapCategory( X ), X ) );
+
+InstallMethod( KrullSchmidtDecompositionFromAmbientCategory,
+    [ IsQuotientCategory and IsAdditiveCategory, IsQuotientCategoryObject ],
+  function ( Q, X )
+    local d, projectors, keep, summands;
+
+    if not IsIdenticalObj( Q, CapCategory( X ) ) then
+        Error( "the object must belong to the supplied quotient category" );
+    fi;
+    d := KrullSchmidtDecomposition( UnderlyingCell( X ) );
+    # A retract vanishes exactly when its projector vanishes. Keep the
+    # original positions, even for repeated isomorphic summands.
+    projectors := List( d.idempotents, e -> MorphismConstructor( Q, X, e, X ) );
+    keep := PositionsProperty( projectors, e -> not IsZeroForMorphisms( Q, e ) );
+    summands := List( d.summands{keep}, Y -> ObjectConstructor( Q, Y ) );
+    return rec( summands := summands, idempotents := projectors{keep},
+        embeddings := ListN( summands, d.embeddings{keep},
+            { Y, i } -> MorphismConstructor( Q, Y, i, X ) ),
+        projections := ListN( summands, d.projections{keep},
+            { Y, p } -> MorphismConstructor( Q, X, p, Y ) ) );
+end );
