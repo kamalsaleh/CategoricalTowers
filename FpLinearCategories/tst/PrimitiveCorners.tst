@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 gap> LoadPackage( "FpLinearCategories", false );;
 gap> START_TEST( "PrimitiveCorners.tst" );
+gap> IsBoundGlobal( "IsPrimitiveIdempotent" );
+false
 
 gap> k := HomalgFieldOfRationals( );;
 gap> C := CategoryOfRows( k );;
@@ -12,7 +14,7 @@ true
 # Orthogonality and completeness alone do not prove primitivity.
 gap> VerifyPrimitiveIdempotents( V, [ es[1] + es[2], es[3] ] );
 false
-gap> List( [ es[1], 2*es[1], IdentityMorphism( V ), ZeroMorphism( V, V ) ], IsPrimitiveIdempotent );
+gap> List( [ es[1], 2*es[1], IdentityMorphism( V ), ZeroMorphism( V, V ) ], IsPrimitiveIdempotentMorphism );
 [ true, false, false, false ]
 gap> List( [ [], [ es[1] ], [ IdentityMorphism( 1 / C ) ], [ fail ] ],
 >     family -> VerifyPrimitiveIdempotents( V, family ) );

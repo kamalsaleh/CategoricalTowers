@@ -25,7 +25,7 @@ gap> tables := FP_LINEAR_TABLES_FROM_BASES( k, [ [ hom ] ],
 gap> A := AlgebroidFromDataTables( tables );;
 gap> IsBasicAlgebroid( A );
 false
-gap> IsLocalEndomorphismAlgebra( A.X1 );
+gap> IsLocalEndomorphismRing( A.X1 );
 false
 gap> es := PrimitiveIdempotentsOfObject( A.X1 );;
 gap> images := List( es, e -> Sum( ListN( CoefficientsList( e ), ms, { c, m } -> c*m ) ) );;
