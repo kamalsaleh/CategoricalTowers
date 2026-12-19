@@ -137,3 +137,19 @@ InstallMethod( MoritaEquivalenceOfPreSheaves, [ IsFpAlgebroidFromDataTables ],
                 inverse_on_forward_hom := inverse( data.forward, data.backward, data.unit, false ),
                 inverse_on_backward_hom := inverse( data.backward, data.forward, data.counit, true ) );
 end );
+
+InstallMethod( MoritaEquivalenceOfPreSheavesByCochains, [ IsFpAlgebroidFromDataTables ],
+  function ( A )
+    local mor, functor, transformation;
+
+    if not IsBoundGlobal( "ExtendFunctorToHomotopyCategoriesByCochains" ) or
+       not IsBoundGlobal( "ExtendNaturalTransformationToHomotopyCategoriesByCochains" ) then
+        Error( "load HomotopyCategories to extend the Morita equivalence" );
+    fi;
+    # Resolve the optional operations only after the package is loaded.
+    functor := ValueGlobal( "ExtendFunctorToHomotopyCategoriesByCochains" );
+    transformation := ValueGlobal( "ExtendNaturalTransformationToHomotopyCategoriesByCochains" );
+    mor := MoritaEquivalenceOfPreSheaves( A );
+    return rec( forward := functor( mor.forward ), backward := functor( mor.backward ),
+                unit := transformation( mor.unit ), counit := transformation( mor.counit ) );
+end );
