@@ -35,6 +35,16 @@ DeclareAttribute( "IdempotentCompletion", IsCapCategory );
 DeclareAttribute( "EmbeddingFunctorIntoIdempotentCompletion", IsCapCategory );
 
 #! @Description
+#!  Test whether a constructive splitting algorithm is known for all
+#!  idempotents in <A>C</A>, or just those on the optional object <A>X</A>.
+#!  A negative answer is inconclusive. Specialised categories can install
+#!  a method alongside <C>SplittingOfIdempotent</C>. The object argument
+#!  must belong to <A>C</A>.
+#! @Arguments C[, X]
+DeclareOperation( "CanSplitIdempotents", [ IsCapCategory ] );
+DeclareOperation( "CanSplitIdempotents", [ IsCapCategory, IsCapCategoryObject ] );
+
+#! @Description
 #!  Return a record with fields <C>summand</C>, <C>inclusion</C> and
 #!  <C>projection</C> for an idempotent <A>e</A>. The inclusion followed
 #!  by the projection is the identity of the summand. In the reverse
