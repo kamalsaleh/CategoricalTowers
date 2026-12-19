@@ -28,13 +28,13 @@ gap> List( [ QuaternionGroup( 8 ), CyclicGroup( 5 ) ],
 [ fail, fail ]
 
 # Exercise the complete lifting path without supplying the blocks.
-gap> es := FP_LINEAR_SPLIT_PROJECTORS_OR_FAIL( A, A.X1 );;
+gap> es := FP_LINEAR_WEDDERBURN_PROJECTORS_OR_FAIL( A, A.X1 );;
 gap> Length( es ) = 4 and IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( A.X1, es );
 true
 gap> H := group_algebroid( QuaternionGroup( 8 ) );;
-gap> FP_LINEAR_SPLIT_PROJECTORS_OR_FAIL( H, H.X1 );
+gap> SplitMatrixBlocksOfEndomorphismAlgebra( H, H.X1 );
 fail
 gap> C := CategoryOfRows( HomalgFieldOfRationals( ) );;
-gap> FP_LINEAR_SPLIT_PROJECTORS_OR_FAIL( C, 0 / C );
+gap> FP_LINEAR_WEDDERBURN_PROJECTORS_OR_FAIL( C, 0 / C );
 [  ]
 gap> STOP_TEST( "SplitMatrixBlocks.tst", 1 );

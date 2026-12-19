@@ -8,6 +8,8 @@
 | [![HTML stable documentation][html-img]][html-url] [![PDF stable documentation][pdf-img]][pdf-url] | [![version][version-img]][version-url] [![date][date-img]][date-url] | [![Build Status][tests-img]][tests-url] | [![Code Coverage][codecov-img]][codecov-url] |
 
 <!-- END HEADER -->
+
+See the [optional Hecke backend](Hecke/README.md) for rational Krull–Schmidt computations.
 <!-- BEGIN FOOTER -->
 ---
 

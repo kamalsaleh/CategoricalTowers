@@ -75,3 +75,18 @@ DeclareOperation( "QuaternionMatrixUnitsOfSimpleComponent", [ IsRecord ] );
 # Internal fallback for the regular representation search. Lift diagonal
 # units from split factors, fields and recognized quaternion blocks.
 DeclareGlobalFunction( "FP_LINEAR_WEDDERBURN_PROJECTORS_OR_FAIL" );
+
+#! @Description
+#! Start an optional Julia worker for rational Schur indices, locality
+#! and primitive projector families. Pass the Julia executable name or
+#! path. Instantiate the Hecke project first. Start before computing
+#! attributes, since switching backends does not invalidate GAP caches.
+#! This preserves the distinction between total and partial methods.
+#! @Arguments executable
+#! @Returns true or fail
+DeclareGlobalFunction( "StartHeckeForFpLinearCategories" );
+
+#! @Description
+#! Stop the optional Julia worker and return to GAP computations.
+#! @Arguments
+DeclareGlobalFunction( "StopHeckeForFpLinearCategories" );

@@ -116,21 +116,6 @@ end );
 InstallMethod( SplitMatrixBlocksOfEndomorphismAlgebra, [ IsCapCategoryObject ],
     X -> SplitMatrixBlocksOfEndomorphismAlgebra( CapCategory( X ), X ) );
 
-BindGlobal( "FP_LINEAR_SPLIT_PROJECTORS_OR_FAIL",
-  function ( C, X )
-    local blocks, es;
-
-    blocks := SplitMatrixBlocksOfEndomorphismAlgebra( C, X );
-    if blocks = fail then
-        return fail;
-    fi;
-    es := FP_LINEAR_PROJECTORS_FROM_BLOCKS_OR_FAIL( C, X, blocks );
-    if es = fail or IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( C, X, es ) <> true then
-        return fail;
-    fi;
-    return es;
-end );
-
 # A principal right ideal xB has a generator e = xy with xyx = x.
 # For degree 2r the required right ideal has rational dimension 4r.
 BindGlobal( "FP_LINEAR_QUATERNION_CORNER",
@@ -242,8 +227,17 @@ end );
 
 InstallMethod( SchurIndexOfSimpleComponent, [ IsRecord ],
   function ( component )
+    local basis, matrices, index;
     if component.degree = 1 then
         return 1;
+    elif FP_LINEAR_HECKE.worker <> fail then
+        basis := Basis( component.algebra );
+        matrices := List( basis, b -> List( basis, c -> Coefficients( basis, c*b ) ) );
+        index := Int( FP_LINEAR_HECKE_REQUEST( "index", matrices ) );
+        if index = fail or index < 1 or component.degree mod index <> 0 then
+            Error( "invalid Schur index from Hecke" );
+        fi;
+        return index;
     elif component.degree = 2 and Dimension( component.center ) = 1 then
         if FP_LINEAR_IS_RATIONAL_QUATERNION_DIVISION_ALGEBRA(
                 component.algebra, component.central_idempotent ) then

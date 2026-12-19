@@ -155,6 +155,13 @@ BindGlobal( "FP_LINEAR_PRIMITIVE_PROJECTORS",
         return [];
     fi;
     combine := row -> LinearCombinationOfMorphisms( A, X, row, basis, X );
+    if FP_LINEAR_HECKE.worker <> fail and IsIdenticalObj( F, Rationals ) and Length( basis ) > 1 then
+        rows := FP_LINEAR_HECKE_FAMILY( FP_LINEAR_RIGHT_MULTIPLICATION_MATRICES( A, basis ) );
+        if rows <> fail then
+            return List( rows, combine );
+        fi;
+        # Keep the native search available if lattice reduction was inconclusive.
+    fi;
     pending := [ IdentityMorphism( A, X ) ];
     result := [];
     while not IsEmpty( pending ) do
@@ -377,21 +384,33 @@ AddDerivationToCAP( NontrivialIdempotentOfObjectOrFail,
     [ [ BasisOfExternalHom, 1 ], [ PreCompose, 1 ], [ CoefficientsOfMorphism, 2 ],
       [ IdentityMorphism, 1 ], [ LinearCombinationOfMorphisms, 1 ] ],
   function ( cat, X )
-    local basis, matrices, p, unit;
+    local basis, matrices, F, rows, row, p, unit;
 
     basis := BasisOfExternalHom( cat, X, X );
-    if IsEmpty( basis ) then
+    if Length( basis ) <= 1 then
         return fail;
     fi;
+    F := FP_LINEAR_ENDOMORPHISM_FIELD( cat );
     matrices := FP_LINEAR_RIGHT_MULTIPLICATION_MATRICES( cat, basis );
-    p := FP_LINEAR_FIND_PROJECTOR( FP_LINEAR_ENDOMORPHISM_FIELD( cat ), matrices, cat, X );
-    if IsRecord( p ) then
-        return p.family[1];
-    elif p = fail or p = false then
-        return fail;
+    rows := fail;
+    if FP_LINEAR_HECKE.worker <> fail and IsIdenticalObj( F, Rationals ) then
+        rows := FP_LINEAR_HECKE_FAMILY( matrices );
     fi;
-    unit := CoefficientsOfMorphism( cat, IdentityMorphism( cat, X ) );
-    return LinearCombinationOfMorphisms( cat, X, unit * p, basis, X );
+    if rows = fail then
+        p := FP_LINEAR_FIND_PROJECTOR( F, matrices, cat, X );
+        if IsRecord( p ) then
+            return p.family[1];
+        elif p = fail or p = false then
+            return fail;
+        fi;
+        unit := CoefficientsOfMorphism( cat, IdentityMorphism( cat, X ) );
+        row := unit * p;
+    elif Length( rows ) = 1 then
+        return fail;
+    else
+        row := rows[1];
+    fi;
+    return LinearCombinationOfMorphisms( cat, X, row, basis, X );
 end : CategoryFilter := FP_LINEAR_HAS_ENDOMORPHISM_FIELD );
 
 AddDerivationToCAP( PrimitiveIdempotentsOfIdentity,

@@ -40,7 +40,17 @@ end );
 # quotient must be a division ring, which may be a proper extension of k.
 BindGlobal( "FP_LINEAR_IS_LOCAL_MATRIX_ALGEBRA",
   function ( matrices, F )
-    local E, J, Q, m, K;
+    local E, J, Q, m, K, answer;
+
+    if Length( matrices ) = 1 then
+        return true;
+    elif FP_LINEAR_HECKE.worker <> fail and IsIdenticalObj( F, Rationals ) then
+        answer := FP_LINEAR_HECKE_REQUEST( "local", matrices );
+        if not answer in [ "0", "1" ] then
+            Error( "invalid locality result from Hecke" );
+        fi;
+        return answer = "1";
+    fi;
 
     E := AlgebraWithOne( F, matrices, "basis" );
     J := RadicalOfAlgebra( E );

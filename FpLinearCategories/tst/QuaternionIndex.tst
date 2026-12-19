@@ -28,7 +28,7 @@ gap> indices( A.X1 );
 [ 1, 1, 1, 1, 2 ]
 
 # The split-only algorithm must still reject the quaternion factor.
-gap> FP_LINEAR_SPLIT_PROJECTORS_OR_FAIL( A, A.X1 );
+gap> SplitMatrixBlocksOfEndomorphismAlgebra( A, A.X1 );
 fail
 gap> es := FP_LINEAR_WEDDERBURN_PROJECTORS_OR_FAIL( A, A.X1 );;
 gap> Length( es ) = 5 and IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( A.X1, es );
