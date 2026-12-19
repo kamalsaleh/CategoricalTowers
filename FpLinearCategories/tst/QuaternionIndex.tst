@@ -26,4 +26,11 @@ gap> A := AlgebroidFromDataTables( FP_LINEAR_TABLES_FROM_BASES( k, [ [ hom ] ],
 >     { i, f, g, j } -> Coefficients( Basis( R ), f*g ) ) );;
 gap> indices( A.X1 );
 [ 1, 1, 1, 1, 2 ]
+
+# The old split-only interface must still reject the quaternion factor.
+gap> PrimitiveIdempotentsFromSplitQuotient( A.X1 );
+fail
+gap> es := PrimitiveIdempotentsFromWedderburnDecomposition( A.X1 );;
+gap> Length( es ) = 5 and VerifyPrimitiveIdempotents( A.X1, es );
+true
 gap> STOP_TEST( "QuaternionIndex.tst", 1 );

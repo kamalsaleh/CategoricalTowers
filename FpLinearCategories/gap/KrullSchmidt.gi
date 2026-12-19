@@ -25,7 +25,7 @@ BindGlobal( "FP_LINEAR_FIND_PROJECTOR",
     # quotient of End(X). Its verified family replaces all partial
     # corner splittings, even if the current corner is proper.
     if IsIdenticalObj( F, Rationals ) then
-        es := PrimitiveIdempotentsFromSplitQuotient( A, X );
+        es := PrimitiveIdempotentsFromWedderburnDecomposition( A, X );
         if es <> fail and Length( es ) > 1 then
             return rec( family := es );
         fi;
@@ -240,11 +240,36 @@ InstallMethod( KrullSchmidtDecomposition, [ IsAdditiveClosureCategory, IsAdditiv
                 summands := diagram{indices}, embeddings := embeddings, projections := projections );
 end );
 
+# Lift representatives in the right regular algebra in the supplied order.
+BindGlobal( "FP_LINEAR_LIFT_PROJECTORS",
+  function ( A, X, basis, representatives )
+    local d, unit, remaining, result, lift, e, bound;
+
+    d := Length( basis );
+    unit := CoefficientsOfMorphism( A, IdentityMorphism( A, X ) );
+    remaining := IdentityMat( d );
+    result := [];
+    for lift in representatives do
+        # Work in the complementary corner to preserve orthogonality.
+        e := remaining * lift * remaining;
+        # The polynomial 3t^2 - 2t^3 squares the idempotency defect
+        # up to a polynomial factor. The radical satisfies J^d = 0.
+        bound := 1;
+        while bound < d and e^2 <> e do
+            e := 3*e^2 - 2*e^3;
+            bound := 2*bound;
+        od;
+        Add( result, LinearCombinationOfMorphisms( A, X, unit * e, basis, X ) );
+        remaining := remaining - e;
+    od;
+    return result;
+end );
+
 InstallMethod( PrimitiveIdempotentsFromSplitQuotient,
         [ IsCapCategory, IsCapCategoryObject, IsList ],
   function ( A, X, blocks )
     local basis, d, valid, matrices, images, size, i, j, block, offset,
-          unit, remaining, result, lift, e, bound, units;
+          representatives, lift, units;
 
     if not IsIdenticalObj( FP_LINEAR_ENDOMORPHISM_FIELD( A ), Rationals ) then
         Error( "the split quotient method requires rational coefficients" );
@@ -276,29 +301,17 @@ InstallMethod( PrimitiveIdempotentsFromSplitQuotient,
             fi;
         od;
     od;
-    unit := CoefficientsOfMorphism( A, IdentityMorphism( A, X ) );
-    remaining := IdentityMat( d );
-    result := [];
+    representatives := [];
     offset := 0;
     units := IdentityMat( size );
     for block in blocks do
         for i in [ 1 .. Length( block[1] ) ] do
             lift := SolutionMat( images, units[offset + ( i - 1 ) * Length( block[1] ) + i] );
-            # Work in the complementary corner to preserve orthogonality.
-            e := remaining * Sum( ListN( lift, matrices, { c, m } -> c*m ) ) * remaining;
-            # The polynomial 3t^2 - 2t^3 squares the idempotency defect
-            # up to a polynomial factor. The radical satisfies J^d = 0.
-            bound := 1;
-            while bound < d and e^2 <> e do
-                e := 3*e^2 - 2*e^3;
-                bound := 2*bound;
-            od;
-            Add( result, LinearCombinationOfMorphisms( A, X, unit * e, basis, X ) );
-            remaining := remaining - e;
+            Add( representatives, Sum( ListN( lift, matrices, { c, m } -> c*m ) ) );
         od;
         offset := offset + Length( block[1] )^2;
     od;
-    return result;
+    return FP_LINEAR_LIFT_PROJECTORS( A, X, basis, representatives );
 end );
 
 InstallMethod( PrimitiveIdempotentsFromSplitQuotient, [ IsCapCategoryObject, IsList ],

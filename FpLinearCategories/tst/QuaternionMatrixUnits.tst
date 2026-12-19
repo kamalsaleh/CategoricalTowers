@@ -36,4 +36,27 @@ gap> C := CategoryOfRows( k );;
 gap> S := SimpleComponentsOfEndomorphismAlgebra( 4 / C )[1];;
 gap> [ S.degree, SchurIndexOfSimpleComponent( S ), QuaternionMatrixUnitsOfSimpleComponent( S ) ];
 [ 4, 1, fail ]
+
+# Pull the diagonal units back to the original CAP object.
+gap> es := PrimitiveIdempotentsFromWedderburnDecomposition( A.X1 );;
+gap> Length( es ) = 2 and VerifyPrimitiveIdempotents( A.X1, es );
+true
+gap> images := List( es, e -> Sum( ListN( CoefficientsList( e ), ms, { c, m } -> c*m ) ) );;
+gap> List( images, RankMat );
+[ 4, 4 ]
+gap> List( images, e -> RankMat( List( ms, m -> Flat( e*m*e ) ) ) );
+[ 4, 4 ]
+gap> IsSplitAlgebroid( A );
+false
+
+# Recover the Hamilton generators in each of the two diagonal corners.
+gap> hamilton := function ( e )
+>     local a, b;
+>     a := e * ms[2] * e;
+>     b := e * ms[3] * e;
+>     return a^2 = -e and b^2 = -e and a*b = -b*a and
+>         RankMat( List( [ e, a, b, a*b ], Flat ) ) = 4;
+> end;;
+gap> ForAll( images, hamilton );
+true
 gap> STOP_TEST( "QuaternionMatrixUnits.tst", 1 );
