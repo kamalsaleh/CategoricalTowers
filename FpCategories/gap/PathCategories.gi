@@ -128,12 +128,17 @@ InstallMethod( PathCategory,
         q := UnderlyingQuiver( C );
         
         l := MorphismLength( mor );
+        if l <> Length( MorphismIndices( mor ) ) then
+            return false;
+        elif l = 0 then
+            return IsEndomorphism( C, mor );
+        elif not ForAll( MorphismIndices( mor ), i -> i >= 1 and i <= NumberOfMorphisms( q ) ) then
+            return false;
+        fi;
+
         s := MorphismSupport( mor );
-        
-        return l = Length( s ) and
-               ( ( l = 0 and IsEndomorphism( C, mor ) ) or
-                 ( ObjectIndex( Source( mor ) ) = ObjectIndex( Source( First( s ) ) ) and
-                   ObjectIndex( Target( mor ) ) = ObjectIndex( Target( Last( s ) ) ) ) ) and
+        return ObjectIndex( Source( mor ) ) = ObjectIndex( Source( First( s ) ) ) and
+               ObjectIndex( Target( mor ) ) = ObjectIndex( Target( Last( s ) ) ) and
                ForAll( [ 1 .. l - 1 ], j -> Target( s[j] ) = Source( s[j+1] ) );
         
     end );
