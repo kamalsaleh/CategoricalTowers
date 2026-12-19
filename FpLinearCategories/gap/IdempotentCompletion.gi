@@ -104,6 +104,7 @@ InstallMethod( IdempotentCompletion, [ IsCapCategory ],
         IsCapCategoryTwoCell, CapJitDataTypeOfNTupleOf( 2, CapJitDataTypeOfObjectOfCategory( C ),
             CapJitDataTypeOfMorphismOfCategory( C ) ), CapJitDataTypeOfMorphismOfCategory( C ), fail );
     SetUnderlyingCategory( K, C );
+    SetIsIdempotentCompleteCategory( K, true );
     ambient := X -> PairOfObjectAndIdempotent( X )[1];
     idem := X -> PairOfObjectAndIdempotent( X )[2];
 
@@ -204,6 +205,15 @@ InstallMethod( IdempotentCompletion, [ IsCapCategory ],
             return ObjectConstructor( K, [ X, ZeroMorphism( C, X, X ) ] );
         end );
     fi;
+    AddIdempotentSplitting( K,
+      function ( cat, e )
+        local X, f, Y;
+        X := Source( e );
+        f := UnderlyingMorphism( e );
+        Y := ObjectConstructor( cat, [ ObjectDatum( cat, X )[1], f ] );
+        return [ MorphismConstructor( cat, Y, f, X ), MorphismConstructor( cat, X, f, Y ) ];
+    end );
+
     if CAP_NAMED_ARGUMENTS.FinalizeCategory then
         Finalize( K );
     fi;
@@ -265,7 +275,7 @@ BindGlobal( "FP_LINEAR_HAS_ENTRY_SPLITTING",
          and CanCompute( C, "InverseForMorphisms" ) );
 
 InstallMethod( CanSplitIdempotents, [ IsCapCategory ],
-    C -> IsIdempotentCompletion( C ) or
+    C -> CanCompute( C, "IdempotentSplitting" ) or
          ( CanCompute( C, "ImageEmbedding" ) and CanCompute( C, "CoastrictionToImage" ) ) or
          ( CanCompute( C, "KernelEmbedding" ) and CanCompute( C, "KernelLift" )
            and CanCompute( C, "SubtractionForMorphisms" ) ) );
@@ -309,10 +319,10 @@ InstallMethod( SplittingOfIdempotent, [ IsCapCategory, IsCapCategoryMorphism ],
     if IsCongruentForMorphisms( C, e, IdentityMorphism( C, X ) ) then
         i := e;
         p := e;
-    elif IsIdempotentCompletion( C ) then
-        Y := ObjectConstructor( C, [ ObjectDatum( C, X )[1], UnderlyingMorphism( e ) ] );
-        i := MorphismConstructor( C, Y, UnderlyingMorphism( e ), X );
-        p := MorphismConstructor( C, X, UnderlyingMorphism( e ), Y );
+    elif CanCompute( C, "IdempotentSplitting" ) then
+        a := IdempotentSplitting( C, e );
+        i := a[1];
+        p := a[2];
     elif CanCompute( C, "ZeroObject" ) and CanCompute( C, "ZeroMorphism" ) and
          IsCongruentForMorphisms( C, e, ZeroMorphism( C, X, X ) ) then
         Y := ZeroObject( C );
@@ -340,11 +350,20 @@ InstallMethod( ExtendFunctorFromIdempotentCompletion, [ IsCapFunctor ],
     K := IdempotentCompletion( SourceOfFunctor( F ) );
     D := RangeOfFunctor( F );
     G := CapFunctor( "Extension from the idempotent completion", K, D );
-    split := X -> SplittingOfIdempotent( ApplyFunctor( F, ObjectDatum( K, X )[2] ) );
-    AddObjectFunction( G, X -> split( X ).summand );
+    split := function ( X )
+        local e, s;
+        e := ApplyFunctor( F, ObjectDatum( K, X )[2] );
+        if CanCompute( D, "IdempotentSplitting" ) then
+            return IdempotentSplitting( D, e );
+        fi;
+        # Some targets certify only individual objects, e.g. bounded complexes.
+        s := SplittingOfIdempotent( e );
+        return [ s.inclusion, s.projection ];
+    end;
+    AddObjectFunction( G, X -> Source( split( X )[1] ) );
     AddMorphismFunction( G, { S, f, T } -> PreCompose( D,
-        PreCompose( D, split( Source( f ) ).inclusion, ApplyFunctor( F, UnderlyingMorphism( f ) ) ),
-        split( Range( f ) ).projection ) );
+        PreCompose( D, split( Source( f ) )[1], ApplyFunctor( F, UnderlyingMorphism( f ) ) ),
+        split( Range( f ) )[2] ) );
     return G;
 end );
 
