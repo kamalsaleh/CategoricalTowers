@@ -4,14 +4,14 @@
 # algebra. Two successive nonzero commutators x = [u,v], y = [x,w] have
 # trace zero and anticommute. Their squares give the Hilbert symbol (a,b).
 BindGlobal( "FP_LINEAR_IS_RATIONAL_QUATERNION_DIVISION_ALGEBRA",
-  function ( Q )
+  function ( Q, unit )
     local basis, commutator, x, y, scalar, a, b, p, m, n, sign;
 
     basis := Basis( Q );
     commutator := u -> List( basis, v -> u*v - v*u );
     x := First( Concatenation( List( basis, commutator ) ), z -> not IsZero( z ) );
     y := First( commutator( x ), z -> not IsZero( z ) );
-    scalar := Basis( Subspace( Q, [ One( Q ) ] ) );
+    scalar := Basis( Subspace( Q, [ unit ] ) );
     a := Coefficients( scalar, x*x )[1];
     b := Coefficients( scalar, y*y )[1];
     if a = 0 or b = 0 then
@@ -56,7 +56,7 @@ BindGlobal( "FP_LINEAR_IS_LOCAL_MATRIX_ALGEBRA",
         # Every finite division ring is commutative.
         return false;
     elif Dimension( Q ) = 4 then
-        return FP_LINEAR_IS_RATIONAL_QUATERNION_DIVISION_ALGEBRA( Q );
+        return FP_LINEAR_IS_RATIONAL_QUATERNION_DIVISION_ALGEBRA( Q, One( Q ) );
     fi;
 
     # A singular element outside the radical certifies non-locality.

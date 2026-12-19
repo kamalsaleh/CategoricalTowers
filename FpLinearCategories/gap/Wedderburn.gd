@@ -43,3 +43,11 @@ DeclareOperation( "SplitMatrixBlocksOfEndomorphismAlgebra", [ IsCapCategory, IsC
 #! @Returns a list of primitive idempotents or fail
 DeclareOperation( "PrimitiveIdempotentsFromSplitQuotient", [ IsCapCategoryObject ] );
 DeclareOperation( "PrimitiveIdempotentsFromSplitQuotient", [ IsCapCategory, IsCapCategoryObject ] );
+
+#! @Description
+#!  Return the Schur index over the center of a component returned by
+#!  <C>SimpleComponentsOfEndomorphismAlgebra</C>. Fields have index one.
+#!  For rational quaternion algebras use the Hilbert symbol to distinguish
+#!  a split algebra from a division algebra. Unsupported cases return <K>fail</K>.
+#! @Arguments component
+DeclareOperation( "SchurIndexOfSimpleComponent", [ IsRecord ] );
