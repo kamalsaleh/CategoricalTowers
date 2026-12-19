@@ -30,7 +30,7 @@ gap> indices( A.X1 );
 # The old split-only interface must still reject the quaternion factor.
 gap> PrimitiveIdempotentsFromSplitQuotient( A.X1 );
 fail
-gap> es := PrimitiveIdempotentsFromWedderburnDecomposition( A.X1 );;
+gap> es := FP_LINEAR_WEDDERBURN_PROJECTORS_OR_FAIL( A, A.X1 );;
 gap> Length( es ) = 5 and IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( A.X1, es );
 true
 gap> STOP_TEST( "QuaternionIndex.tst", 1 );

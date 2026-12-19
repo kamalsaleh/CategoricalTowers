@@ -63,12 +63,6 @@ DeclareOperation( "SchurIndexOfSimpleComponent", [ IsRecord ] );
 #! @Arguments component
 DeclareOperation( "QuaternionMatrixUnitsOfSimpleComponent", [ IsRecord ] );
 
-#! @Description
-#!  Lift diagonal units from rational split matrix factors, fields
-#!  and recognized matrix factors over rational quaternion division
-#!  algebras. Check the family in the original endomorphism algebra.
-#!  Return <K>fail</K> if any factor or verification remains undecided.
-#! @Arguments X
-#! @Returns a list of primitive idempotents or fail
-DeclareOperation( "PrimitiveIdempotentsFromWedderburnDecomposition", [ IsCapCategoryObject ] );
-DeclareOperation( "PrimitiveIdempotentsFromWedderburnDecomposition", [ IsCapCategory, IsCapCategoryObject ] );
+# Internal fallback for the regular representation search. Lift diagonal
+# units from split factors, fields and recognized quaternion blocks.
+DeclareGlobalFunction( "FP_LINEAR_WEDDERBURN_PROJECTORS_OR_FAIL" );

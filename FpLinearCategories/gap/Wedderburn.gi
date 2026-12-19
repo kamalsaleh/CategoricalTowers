@@ -243,7 +243,7 @@ BindGlobal( "FP_LINEAR_COMPONENT_DIAGONAL",
         component.images, { c, a } -> c*a ) ) );
 end );
 
-InstallMethod( PrimitiveIdempotentsFromWedderburnDecomposition, [ IsCapCategory, IsCapCategoryObject ],
+InstallGlobalFunction( FP_LINEAR_WEDDERBURN_PROJECTORS_OR_FAIL,
   function ( C, X )
     local q, diagonal, component, ids, lifts, es;
 
@@ -266,6 +266,3 @@ InstallMethod( PrimitiveIdempotentsFromWedderburnDecomposition, [ IsCapCategory,
     fi;
     return es;
 end );
-
-InstallMethod( PrimitiveIdempotentsFromWedderburnDecomposition, [ IsCapCategoryObject ],
-    X -> PrimitiveIdempotentsFromWedderburnDecomposition( CapCategory( X ), X ) );

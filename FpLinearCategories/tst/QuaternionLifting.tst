@@ -16,7 +16,9 @@ gap> tables := FP_LINEAR_TABLES_FROM_BASES( k, [ [ hom ] ],
 gap> A := AlgebroidFromDataTables( tables );;
 gap> Dimension( SemisimpleQuotientOfEndomorphismAlgebra( A.X1 ).radical );
 1
-gap> es := PrimitiveIdempotentsFromWedderburnDecomposition( A, A.X1 );;
+gap> IsBoundGlobal( "PrimitiveIdempotentsFromWedderburnDecomposition" );
+false
+gap> es := FP_LINEAR_WEDDERBURN_PROJECTORS_OR_FAIL( A, A.X1 );;
 gap> Set( List( es, CoefficientsList ) ) = Set( [ [1,-2,1,0,0,0], [0,2,-1,0,0,0] ] );
 true
 gap> IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( A.X1, es );
