@@ -2,8 +2,8 @@
 
 # Only a proof of locality permits returning fail to the decomposition.
 BindGlobal( "FP_LINEAR_FIND_PROJECTOR",
-  function ( F, matrices )
-    local p, test, d, values, coefficients;
+  function ( F, matrices, A, X )
+    local p, test, d, values, coefficients, es;
 
     d := Length( matrices );
     if d = 1 then
@@ -20,6 +20,15 @@ BindGlobal( "FP_LINEAR_FIND_PROJECTOR",
     p := FP_LINEAR_SMALL_PROJECTOR( F, matrices );
     if p <> fail then
         return p;
+    fi;
+    # Before giving up or enumerating indefinitely, try the full
+    # quotient of End(X). Its verified family replaces all partial
+    # corner splittings, even if the current corner is proper.
+    if IsIdenticalObj( F, Rationals ) then
+        es := PrimitiveIdempotentsFromSplitQuotient( A, X );
+        if es <> fail and Length( es ) > 1 then
+            return rec( family := es );
+        fi;
     fi;
     if test = fail then
         Error( "no splitting element found and locality of the rational corner is undecided" );
@@ -106,8 +115,10 @@ InstallMethod( NontrivialIdempotentOfObject, [ IsCapCategory, IsCapCategoryObjec
         return fail;
     fi;
     matrices := FP_LINEAR_RIGHT_MULTIPLICATION_MATRICES( A, basis );
-    p := FP_LINEAR_FIND_PROJECTOR( FP_LINEAR_ENDOMORPHISM_FIELD( A ), matrices );
-    if p = fail then
+    p := FP_LINEAR_FIND_PROJECTOR( FP_LINEAR_ENDOMORPHISM_FIELD( A ), matrices, A, X );
+    if IsRecord( p ) then
+        return p.family[1];
+    elif p = fail then
         return fail;
     fi;
     unit := CoefficientsOfMorphism( A, IdentityMorphism( A, X ) );
@@ -139,8 +150,10 @@ InstallMethod( PrimitiveIdempotentsOfObject,
         corner := FP_LINEAR_CORNER_REPRESENTATION( A, e, basis, coordinates, combine );
         rows := corner.rows;
         matrices := corner.matrices;
-        p := FP_LINEAR_FIND_PROJECTOR( F, matrices );
-        if p = fail then
+        p := FP_LINEAR_FIND_PROJECTOR( F, matrices, A, X );
+        if IsRecord( p ) then
+            return p.family;
+        elif p = fail then
             Add( result, e );
         else
             unit := SolutionMat( rows, coordinates( e ) );

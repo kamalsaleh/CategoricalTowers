@@ -33,3 +33,13 @@ DeclareOperation( "SimpleComponentsOfEndomorphismAlgebra", [ IsCapCategory, IsCa
 #! @Returns a list of matrix blocks or fail
 DeclareOperation( "SplitMatrixBlocksOfEndomorphismAlgebra", [ IsCapCategoryObject ] );
 DeclareOperation( "SplitMatrixBlocksOfEndomorphismAlgebra", [ IsCapCategory, IsCapCategoryObject ] );
+
+#! @Description
+#!  Construct the rational matrix blocks automatically, lift their
+#!  diagonal units and independently check the family in the original
+#!  endomorphism algebra. Return <K>fail</K> if no verified family
+#!  was obtained. No arithmetic packages are required.
+#! @Arguments X
+#! @Returns a list of primitive idempotents or fail
+DeclareOperation( "PrimitiveIdempotentsFromSplitQuotient", [ IsCapCategoryObject ] );
+DeclareOperation( "PrimitiveIdempotentsFromSplitQuotient", [ IsCapCategory, IsCapCategoryObject ] );

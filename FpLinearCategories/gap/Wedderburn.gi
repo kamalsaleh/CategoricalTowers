@@ -113,3 +113,21 @@ end );
 
 InstallMethod( SplitMatrixBlocksOfEndomorphismAlgebra, [ IsCapCategoryObject ],
     X -> SplitMatrixBlocksOfEndomorphismAlgebra( CapCategory( X ), X ) );
+
+InstallMethod( PrimitiveIdempotentsFromSplitQuotient, [ IsCapCategory, IsCapCategoryObject ],
+  function ( C, X )
+    local blocks, es;
+
+    blocks := SplitMatrixBlocksOfEndomorphismAlgebra( C, X );
+    if blocks = fail then
+        return fail;
+    fi;
+    es := PrimitiveIdempotentsFromSplitQuotient( C, X, blocks );
+    if es = fail or VerifyPrimitiveIdempotents( C, X, es ) <> true then
+        return fail;
+    fi;
+    return es;
+end );
+
+InstallMethod( PrimitiveIdempotentsFromSplitQuotient, [ IsCapCategoryObject ],
+    X -> PrimitiveIdempotentsFromSplitQuotient( CapCategory( X ), X ) );
