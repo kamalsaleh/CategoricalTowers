@@ -292,6 +292,24 @@ InstallMethod( QuotientCategory,
     
     SetAmbientCategory( quotient_cat, ambient_cat );
     
+    # The quotient functor is additive and surjective on objects.
+    # A generator disappears precisely when its identity becomes zero.
+    if "IsAdditiveCategory" in properties and CanCompute( ambient_cat, "AdditiveGenerators" ) then
+        AddAdditiveGenerators( quotient_cat,
+          function( cat )
+            local C, objects, congruent;
+
+            C := AmbientCategory( cat );
+            objects := AdditiveGenerators( C );
+            if CanCompute( C, "IdentityMorphism" ) and CanCompute( C, "ZeroMorphism" ) then
+                congruent := QuotientCategoryCongruenceFunction( cat );
+                objects := Filtered( objects, x ->
+                    not congruent( IdentityMorphism( C, x ), ZeroMorphism( C, x, x ) ) );
+            fi;
+            return List( objects, x -> ObjectConstructor( cat, x ) );
+        end, OperationWeight( ambient_cat, "AdditiveGenerators" ) );
+    fi;
+
     if CanCompute( ambient_cat, "SetOfObjectsOfCategory" ) then
         
         ##
