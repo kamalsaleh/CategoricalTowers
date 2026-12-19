@@ -22,31 +22,34 @@ r := UniversalMorphismIntoDirectSum( D, [ u, v, v ], u,
     [ ZeroMorphism( D, u, u ), a, 2*a ] );;
 Assert( 0, IsWellDefined( r ) );
 M := FreydCategoryObject( r );;
-dim := x -> List( [ Pu, Pv ], p -> Length( BasisOfExternalHom( F, p, x ) ) );;
-[ dim( M ), Length( BasisOfExternalHom( F, M, M ) ) ];
+dim := x -> List( [ Pu, Pv ], p -> DimensionOfExternalHom( F, p, x ) );;
+[ dim( M ), DimensionOfExternalHom( F, M, M ) ];
 #! [ [ 2, 2 ], 5 ]
-dec := KrullSchmidtDecomposition( M );;
-VerifyPrimitiveIdempotents( F, M, dec.idempotents );
+dec := KrullSchmidtDecompositionOfObject( F, M );;
+summands := IndecomposableSummandsOfObject( F, M );;
+ForAll( summands, IsIndecomposableObject );
+#! true
+VerifyPrimitiveIdempotents( F, M, ListN( dec[2], dec[1], { p, i } -> PreCompose( F, p, i ) ) );
 #! true
 expected := [ Pu, Pv, S ];;
 List( expected, dim );
 #! [ [ 1, 0 ], [ 1, 1 ], [ 0, 1 ] ]
-matches := List( dec.summands, x -> Position( List( expected, dim ), dim( x ) ) );;
+matches := List( summands, x -> Position( List( expected, dim ), dim( x ) ) );;
 ids := [ 1 .. 3 ];;
 SortedList( matches ) = ids;
 #! true
 ForAll( ids, i -> ForAny( BasisOfExternalHom( F,
-    dec.summands[i], expected[matches[i]] ), IsIsomorphism ) );
+    summands[i], expected[matches[i]] ), IsIsomorphism ) );
 #! true
 # Verify both biproduct identities modulo the Freyd relations.
 IsCongruentForMorphisms( F,
-    Sum( ids, i -> PreCompose( F, dec.projections[i], dec.embeddings[i] ) ),
+    Sum( ids, i -> PreCompose( F, dec[2][i], dec[1][i] ) ),
     IdentityMorphism( F, M ) );
 #! true
-entry := { i, j } -> PreCompose( F, dec.embeddings[i], dec.projections[j] );;
+entry := { i, j } -> PreCompose( F, dec[1][i], dec[2][j] );;
 ForAll( ids, i -> ForAll( ids, j ->
     ( i = j and IsCongruentForMorphisms( F, entry( i, j ),
-        IdentityMorphism( F, dec.summands[i] ) ) ) or
+        IdentityMorphism( F, summands[i] ) ) ) or
     ( i <> j and IsZeroForMorphisms( F, entry( i, j ) ) ) ) );
 #! true
 #! @EndExample

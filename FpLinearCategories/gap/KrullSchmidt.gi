@@ -231,11 +231,17 @@ end );
 
 InstallMethod( IndecomposableSummands, [ IsCapCategory, IsCapCategoryObject ],
   function ( C, M )
+    if CanCompute( C, "IndecomposableSummandsOfObject" ) then
+        return IndecomposableSummandsOfObject( C, M );
+    fi;
     return KrullSchmidtDecomposition( M ).summands;
 end );
 
 InstallMethod( IsIndecomposable, [ IsCapCategory, IsCapCategoryObject ],
   function ( C, M )
+    if CanCompute( C, "IsIndecomposableObject" ) then
+        return IsIndecomposableObject( C, M );
+    fi;
     return Length( IndecomposableSummands( M ) ) = 1;
 end );
 

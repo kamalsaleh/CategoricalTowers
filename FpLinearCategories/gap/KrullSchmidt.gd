@@ -18,6 +18,7 @@ DeclareOperation( "NontrivialIdempotentOfObject", [ IsCapCategoryObject ] );
 DeclareOperation( "NontrivialIdempotentOfObject", [ IsCapCategory, IsCapCategoryObject ] );
 
 #! @Description
+#!  Prefer the CAP operation <C>PrimitiveIdempotentsOfIdentity</C> in new code.
 #!  Return pairwise orthogonal primitive endomorphisms of <A>M</A>
 #!  whose sum is the identity. The zero object gives the empty list.
 #!  This only requires a finite-dimensional endomorphism algebra with
@@ -35,6 +36,10 @@ DeclareAttribute( "PrimitiveIdempotentsOfObject", IsCapCategoryObject );
 DeclareOperation( "PrimitiveIdempotentsOfObject", [ IsCapCategory, IsCapCategoryObject ] );
 
 #! @Description
+#!  This compatibility attribute exposes the former record format.
+#!  The CAP operation <C>KrullSchmidtDecompositionOfObject( M )</C> returns
+#!  <C>[ embeddings, projections ]</C>. The sources of the embeddings
+#!  are the indecomposable summands, with multiplicities.
 #!  For additive quotients reuse cached ambient splittings. If the
 #!  quotient lacks Hom bases or coordinates, use
 #!  <C>KrullSchmidtDecompositionFromAmbientCategory</C>. For a fresh
@@ -61,8 +66,8 @@ DeclareOperation( "KrullSchmidtDecomposition", [ IsCapCategory, IsCapCategoryObj
 #! @InsertChunk FreydDecomposition
 
 #! @Description
-#!  Return the summands of <C>KrullSchmidtDecomposition( M )</C>
-#!  with multiplicities.
+#!  Use <C>IndecomposableSummandsOfObject</C> when available, retaining
+#!  multiplicities even when the category cannot construct splitting maps.
 #! @Arguments M
 #! @Returns a list of objects
 DeclareAttribute( "IndecomposableSummands", IsCapCategoryObject );
