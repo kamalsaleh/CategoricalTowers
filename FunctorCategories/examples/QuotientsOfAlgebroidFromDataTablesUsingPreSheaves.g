@@ -87,6 +87,12 @@ ViewObj( SetOfDefiningLinearRelations( D_a ) );
 data_tables := DataTablesOfLinearCategory( quo_kC );;
 data_tables_Z := ShallowCopy( data_tables );;
 data_tables_Z[1] := HomalgRingOfIntegers();;
+data_tables_Z[4] := List( data_tables[4], matrices -> List( matrices,
+        mat -> List( mat, row -> List( row, c -> c / data_tables_Z[1] ) ) ) );;
+data_tables_Z[5] := List( data_tables[5], matrices -> List( matrices,
+        mat -> List( mat, row -> List( row, c -> c / data_tables_Z[1] ) ) ) );;
+data_tables_Z[7] := List( data_tables[7],
+        r -> [ r[1], r[2], List( r[3], c -> c / data_tables_Z[1] ), r[4] ] );;
 B := AlgebroidFromDataTables( data_tables_Z );
 #! Z-algebroid( {0,1,2,3}[a:0→1,b:1→3,c:0→2,d:2→3,e:3→3] ) defined by
 #! 4 objects and 5 generating morphisms
