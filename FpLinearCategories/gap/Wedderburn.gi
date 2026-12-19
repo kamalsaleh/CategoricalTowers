@@ -132,6 +132,73 @@ end );
 InstallMethod( PrimitiveIdempotentsFromSplitQuotient, [ IsCapCategoryObject ],
     X -> PrimitiveIdempotentsFromSplitQuotient( CapCategory( X ), X ) );
 
+# A principal right ideal xB has a generator e = xy with xyx = x.
+# For degree 2r the required right ideal has rational dimension 4r.
+BindGlobal( "FP_LINEAR_QUATERNION_CORNER",
+  function ( component )
+    local B, bs, coords, r, x, products, rows, y, e, D;
+
+    B := component.algebra;
+    bs := BasisVectors( Basis( B ) );
+    coords := a -> Coefficients( Basis( B ), a );
+    r := component.degree / 2;
+    for x in Concatenation( component.images, [ Sum( component.images ) ] ) do
+        if IsZero( x ) then
+            continue;
+        fi;
+        products := List( bs, b -> x*b );
+        if RankMat( List( products, coords ) ) <> 4*r then
+            continue;
+        fi;
+        rows := List( products, a -> coords( a*x ) );
+        y := SolutionMat( rows, coords( x ) );
+        e := Sum( ListN( y, products, { c, a } -> c*a ) );
+        D := Algebra( Rationals, List( bs, b -> e*b*e ) );
+        if Dimension( D ) = 4 and FP_LINEAR_IS_RATIONAL_QUATERNION_DIVISION_ALGEBRA( D, e ) then
+            return rec( corner := D, unit := e );
+        fi;
+        # A split corner already excludes index two.
+        return fail;
+    od;
+    return fail;
+end );
+
+InstallMethod( QuaternionMatrixUnitsOfSimpleComponent, [ IsRecord ],
+  function ( component )
+    local data, e, bs, coords, columns, rows, f, u, v, candidates, coefficients, units;
+
+    if Dimension( component.center ) <> 1 or not IsEvenInt( component.degree ) then
+        return fail;
+    fi;
+    data := FP_LINEAR_QUATERNION_CORNER( component );
+    if data = fail then
+        return fail;
+    fi;
+    e := data.unit;
+    bs := BasisVectors( Basis( component.algebra ) );
+    coords := a -> Coefficients( Basis( component.algebra ), a );
+    columns := [ e ];
+    rows := [ e ];
+    f := component.central_idempotent - e;
+    # A nonzero u in fBe admits a left inverse v in eBf since eBe
+    # is division. Subtract uv to keep the new pair orthogonal.
+    while not IsZero( f ) do
+        u := First( List( bs, b -> f*b*e ), a -> not IsZero( a ) );
+        candidates := List( bs, b -> e*b*f );
+        coefficients := SolutionMat( List( candidates, a -> coords( a*u ) ), coords( e ) );
+        v := Sum( ListN( coefficients, candidates, { c, a } -> c*a ) );
+        Add( columns, u );
+        Add( rows, v );
+        f := f - u*v;
+    od;
+    units := List( columns, a -> List( rows, b -> a*b ) );
+    return rec( corner := data.corner, matrix_units := units,
+                schur_index := 2, multiplicity := Length( columns ),
+                to_matrix := a -> List( rows, v -> List( columns, u -> v*a*u ) ),
+                from_matrix := M -> Sum( ListN( columns, M,
+                    { u, row } -> u * Sum( ListN( row, rows, { a, v } -> a*v ) ) ) ) );
+end );
+
 InstallMethod( SchurIndexOfSimpleComponent, [ IsRecord ],
   function ( component )
     if component.degree = 1 then
@@ -142,6 +209,12 @@ InstallMethod( SchurIndexOfSimpleComponent, [ IsRecord ],
             return 2;
         fi;
         return 1;
+    elif Dimension( component.center ) = 1 then
+        if IsEvenInt( component.degree ) and FP_LINEAR_QUATERNION_CORNER( component ) <> fail then
+            return 2;
+        elif FP_LINEAR_SPLIT_BLOCK( component ) <> fail then
+            return 1;
+        fi;
     fi;
     return fail;
 end );

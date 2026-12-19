@@ -48,6 +48,17 @@ DeclareOperation( "PrimitiveIdempotentsFromSplitQuotient", [ IsCapCategory, IsCa
 #!  Return the Schur index over the center of a component returned by
 #!  <C>SimpleComponentsOfEndomorphismAlgebra</C>. Fields have index one.
 #!  For rational quaternion algebras use the Hilbert symbol to distinguish
-#!  a split algebra from a division algebra. Unsupported cases return <K>fail</K>.
+#!  a split algebra from a division algebra. For larger rational central
+#!  simple factors test for a quaternion division corner or a full split
+#!  matrix representation. Unsupported or undecided cases return <K>fail</K>.
 #! @Arguments component
 DeclareOperation( "SchurIndexOfSimpleComponent", [ IsRecord ] );
+
+#! @Description
+#!  Look for an isomorphism of a rational central simple component
+#!  with a matrix algebra over a quaternion division algebra.
+#!  Return the corner, matrix units and mutually inverse coordinate
+#!  maps. Entries of the matrices belong to the corner in the quotient.
+#!  A failed bounded search returns <K>fail</K> and is inconclusive.
+#! @Arguments component
+DeclareOperation( "QuaternionMatrixUnitsOfSimpleComponent", [ IsRecord ] );
