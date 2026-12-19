@@ -38,6 +38,15 @@ DeclareOperation( "PrimitiveIdempotentsOfObject", [ IsCapCategory, IsCapCategory
 #! @InsertChunk FreydDecomposition
 
 #! @Description
+#!  <C>KrullSchmidtDecompositionOfObject</C> returns the pair of lists
+#!  <C>[ embeddings, projections ]</C>. The sources of the embeddings
+#!  give the summands. The partial variant returns <K>fail</K> if it
+#!  cannot construct the whole family. In additive quotients the dispatcher
+#!  reuses ambient decompositions and drops exactly the zero retracts.
+#!  For a fresh object with both routes, set <C>UseAmbientDecomposition := true</C>
+#!  to request descent or <C>UseQuotientDimensionHeuristic := false</C>
+#!  to skip the dimension comparison. By default, compatible Hom structures
+#!  favour descent when more than four fifths of the dimension survives.
 #!  Use <C>IndecomposableSummandsOfObject</C> when available, retaining
 #!  multiplicities even when the category cannot construct splitting maps.
 #! @Arguments M
@@ -82,16 +91,3 @@ DeclareOperation( "IsPrimitiveIdempotent", [ IsCapCategory, IsCapCategoryMorphis
 #! @Arguments X, family
 DeclareOperation( "VerifyPrimitiveIdempotents", [ IsCapCategoryObject, IsList ] );
 DeclareOperation( "VerifyPrimitiveIdempotents", [ IsCapCategory, IsCapCategoryObject, IsList ] );
-
-#! @Description
-#!  Decompose the underlying object of <A>X</A> and project the splitting
-#!  maps to its additive quotient. Discard precisely the summands whose
-#!  identities vanish. Every surviving summand has a local endomorphism
-#!  ring, as it is a nonzero quotient of a local ring. Multiplicities are
-#!  retained. This requires a Krull-Schmidt decomposition in the ambient
-#!  category and a test for zero morphisms in the quotient.
-#! @Arguments X
-#! @Returns a record of summands, projectors and splitting maps
-DeclareAttribute( "KrullSchmidtDecompositionFromAmbientCategory", IsQuotientCategoryObject );
-DeclareOperation( "KrullSchmidtDecompositionFromAmbientCategory",
-    [ IsQuotientCategory, IsQuotientCategoryObject ] );

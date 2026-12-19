@@ -29,7 +29,7 @@ gap> KrullSchmidtDecompositionOfObjectOrFail( b );
 fail
 gap> HasKrullSchmidtDecompositionOfObjectOrFail( b ) and not FP_LINEAR_HAS_CACHED_DECOMPOSITION( b );
 true
-gap> HasKrullSchmidtDecompositionFromAmbientCategory( b / Q );
+gap> FP_LINEAR_HAS_CACHED_DECOMPOSITION( UnderlyingCell( b / Q ) );
 false
 
 # Failure upstairs does not prevent recognizing zero downstairs.

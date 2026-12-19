@@ -23,16 +23,18 @@ gap> s := IdempotentSplitting( Q, e );;
 gap> IsOne( PreCompose( s[1], s[2] ) ) and IsCongruentForMorphisms( PreCompose( s[2], s[1] ), e );
 true
 gap> d := KrullSchmidtDecompositionOfObject( X );;
-gap> [ List( d, Length ), HasKrullSchmidtDecompositionFromAmbientCategory( X ) ];
+gap> [ List( d, Length ), FP_LINEAR_HAS_CACHED_DECOMPOSITION( UnderlyingCell( X ) ) ];
 [ [ 2, 2 ], false ]
 gap> Y := ( 3 / C ) / Q;;
-gap> KrullSchmidtDecompositionOfObject( UnderlyingCell( Y ) );;
-gap> KrullSchmidtDecompositionOfObject( Y );;
-gap> HasKrullSchmidtDecompositionFromAmbientCategory( Y );
+
+# The quotient must use the exact cached maps even with the heuristic off.
+gap> d := KrullSchmidtDecompositionOfObject( UnderlyingCell( Y ) );;
+gap> e := KrullSchmidtDecompositionOfObject( Y : UseQuotientDimensionHeuristic := false );;
+gap> ForAll( [ 1, 2 ], j -> ForAll( [ 1 .. 3 ], i -> IsIdenticalObj( UnderlyingCell( e[j][i] ), d[j][i] ) ) );
 true
 gap> Y := ( 4 / C ) / Q;;
 gap> d := KrullSchmidtDecompositionOfObjectOrFail( UnderlyingCell( Y ) );;
-gap> KrullSchmidtDecompositionOfObjectOrFail( Y : UseQuotientDimensionHeuristic := false );;
-gap> HasKrullSchmidtDecompositionFromAmbientCategory( Y );
+gap> e := KrullSchmidtDecompositionOfObjectOrFail( Y : UseQuotientDimensionHeuristic := false );;
+gap> ForAll( [ 1, 2 ], j -> ForAll( [ 1 .. 4 ], i -> IsIdenticalObj( UnderlyingCell( e[j][i] ), d[j][i] ) ) );
 true
 gap> STOP_TEST( "CAPQuotientSplitting.tst", 1 );

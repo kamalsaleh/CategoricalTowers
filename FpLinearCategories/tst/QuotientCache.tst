@@ -2,6 +2,8 @@
 #@local C, Q, T, X, d, Y, e
 gap> LoadPackage( "FpLinearCategories", false );;
 gap> START_TEST( "QuotientCache.tst" );
+gap> IsBoundGlobal( "KrullSchmidtDecompositionFromAmbientCategory" );
+false
 gap> C := CategoryOfRows( HomalgFieldOfRationals( ) );;
 gap> Q := QuotientCategory( rec( underlying_category := C, name := "zero ideal",
 >     congruence_func := IsZeroForMorphisms, nr_arguments_of_congruence_func := 1 )
@@ -14,12 +16,12 @@ gap> Finalize( Q );;
 gap> T := 2 / C;; X := T / Q;;
 gap> KrullSchmidtDecompositionOfObjectOrFail( T );;
 gap> d := KrullSchmidtDecompositionOfObjectOrFail( X );;
-gap> [ HasKrullSchmidtDecompositionFromAmbientCategory( X ), Length( d[1] ) ];
+gap> [ FP_LINEAR_HAS_CACHED_DECOMPOSITION( UnderlyingCell( X ) ), Length( d[1] ) ];
 [ true, 2 ]
 gap> PrimitiveIdempotentsOfObject( X ) = ListN( d[2], d[1], { p, i } -> PreCompose( p, i ) );
 true
 gap> Y := ( 3 / C ) / Q;;
-gap> e := KrullSchmidtDecompositionFromAmbientCategory( Y );;
-gap> KrullSchmidtDecompositionOfObjectOrFail( Y ) = [ e.embeddings, e.projections ];
+gap> e := KrullSchmidtDecompositionOfObjectOrFail( Y : UseAmbientDecomposition := true );;
+gap> IsIdenticalObj( KrullSchmidtDecompositionOfObjectOrFail( Y ), e );
 true
 gap> STOP_TEST( "QuotientCache.tst", 1 );
