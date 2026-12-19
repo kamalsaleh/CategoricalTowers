@@ -20,6 +20,12 @@ StopHeckeForFpLinearCategories();
 ```
 
 Startup returns true on success and fail if the worker is unavailable.
+Startup waits up to 60 seconds for the greeting. If it times out, run
+`julia --startup-file=no --project=FpLinearCategories/Hecke -e 'using Pkg; Pkg.instantiate(); Pkg.precompile(); using Hecke'`
+from the repository root to see compilation progress and errors. Retry with
+`StartHeckeForFpLinearCategories( "julia" : HeckeStartupTimeout := 180 );`
+if more time is needed. This timeout only applies to startup.
+
 A single Julia process serves subsequent requests in this GAP session.
 The first computation includes Julia compilation. Starting or stopping
 the worker preserves cached attributes and existing CAP derivations.

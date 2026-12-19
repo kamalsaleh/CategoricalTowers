@@ -13,7 +13,13 @@ InstallGlobalFunction( StopHeckeForFpLinearCategories, function()
 end );
 
 InstallGlobalFunction( StartHeckeForFpLinearCategories, function( executable )
-    local dir, proc, path;
+    local dir, proc, path, timeout, deadline, remaining, c, byte, ready;
+    timeout := ValueOption( "HeckeStartupTimeout" );
+    if timeout = fail then
+        timeout := 60;
+    elif not IsPosInt( timeout ) then
+        Error( "HeckeStartupTimeout must be a positive integer in seconds" );
+    fi;
     if FP_LINEAR_HECKE.worker <> fail then
         return true;
     fi;
@@ -30,11 +36,35 @@ InstallGlobalFunction( StartHeckeForFpLinearCategories, function( executable )
     if proc = fail then
         return fail;
     fi;
-    FP_LINEAR_HECKE.worker := proc;
-    if ValueGlobal( "IO_ReadLine" )( proc.stdout ) <> "FPHecke1\n" then
-        StopHeckeForFpLinearCategories();
+    Print( "Loading Hecke in Julia (timeout ", timeout, " s)...\n" );
+    # A partial greeting must not leave GAP blocked in IO_ReadLine.
+    deadline := NanosecondsSinceEpoch() + timeout * 10^9;
+    for c in "FPHecke1\n" do
+        remaining := Maximum( 0, deadline - NanosecondsSinceEpoch() );
+        ready := ValueGlobal( "IO_Select" )( [ proc.stdout ], [], [], [],
+            QuoInt( remaining, 10^9 ), QuoInt( remaining mod 10^9, 1000 ) );
+        if ready = 1 then
+            byte := ValueGlobal( "IO_ReadBlock" )( proc.stdout, 1 );
+            if byte = [ c ] then
+                continue;
+            fi;
+        else
+            byte := fail;
+        fi;
+        # Closing stdout waits for the child, so terminate a stalled worker first.
+        if byte <> "" then
+            ValueGlobal( "IO_kill" )( proc.pid, ValueGlobal( "IO" ).SIGKILL );
+        fi;
+        ValueGlobal( "IO_Close" )( proc.stdin );
+        ValueGlobal( "IO_Close" )( proc.stdout );
+        if ready = 0 then
+            Print( "Hecke startup timed out. Precompile the Julia project or increase HeckeStartupTimeout.\n" );
+        else
+            Print( "Hecke startup failed. Check the Julia project and diagnostics.\n" );
+        fi;
         return fail;
-    fi;
+    od;
+    FP_LINEAR_HECKE.worker := proc;
     return true;
 end );
 
