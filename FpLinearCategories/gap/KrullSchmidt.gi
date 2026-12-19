@@ -586,3 +586,43 @@ end : CategoryFilter := Q -> IsQuotientCategory( Q ) and HasIsKrullSchmidtCatego
       CategoryGetters := rec( ambient := AmbientCategory ),
       # Reserve unconditional descent for categories lacking a cheaper direct route.
       Weight := 10000 );
+
+CAP_INTERNAL_ADD_REPLACEMENTS_FOR_METHOD_RECORD( rec(
+    FP_LINEAR_LIFT_PROJECTOR := [ [ "CoefficientsOfMorphism", 1 ], [ "LinearCombinationOfMorphisms", 1 ],
+        [ "PreCompose", 1 ], [ "IsCongruentForMorphisms", 1 ] ],
+) );
+
+AddDerivationToCAP( IdempotentSplitting,
+    "Strictify a quotient idempotent and project its ambient splitting",
+    [ [ IdempotentSplitting, 1, AmbientCategory ],
+      [ CoefficientsOfMorphism, 1, AmbientCategory ],
+      [ LinearCombinationOfMorphisms, 1, AmbientCategory ],
+      [ PreCompose, 1, AmbientCategory ], [ MorphismConstructor, 2 ],
+      [ IsCongruentForMorphisms, 1, AmbientCategory ], [ ObjectConstructor, 1 ] ],
+  function ( cat, e )
+    local ambient, s, X, Y;
+    ambient := AmbientCategory( cat );
+    s := IdempotentSplitting( ambient, FP_LINEAR_LIFT_PROJECTOR( ambient, UnderlyingCell( e ) ) );
+    X := Source( e );
+    Y := ObjectConstructor( cat, Source( s[1] ) );
+    return [ MorphismConstructor( cat, Y, s[1], X ), MorphismConstructor( cat, X, s[2], Y ) ];
+end : CategoryFilter := Q -> IsQuotientCategory( Q ) and FP_LINEAR_HAS_ENDOMORPHISM_FIELD( AmbientCategory( Q ) ),
+      CategoryGetters := rec( ambient := AmbientCategory ) );
+
+AddDerivationToCAP( KrullSchmidtDecompositionOfObject,
+    "Reuse ambient retracts or split primitive idempotents in the quotient",
+    [ [ PrimitiveIdempotentsOfIdentity, 1 ], [ IdempotentSplitting, 1 ] ],
+  function ( cat, a )
+    local d, pairs;
+    if CanCompute( AmbientCategory( cat ), "KrullSchmidtDecompositionOfObject" ) and
+       ( HasKrullSchmidtDecompositionFromAmbientCategory( a ) or
+         HasKrullSchmidtDecompositionOfObject( UnderlyingCell( a ) ) or
+         HasKrullSchmidtDecomposition( UnderlyingCell( a ) ) or
+         FP_LINEAR_PREFER_AMBIENT_DECOMPOSITION( cat, a ) ) then
+        d := KrullSchmidtDecompositionFromAmbientCategory( a );
+        return [ d.embeddings, d.projections ];
+    fi;
+    pairs := List( PrimitiveIdempotentsOfIdentity( cat, a ), e -> IdempotentSplitting( cat, e ) );
+    return [ List( pairs, s -> s[1] ), List( pairs, s -> s[2] ) ];
+end : CategoryFilter := Q -> IsQuotientCategory( Q ) and HasIsKrullSchmidtCategory( Q ) and IsKrullSchmidtCategory( Q ),
+      WeightLoopMultiple := 1 );
