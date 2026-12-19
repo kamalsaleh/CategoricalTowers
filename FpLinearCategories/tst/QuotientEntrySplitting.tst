@@ -23,7 +23,7 @@ gap> T := DirectSum( C, [ u, u ] );; X := T / Q;;
 gap> [ CanCompute( C, "ImageEmbedding" ), CanCompute( C, "KernelEmbedding" ), CanSplitIdempotents( C, T ) ];
 [ false, false, true ]
 gap> d := KrullSchmidtDecompositionOfObjectOrFail( X );;
-gap> [ HasKrullSchmidtDecompositionFromAmbientCategory( X ), Length( d[1] ) ];
+gap> [ FP_LINEAR_HAS_CACHED_DECOMPOSITION( UnderlyingCell( X ) ), Length( d[1] ) ];
 [ true, 2 ]
 gap> IsCongruentForMorphisms( Q, Sum( ListN( d[2], d[1], { p, i } -> PreCompose( p, i ) ) ), IdentityMorphism( X ) );
 true

@@ -496,49 +496,17 @@ end );
 InstallMethod( VerifyPrimitiveIdempotents, [ IsCapCategoryObject, IsList ],
     { X, family } -> VerifyPrimitiveIdempotents( CapCategory( X ), X, family ) );
 
-BindGlobal( "FP_LINEAR_DESCEND_RETRACTS",
-  function ( Q, X, d, survives )
-    local projectors, keep, summands;
-    # A retract vanishes exactly when its projector vanishes. Keep the
-    # original positions, even for repeated isomorphic summands.
-    projectors := List( d.idempotents, e -> MorphismConstructor( Q, X, e, X ) );
-    keep := PositionsProperty( projectors, survives );
-    summands := List( d.summands{keep}, Y -> ObjectConstructor( Q, Y ) );
-    return rec( summands := summands, idempotents := projectors{keep},
-        embeddings := ListN( summands, d.embeddings{keep},
-            { Y, i } -> MorphismConstructor( Q, Y, i, X ) ),
-        projections := ListN( summands, d.projections{keep},
-            { Y, p } -> MorphismConstructor( Q, X, p, Y ) ) );
-end );
-
+# Keep the original positions, including repeated isomorphic summands.
+# A retract vanishes precisely when its projector vanishes.
 BindGlobal( "FP_LINEAR_DESCEND_PAIR",
   function ( Q, X, pair, compose, survives )
-    local d;
-    d := FP_LINEAR_DESCEND_RETRACTS( Q, X,
-        rec( embeddings := pair[1], projections := pair[2], summands := List( pair[1], Source ),
-             idempotents := ListN( pair[2], pair[1], compose ) ), survives );
-    SetKrullSchmidtDecompositionFromAmbientCategory( X, d );
-    return d;
-end );
+    local projectors, keep, summands;
 
-InstallMethod( KrullSchmidtDecompositionFromAmbientCategory, [ IsQuotientCategoryObject ],
-    X -> KrullSchmidtDecompositionFromAmbientCategory( CapCategory( X ), X ) );
-
-InstallMethod( KrullSchmidtDecompositionFromAmbientCategory,
-    [ IsQuotientCategory and IsAdditiveCategory, IsQuotientCategoryObject ],
-  function ( Q, X )
-    local d;
-
-    if not IsIdenticalObj( Q, CapCategory( X ) ) then
-        Error( "the object must belong to the supplied quotient category" );
-    fi;
-    d := KrullSchmidtDecompositionOfObjectOrFail( UnderlyingCell( X ) );
-    if d = fail then
-        Error( "no ambient decomposition found" );
-    fi;
-    return FP_LINEAR_DESCEND_RETRACTS( Q, X,
-        rec( embeddings := d[1], projections := d[2], summands := List( d[1], Source ),
-             idempotents := ListN( d[2], d[1], { p, i } -> PreCompose( p, i ) ) ), e -> not IsZeroForMorphisms( Q, e ) );
+    projectors := ListN( pair[2], pair[1], compose );
+    keep := PositionsProperty( projectors, e -> survives( MorphismConstructor( Q, X, e, X ) ) );
+    summands := List( pair[1]{keep}, i -> ObjectConstructor( Q, Source( i ) ) );
+    return [ ListN( summands, pair[1]{keep}, { Y, i } -> MorphismConstructor( Q, Y, i, X ) ),
+             ListN( summands, pair[2]{keep}, { Y, p } -> MorphismConstructor( Q, X, p, Y ) ) ];
 end );
 
 # Empirical crossover for cold decompositions. Compare exact integers,
@@ -589,31 +557,28 @@ BindGlobal( "FP_LINEAR_HAS_CACHED_DECOMPOSITION",
          ( HasKrullSchmidtDecompositionOfObjectOrFail( X ) and
            KrullSchmidtDecompositionOfObjectOrFail( X ) <> fail ) );
 
-# Both operations can reuse a certified family of splittings.
-BindGlobal( "FP_LINEAR_QUOTIENT_DECOMPOSITION",
-  function ( Q, X )
-    if not IsIdenticalObj( Q, CapCategory( X ) ) then
-        Error( "the object must belong to the supplied quotient category" );
-    fi;
-    if HasKrullSchmidtDecompositionFromAmbientCategory( X ) or
-       FP_LINEAR_HAS_CACHED_DECOMPOSITION( UnderlyingCell( X ) ) then
-        return KrullSchmidtDecompositionFromAmbientCategory( X );
-    fi;
-    if CanCompute( Q, "BasisOfExternalHom" ) and CanCompute( Q, "CoefficientsOfMorphism" ) then
-        return fail;
-    fi;
-    return KrullSchmidtDecompositionFromAmbientCategory( X );
-end );
-
+# Reuse a computed pair without splitting projectors just to obtain them.
 InstallMethod( PrimitiveIdempotentsOfObject,
     [ IsQuotientCategory and IsAdditiveCategory, IsQuotientCategoryObject ],
   function ( Q, X )
-    local d;
-    d := FP_LINEAR_QUOTIENT_DECOMPOSITION( Q, X );
-    if d = fail then
+    local pair;
+
+    if not IsIdenticalObj( Q, CapCategory( X ) ) then
+        Error( "the object must belong to the supplied quotient category" );
+    fi;
+    if HasKrullSchmidtDecompositionOfObject( X ) then
+        pair := KrullSchmidtDecompositionOfObject( X );
+    elif FP_LINEAR_HAS_CACHED_DECOMPOSITION( X ) or
+         ( not ( CanCompute( Q, "BasisOfExternalHom" ) and CanCompute( Q, "CoefficientsOfMorphism" ) )
+           and CanCompute( Q, "KrullSchmidtDecompositionOfObjectOrFail" ) ) then
+        pair := KrullSchmidtDecompositionOfObjectOrFail( X );
+        if pair = fail then
+            TryNextMethod( );
+        fi;
+    else
         TryNextMethod( );
     fi;
-    return d.idempotents;
+    return ListN( pair[2], pair[1], { p, i } -> PreCompose( Q, p, i ) );
 end );
 
 # Local endomorphism rings descend to local rings or the zero ring.
@@ -634,16 +599,11 @@ AddDerivationToCAP( KrullSchmidtDecompositionOfObject,
     [ [ KrullSchmidtDecompositionOfObject, 1, AmbientCategory ],
       [ PreCompose, 2, AmbientCategory ], [ IsZeroForMorphisms, 2 ] ],
   function ( cat, a )
-    local ambient, pair, d;
+    local ambient, pair;
     ambient := AmbientCategory( cat );
-    if HasKrullSchmidtDecompositionFromAmbientCategory( a ) then
-        d := KrullSchmidtDecompositionFromAmbientCategory( a );
-    else
-        pair := KrullSchmidtDecompositionOfObject( ambient, UnderlyingCell( a ) );
-        d := FP_LINEAR_DESCEND_PAIR( cat, a, pair,
-            { p, i } -> PreCompose( ambient, p, i ), e -> not IsZeroForMorphisms( cat, e ) );
-    fi;
-    return [ d.embeddings, d.projections ];
+    pair := KrullSchmidtDecompositionOfObject( ambient, UnderlyingCell( a ) );
+    return FP_LINEAR_DESCEND_PAIR( cat, a, pair,
+        { p, i } -> PreCompose( ambient, p, i ), e -> not IsZeroForMorphisms( cat, e ) );
 end : CategoryFilter := Q -> IsQuotientCategory( Q ) and HasIsKrullSchmidtCategory( Q ) and IsKrullSchmidtCategory( Q ),
       CategoryGetters := rec( ambient := AmbientCategory ),
       # Reserve unconditional descent for categories lacking a cheaper direct route.
@@ -671,17 +631,36 @@ AddDerivationToCAP( IdempotentSplitting,
 end : CategoryFilter := Q -> IsQuotientCategory( Q ) and FP_LINEAR_HAS_ENDOMORPHISM_FIELD( AmbientCategory( Q ) ),
       CategoryGetters := rec( ambient := AmbientCategory ) );
 
+# Optional optimisation. The direct derivation remains available even
+# if the ambient category cannot decompose its objects.
+BindGlobal( "FP_LINEAR_DESCEND_AMBIENT_DECOMPOSITION",
+  function ( cat, a )
+    local ambient, T, pair;
+
+    ambient := AmbientCategory( cat );
+    T := UnderlyingCell( a );
+    if HasKrullSchmidtDecompositionOfObjectOrFail( T ) and
+       KrullSchmidtDecompositionOfObjectOrFail( T ) <> fail then
+        pair := KrullSchmidtDecompositionOfObjectOrFail( T );
+    else
+        pair := KrullSchmidtDecompositionOfObject( T );
+    fi;
+    return FP_LINEAR_DESCEND_PAIR( cat, a, pair,
+        { p, i } -> PreCompose( ambient, p, i ), e -> not IsZeroForMorphisms( cat, e ) );
+end );
+
 AddDerivationToCAP( KrullSchmidtDecompositionOfObject,
     "Reuse ambient retracts or split primitive idempotents in the quotient",
     [ [ PrimitiveIdempotentsOfIdentity, 1 ], [ IdempotentSplitting, 1 ] ],
   function ( cat, a )
-    local d, pairs;
-    if CanCompute( AmbientCategory( cat ), "KrullSchmidtDecompositionOfObject" ) and
-       ( HasKrullSchmidtDecompositionFromAmbientCategory( a ) or
-         FP_LINEAR_HAS_CACHED_DECOMPOSITION( UnderlyingCell( a ) ) or
+    local ambient, T, pairs;
+    ambient := AmbientCategory( cat );
+    T := UnderlyingCell( a );
+    if CanCompute( ambient, "KrullSchmidtDecompositionOfObject" ) and
+       ( ValueOption( "UseAmbientDecomposition" ) = true or
+         FP_LINEAR_HAS_CACHED_DECOMPOSITION( T ) or
          FP_LINEAR_PREFER_AMBIENT_DECOMPOSITION( cat, a ) ) then
-        d := KrullSchmidtDecompositionFromAmbientCategory( a );
-        return [ d.embeddings, d.projections ];
+        return FP_LINEAR_DESCEND_AMBIENT_DECOMPOSITION( cat, a );
     fi;
     pairs := List( PrimitiveIdempotentsOfIdentity( cat, a ), e -> IdempotentSplitting( cat, e ) );
     return [ List( pairs, s -> s[1] ), List( pairs, s -> s[2] ) ];
@@ -725,22 +704,17 @@ AddDerivationToCAP( KrullSchmidtDecompositionOfObjectOrFail,
     [ [ KrullSchmidtDecompositionOfObjectOrFail, 1, AmbientCategory ],
       [ IsZeroForObjects, 1 ], [ PreCompose, 2, AmbientCategory ], [ IsZeroForMorphisms, 2 ] ],
   function ( cat, a )
-    local ambient, pair, d;
+    local ambient, pair;
     if IsZeroForObjects( cat, a ) then
         return [ [ ], [ ] ];
     fi;
-    if HasKrullSchmidtDecompositionFromAmbientCategory( a ) then
-        d := KrullSchmidtDecompositionFromAmbientCategory( a );
-    else
-        ambient := AmbientCategory( cat );
-        pair := KrullSchmidtDecompositionOfObjectOrFail( ambient, UnderlyingCell( a ) );
-        if pair = fail then
-            return fail;
-        fi;
-        d := FP_LINEAR_DESCEND_PAIR( cat, a, pair,
-            { p, i } -> PreCompose( ambient, p, i ), e -> not IsZeroForMorphisms( cat, e ) );
+    ambient := AmbientCategory( cat );
+    pair := KrullSchmidtDecompositionOfObjectOrFail( ambient, UnderlyingCell( a ) );
+    if pair = fail then
+        return fail;
     fi;
-    return [ d.embeddings, d.projections ];
+    return FP_LINEAR_DESCEND_PAIR( cat, a, pair,
+        { p, i } -> PreCompose( ambient, p, i ), e -> not IsZeroForMorphisms( cat, e ) );
 end : CategoryFilter := Q -> IsQuotientCategory( Q ) and HasIsAdditiveCategory( Q ) and IsAdditiveCategory( Q ),
       CategoryGetters := rec( ambient := AmbientCategory ),
       # Prefer the total dispatcher and the direct partial derivation.
