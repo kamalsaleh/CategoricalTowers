@@ -331,10 +331,10 @@ InstallMethod( IsSplitAlgebroid,
     fi;
 
     split_vertex := function ( X )
-        if Length( BasisOfExternalHom( A, X, X ) ) <= 1 then
+        if DimensionOfExternalHom( A, X, X ) <= 1 then
             return true;
         fi;
-        return ForAll( PrimitiveIdempotentsOfObject( X ),
+        return ForAll( PrimitiveIdempotentsOfIdentity( X ),
             e -> FP_LINEAR_SPLIT_CORNER_RADICAL_OR_FAIL( e ) <> fail );
     end;
     return ForAll( SetOfObjects( A ), split_vertex );

@@ -131,8 +131,7 @@ InstallMethod( IsLocalEndomorphismAlgebra, [ IsCapCategoryObject ],
 InstallMethod( NontrivialIdempotentOfObject, [ IsCapCategoryObject ],
     X -> NontrivialIdempotentOfObject( CapCategory( X ), X ) );
 
-InstallMethod( PrimitiveIdempotentsOfObject,
-        [ IsCapCategory, IsCapCategoryObject ],
+BindGlobal( "FP_LINEAR_PRIMITIVE_PROJECTORS",
   function ( A, X )
     local F, coordinates, combine, basis, pending, result, e, rows, corner, matrices, p, f, unit, projectors;
 
@@ -170,6 +169,46 @@ InstallMethod( PrimitiveIdempotentsOfObject,
         fi;
     od;
     return result;
+end );
+
+# Restrict the regular representation algorithm to its supported scalars.
+BindGlobal( "FP_LINEAR_HAS_ENDOMORPHISM_FIELD", function ( C )
+    local k;
+
+    if not ( HasIsHomFiniteLinearCategory( C ) and IsHomFiniteLinearCategory( C )
+             and HasCommutativeSemiringOfLinearCategory( C ) ) then
+        return false;
+    fi;
+    k := CommutativeSemiringOfLinearCategory( C );
+    return IsHomalgInternalRingRep( k ) and IsFieldForHomalg( k ) and
+        ( IsFinite( k!.ring ) or IsIdenticalObj( k!.ring, Rationals ) );
+end );
+
+# Expose the categorical dependencies of the algebra routines to CAP.
+CAP_INTERNAL_ADD_REPLACEMENTS_FOR_METHOD_RECORD( rec(
+    FP_LINEAR_PRIMITIVE_PROJECTORS := [
+        [ "IdentityMorphism", 1 ], [ "BasisOfExternalHom", 1 ],
+        [ "PreCompose", 1 ], [ "CoefficientsOfMorphism", 1 ],
+        [ "LinearCombinationOfMorphisms", 1 ], [ "SubtractionForMorphisms", 1 ] ],
+    FP_LINEAR_TEST_PRIMITIVITY := [
+        [ "IsIdempotent", 1 ], [ "IsZeroForMorphisms", 1 ],
+        [ "BasisOfExternalHom", 1 ], [ "PreCompose", 1 ],
+        [ "CoefficientsOfMorphism", 1 ], [ "LinearCombinationOfMorphisms", 1 ] ],
+) );
+
+AddDerivationToCAP( PrimitiveIdempotentsOfIdentity,
+    "Split the regular representation of the endomorphism algebra into primitive corners",
+    [ [ IdentityMorphism, 1 ], [ BasisOfExternalHom, 1 ], [ PreCompose, 1 ],
+      [ CoefficientsOfMorphism, 1 ], [ LinearCombinationOfMorphisms, 1 ], [ SubtractionForMorphisms, 1 ] ],
+    { cat, a } -> FP_LINEAR_PRIMITIVE_PROJECTORS( cat, a )
+    : CategoryFilter := FP_LINEAR_HAS_ENDOMORPHISM_FIELD );
+
+InstallMethod( PrimitiveIdempotentsOfObject, [ IsCapCategory, IsCapCategoryObject ],
+  function ( A, X )
+    if CanCompute( A, "PrimitiveIdempotentsOfIdentity" ) then
+        return PrimitiveIdempotentsOfIdentity( A, X );
+    fi;
+    return FP_LINEAR_PRIMITIVE_PROJECTORS( A, X );
 end );
 
 InstallMethod( KrullSchmidtDecomposition,
@@ -317,7 +356,7 @@ end );
 InstallMethod( PrimitiveIdempotentsFromSplitQuotient, [ IsCapCategoryObject, IsList ],
     { X, blocks } -> PrimitiveIdempotentsFromSplitQuotient( CapCategory( X ), X, blocks ) );
 
-InstallMethod( IsPrimitiveIdempotent, [ IsCapCategory, IsCapCategoryMorphism ],
+BindGlobal( "FP_LINEAR_TEST_PRIMITIVITY",
   function ( A, e )
     local X, basis, combine, corner;
 
@@ -331,6 +370,25 @@ InstallMethod( IsPrimitiveIdempotent, [ IsCapCategory, IsCapCategoryMorphism ],
     corner := FP_LINEAR_CORNER_REPRESENTATION( A, e, basis, f -> CoefficientsOfMorphism( A, f ), combine );
     return FP_LINEAR_LOCALITY_WITH_WITNESSES( corner.matrices, FP_LINEAR_ENDOMORPHISM_FIELD( A ) );
 end );
+
+# The legacy diagnostic can return fail. Never cache an undecided test
+# as a boolean property of a CAP morphism.
+AddDerivationToCAP( IsPrimitiveIdempotentMorphism,
+    "Test locality in the corner algebra without choosing a splitting",
+    [ [ IsIdempotent, 1 ], [ IsZeroForMorphisms, 1 ], [ BasisOfExternalHom, 1 ],
+      [ PreCompose, 1 ], [ CoefficientsOfMorphism, 1 ], [ LinearCombinationOfMorphisms, 1 ] ],
+  function ( cat, e )
+    local result;
+
+    result := FP_LINEAR_TEST_PRIMITIVITY( cat, e );
+    if result = fail then
+        Error( "locality of the corner algebra is undecided" );
+    fi;
+    return result;
+end : CategoryFilter := FP_LINEAR_HAS_ENDOMORPHISM_FIELD );
+
+InstallMethod( IsPrimitiveIdempotent, [ IsCapCategory, IsCapCategoryMorphism ],
+    FP_LINEAR_TEST_PRIMITIVITY );
 
 InstallMethod( IsPrimitiveIdempotent, [ IsCapCategoryMorphism ],
     e -> IsPrimitiveIdempotent( CapCategory( e ), e ) );
