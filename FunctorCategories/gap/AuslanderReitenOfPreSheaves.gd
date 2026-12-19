@@ -85,3 +85,16 @@ DeclareOperation( "IndecomposableObjectsByAuslanderReiten", [ IsPreSheafCategory
 DeclareOperation( "AuslanderReitenQuiver", [ IsPreSheafCategory ] );
 
 #! @InsertChunk AuslanderReitenAndExt
+
+#! @Description
+#!  Given a short exact sequence $0\to S\xrightarrow{u}P\xrightarrow{p}S\to 0$
+#!  with known projective middle term, return the periodic differential,
+#!  bases in degrees zero and one and a dimension function. The positive
+#!  degrees use the same representatives modulo restrictions from $P$.
+#!  Return <K>fail</K> for invalid data or unconfirmed projectivity.
+#! @Arguments C, u, p
+#! @Returns a record or fail
+DeclareOperation( "ExtDataOfPeriodicSelfExtension",
+    [ IsPreSheafCategory, IsMorphismInPreSheafCategory, IsMorphismInPreSheafCategory ] );
+
+#! @InsertChunk QuaternionDualNumbers

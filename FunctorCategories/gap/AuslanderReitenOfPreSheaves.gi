@@ -164,3 +164,32 @@ InstallMethod( IndecomposableObjectsByAuslanderReiten, [ IsPreSheafCategory ],
 
 InstallMethod( AuslanderReitenQuiver, [ IsPreSheafCategory ],
     C -> AuslanderReitenQuiver( C, IndecomposableObjectsByAuslanderReiten( C ) ) );
+
+InstallMethod( ExtDataOfPeriodicSelfExtension,
+        [ IsPreSheafCategory, IsMorphismInPreSheafCategory, IsMorphismInPreSheafCategory ],
+  function ( C, u, p )
+    local S, P, hom, ext, dimension;
+
+    S := Source( u );
+    P := Range( u );
+    if not IsIdenticalObj( CapCategory( u ), C ) or not IsIdenticalObj( CapCategory( p ), C )
+       or not IsEqualForObjects( C, P, Source( p ) ) or not IsEqualForObjects( C, S, Range( p ) )
+       or not HasIsProjective( P ) or not IsProjective( P )
+       or not IsMonomorphism( C, u ) or not IsEpimorphism( C, p )
+       or not IsZeroForMorphisms( C, PreCompose( C, u, p ) )
+       or not IsIsomorphism( C, KernelLift( C, p, u ) ) then
+        return fail;
+    fi;
+    hom := BasisOfExternalHom( C, S, S );
+    ext := FC_AR_EXT_REPRESENTATIVES( C, u, S );
+    dimension := function ( n )
+        if not IsInt( n ) or n < 0 then
+            Error( "the extension degree must be a nonnegative integer" );
+        elif n = 0 then
+            return Length( hom );
+        fi;
+        return Length( ext );
+    end;
+    return rec( differential := PreCompose( C, p, u ), degree_zero := hom,
+                positive := ext, dimension := dimension );
+end );
