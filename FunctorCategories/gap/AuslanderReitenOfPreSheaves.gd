@@ -22,8 +22,9 @@ DeclareOperation( "AuslanderReitenTranslate", [ IsPreSheafCategory, IsObjectInPr
 #!  ending in <A>M</A>, or <K>fail</K> for projectives. For $N=\tau M$,
 #!  find a nonzero class in the socle of $\operatorname{Ext}^1(M,N)$
 #!  under the action of $\operatorname{End}(N)$ by pushout.
-#!  This requires a split local endomorphism algebra and does not
-#!  require finite representation type.
+#!  This delegates to <C>AlmostSplitSequenceEndingInOrFail</C>. The dual
+#!  <C>AlmostSplitSequenceStartingInOrFail</C> uses the inverse translate.
+#!  Neither direction requires finite representation type.
 #! @Arguments C, M
 #! @Returns a pair of morphisms or fail
 DeclareOperation( "AlmostSplitSequenceEndingIn", [ IsPreSheafCategory, IsObjectInPreSheafCategory ] );
