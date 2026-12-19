@@ -35,7 +35,8 @@ DeclareAttribute( "PrimitiveIdempotentsOfObject", IsCapCategoryObject );
 DeclareOperation( "PrimitiveIdempotentsOfObject", [ IsCapCategory, IsCapCategoryObject ] );
 
 #! @Description
-#!  For additive quotients without Hom bases or coordinates, use
+#!  For additive quotients reuse cached ambient splittings. If the
+#!  quotient lacks Hom bases or coordinates, use
 #!  <C>KrullSchmidtDecompositionFromAmbientCategory</C>. Otherwise
 #!  split the primitive idempotents of <A>M</A> using images or kernels
 #!  of complementary idempotents. The record contains parallel lists
