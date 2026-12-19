@@ -39,7 +39,7 @@ DeclareOperation( "PrimitiveIdempotentsOfObject", [ IsCapCategory, IsCapCategory
 #!  quotient lacks Hom bases or coordinates, use
 #!  <C>KrullSchmidtDecompositionFromAmbientCategory</C>. For a fresh
 #!  decomposition with compatible Hom structures over the same field
-#!  and ambient image or kernel splittings, prefer the ambient category
+#!  and a positive <C>CanSplitIdempotents</C> test, prefer the ambient category
 #!  when the quotient retains more than four fifths of the endomorphism
 #!  dimension. Cached quotient idempotents bypass this estimate.
 #!  Set the option <C>UseQuotientDimensionHeuristic := false</C> to

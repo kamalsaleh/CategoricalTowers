@@ -422,14 +422,13 @@ BindGlobal( "FP_LINEAR_PREFER_AMBIENT_DECOMPOSITION",
        not CanCompute( Q, "HomomorphismStructureOnObjects" ) or
        not CanCompute( C, "HomomorphismStructureOnObjects" ) or
        not CanCompute( C, "BasisOfExternalHom" ) or
-       not CanCompute( C, "CoefficientsOfMorphism" ) or
-       not ( ( CanCompute( C, "ImageEmbedding" ) and CanCompute( C, "CoastrictionToImage" ) ) or
-             ( CanCompute( C, "KernelEmbedding" ) and CanCompute( C, "KernelLift" ) ) ) then
+       not CanCompute( C, "CoefficientsOfMorphism" ) then
         return false;
     fi;
     return FP_LINEAR_PREFER_AMBIENT_DIMENSIONS(
         RankOfObject( HomomorphismStructureOnObjects( T, T ) ),
-        RankOfObject( HomomorphismStructureOnObjects( X, X ) ) );
+        RankOfObject( HomomorphismStructureOnObjects( X, X ) ) ) and
+        CanSplitIdempotents( C, T );
 end );
 
 # Both operations can reuse a certified family of splittings.
