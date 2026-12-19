@@ -227,16 +227,45 @@ InstallMethod( IsBasicAlgebroid,
     return true;
 end );
 
+# In a table algebroid the Hom structure already acts on coefficient
+# rows in the external Hom basis. Its image is e Hom(X,Y) f.
+BindGlobal( "FP_LINEAR_TABLE_ACTION",
+  function ( A, e, f )
+    return EntriesOfHomalgMatrixAsListList( UnderlyingMatrix(
+        HomomorphismStructureOnMorphisms( A, e, f ) ) );
+end );
+
 # Work inside e End(X) e. The regular action on this corner is faithful,
 # and evaluating a projector at the corner unit recovers its coordinates.
 BindGlobal( "FP_LINEAR_CORNER_REPRESENTATION",
   function ( A, e, basis, coordinates, combine )
-    local rows, corner, matrices;
+    local rows, corner, matrices, unit, pivots, inverse, restrict;
 
-    rows := BaseMat( List( basis, b -> coordinates( PreCompose( A, PreCompose( A, e, b ), e ) ) ) );
+    if IsFpAlgebroidFromDataTables( A ) then
+        unit := IdentityMorphism( A, Source( e ) );
+        rows := BaseMat( FP_LINEAR_TABLE_ACTION( A, e, e ) );
+    else
+        rows := BaseMat( List( basis, b -> coordinates( PreCompose( A, PreCompose( A, e, b ), e ) ) ) );
+    fi;
+    if IsEmpty( rows ) then
+        return rec( rows := [], matrices := [] );
+    fi;
+    # Restrict to independent columns once instead of solving a linear
+    # system for every product. BaseMat gives distinct leading positions.
+    pivots := List( rows, r -> PositionProperty( r, x -> not IsZero( x ) ) );
+    inverse := List( rows, r -> r{pivots} )^-1;
     corner := List( rows, combine );
-    matrices := List( corner, b -> List( corner, c ->
-        SolutionMat( rows, coordinates( PreCompose( A, c, b ) ) ) ) );
+    if IsFpAlgebroidFromDataTables( A ) then
+        restrict := function ( b )
+            local action;
+            action := FP_LINEAR_TABLE_ACTION( A, unit, b );
+            return rows * List( action, r -> r{pivots} ) * inverse;
+        end;
+        matrices := List( corner, restrict );
+    else
+        matrices := List( corner, b -> List( corner, c ->
+            coordinates( PreCompose( A, c, b ) ){pivots} * inverse ) );
+    fi;
     return rec( rows := rows, matrices := matrices );
 end );
 
