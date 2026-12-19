@@ -5,20 +5,15 @@
 # form a proper subspace, so some projected basis map is invertible.
 BindGlobal( "FP_LINEAR_IDENTIFY_SUMMAND",
   function ( A, representatives, e )
-    local i, r, maps, f, u, rows, x, v;
+    local i, r, maps, u, rows, x, v;
 
     for i in [ 1 .. Length( representatives ) ] do
         r := representatives[i];
-        maps := List( BasisOfExternalHom( A, Source( e ), Source( r ) ),
-            g -> PreCompose( A, PreCompose( A, e, g ), r ) );
+        maps := FP_LINEAR_TABLE_CORNER_BASIS( A, e, r );
         if IsEmpty( maps ) then
             continue;
         fi;
-        for f in BasisOfExternalHom( A, Source( r ), Source( e ) ) do
-            u := PreCompose( A, PreCompose( A, r, f ), e );
-            if IsZeroForMorphisms( A, u ) then
-                continue;
-            fi;
+        for u in FP_LINEAR_TABLE_CORNER_BASIS( A, r, e ) do
             rows := List( maps, g -> CoefficientsList( PreCompose( A, u, g ) ) );
             x := SolutionMat( rows, CoefficientsList( r ) );
             if x <> fail then
@@ -83,12 +78,22 @@ end );
 InstallMethod( FP_LINEAR_MORITA_DATA,
         [ IsFpAlgebroidFromDataTables ],
   function ( A )
-    local vertices, classes, representatives, parts, K, projects, tables, B;
+    local vertices, classes, representatives, parts, K, projects, tables, B, k, decomposable;
 
-    if ( HasIsBasicAlgebroid( A ) and IsBasicAlgebroid( A ) ) or IsSplitBasicAlgebroid( A ) then
+    if HasIsBasicAlgebroid( A ) and IsBasicAlgebroid( A ) then
         return rec( basic := A );
     fi;
     vertices := SetOfObjects( A );
+    # A decomposable vertex already rules out basicness. Avoid computing
+    # radical powers just to rediscover this before classifying summands.
+    k := CommutativeSemiringOfLinearCategory( A );
+    decomposable := IsHomalgInternalRingRep( k ) and IsFieldForHomalg( k )
+        and ( IsFinite( k!.ring ) or IsIdenticalObj( k!.ring, Rationals ) )
+        and ForAny( vertices, X -> Length( BasisOfExternalHom( A, X, X ) ) > 1
+            and Length( PrimitiveIdempotentsOfObject( X ) ) > 1 );
+    if not decomposable and IsSplitBasicAlgebroid( A ) then
+        return rec( basic := A );
+    fi;
     classes := FP_LINEAR_PRIMITIVE_CLASSES( A );
     representatives := classes.representatives;
     parts := List( vertices, X -> Filtered( classes.parts,

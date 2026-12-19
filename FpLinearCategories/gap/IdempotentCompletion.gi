@@ -17,6 +17,8 @@ BindGlobal( "FP_LINEAR_KAROUBI_HOMS",
         b := IdentityMorphism( C, Y );
         if IsCongruentForMorphisms( C, e, a ) and IsCongruentForMorphisms( C, d, b ) then
             basis := BasisOfExternalHom( C, X, Y );
+        elif IsFpAlgebroidFromDataTables( C ) and IsHomalgInternalRingRep( k ) and IsFieldForHomalg( k ) then
+            basis := FP_LINEAR_TABLE_CORNER_BASIS( C, e, d );
         elif CanCompute( C, "BasisOfSolutionsOfHomogeneousLinearSystemInLinearCategory" ) then
             basis := List( BasisOfSolutionsOfHomogeneousLinearSystemInLinearCategory( C,
                 [ [ a - e ], [ a ] ], [ [ b ], [ b - d ] ] ), sol -> sol[1] );

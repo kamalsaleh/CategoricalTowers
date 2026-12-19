@@ -235,6 +235,19 @@ BindGlobal( "FP_LINEAR_TABLE_ACTION",
         HomomorphismStructureOnMorphisms( A, e, f ) ) );
 end );
 
+# Take a basis of the image of the projection u -> e u f.
+BindGlobal( "FP_LINEAR_TABLE_CORNER_BASIS",
+  function ( A, e, f )
+    local X, Y;
+    X := Source( e );
+    Y := Source( f );
+    if IsEmpty( BasisOfExternalHom( A, X, Y ) ) then
+        return [];
+    fi;
+    return List( BaseMat( FP_LINEAR_TABLE_ACTION( A, e, f ) ),
+        row -> MorphismConstructor( A, X, row, Y ) );
+end );
+
 # Work inside e End(X) e. The regular action on this corner is faithful,
 # and evaluating a projector at the corner unit recovers its coordinates.
 BindGlobal( "FP_LINEAR_CORNER_REPRESENTATION",
