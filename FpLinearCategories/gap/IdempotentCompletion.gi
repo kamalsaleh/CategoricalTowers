@@ -256,7 +256,7 @@ BindGlobal( "FP_LINEAR_SPLIT_BY_ENTRIES",
             fi;
         od;
         if pivot = fail then
-            Error( "no invertible entry in the residual projector; use the idempotent completion" );
+            return fail;
         fi;
         i := a;
         p := PreCompose( D, b, pivot );
@@ -337,8 +337,11 @@ InstallMethod( SplittingOfIdempotent, [ IsCapCategory, IsCapCategoryMorphism ],
         a := IdentityMorphism( C, X ) - e;
         i := KernelEmbedding( C, a );
         p := KernelLift( C, a, X, e );
-    elif FP_LINEAR_HAS_ENTRY_SPLITTING( C ) then
-        a := FP_LINEAR_SPLIT_BY_ENTRIES( C, e );
+    elif CanCompute( C, "IdempotentSplittingOrFail" ) then
+        a := IdempotentSplittingOrFail( C, e );
+        if a = fail then
+            Error( "no splitting found; use the idempotent completion" );
+        fi;
         i := a[1];
         p := a[2];
     else
@@ -360,7 +363,14 @@ InstallMethod( ExtendFunctorFromIdempotentCompletion, [ IsCapFunctor ],
         if CanCompute( D, "IdempotentSplitting" ) then
             return IdempotentSplitting( D, e );
         fi;
-        # Some targets certify only individual objects, e.g. bounded complexes.
+        if CanCompute( D, "IdempotentSplittingOrFail" ) then
+            s := IdempotentSplittingOrFail( D, e );
+            if s = fail then
+                Error( "cannot extend the functor without a splitting of the image idempotent" );
+            fi;
+            return s;
+        fi;
+        # Compatibility with older target categories.
         s := SplittingOfIdempotent( e );
         return [ s.inclusion, s.projection ];
     end;

@@ -45,6 +45,9 @@ DeclareOperation( "CanSplitIdempotents", [ IsCapCategory ] );
 DeclareOperation( "CanSplitIdempotents", [ IsCapCategory, IsCapCategoryObject ] );
 
 #! @Description
+#!  Use <C>IdempotentSplittingOrFail</C> for a partial splitting. In an
+#!  additive closure the entry algorithm returns <K>fail</K> if no
+#!  invertible entry remains in a nonzero residual projector.
 #!  The CAP operation <C>IdempotentSplitting( e )</C> returns the pair
 #!  <C>[ inclusion, projection ]</C>. This compatibility attribute also
 #!  supports categories with splittings only on selected objects.

@@ -216,8 +216,11 @@ InstallMethod( KrullSchmidtDecomposition,
   function ( C, M )
     local es, splittings;
 
-    if CanCompute( C, "KrullSchmidtDecompositionOfObject" ) then
-        splittings := KrullSchmidtDecompositionOfObject( M );
+    if CanCompute( C, "KrullSchmidtDecompositionOfObjectOrFail" ) then
+        splittings := KrullSchmidtDecompositionOfObjectOrFail( M );
+        if splittings = fail then
+            Error( "no decomposition found; use KrullSchmidtDecompositionOfObjectOrFail to handle failure" );
+        fi;
         return rec( embeddings := splittings[1], projections := splittings[2],
             summands := List( splittings[1], Source ),
             idempotents := ListN( splittings[2], splittings[1], { p, i } -> PreCompose( C, p, i ) ) );
@@ -311,8 +314,7 @@ CAP_INTERNAL_ADD_REPLACEMENTS_FOR_METHOD_RECORD( rec(
         [ "UniversalMorphismIntoDirectSum", 1 ] ],
 ) );
 
-AddDerivationToCAP( IdempotentSplitting,
-    "Split idempotents by invertible entries between indecomposable vertices",
+BindGlobal( "FP_LINEAR_ENTRY_SPLITTING_OPERATIONS",
     [ [ ObjectConstructor, 1 ],
       [ InjectionOfCofactorOfDirectSumWithGivenDirectSum, 1 ],
       [ ProjectionInFactorOfDirectSumWithGivenDirectSum, 1 ],
@@ -324,9 +326,28 @@ AddDerivationToCAP( IdempotentSplitting,
       [ ZeroObject, 1 ],
       [ ZeroMorphism, 1 ],
       [ UniversalMorphismFromDirectSum, 1 ],
-      [ UniversalMorphismIntoDirectSum, 1 ] ],
+      [ UniversalMorphismIntoDirectSum, 1 ] ] );
+
+AddDerivationToCAP( IdempotentSplitting,
+    "Split idempotents by invertible entries between indecomposable vertices",
+    FP_LINEAR_ENTRY_SPLITTING_OPERATIONS,
+  function ( cat, e )
+    local pair;
+    pair := FP_LINEAR_SPLIT_BY_ENTRIES( cat, e );
+    Assert( 0, pair <> fail );
+    return pair;
+end : CategoryFilter := FP_LINEAR_LOCAL_VERTEX_CLOSURE );
+
+# Without a locality certificate, an invertible entry still gives a
+# retract. A stalled residual is inconclusive, even after good pivots.
+AddDerivationToCAP( IdempotentSplittingOrFail,
+    "Try to split the entire projector by invertible entries",
+    FP_LINEAR_ENTRY_SPLITTING_OPERATIONS,
     { cat, e } -> FP_LINEAR_SPLIT_BY_ENTRIES( cat, e )
-    : CategoryFilter := FP_LINEAR_LOCAL_VERTEX_CLOSURE );
+    : CategoryFilter := D -> IsAdditiveClosureCategory( D ) and
+        not FP_LINEAR_LOCAL_VERTEX_CLOSURE( D ) and
+        IsFpAlgebroidFromDataTables( UnderlyingCategory( D ) ) and
+        FP_LINEAR_HAS_ENDOMORPHISM_FIELD( D ) );
 
 AddDerivationToCAP( KrullSchmidtDecompositionOfObject,
     "Read off the summands of a formal sum of indecomposable vertices",
