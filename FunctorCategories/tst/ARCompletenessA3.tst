@@ -22,4 +22,22 @@ gap> verify( C, L, [ witness[1], witness[2], witness[3], [] ] );
 false
 gap> verify( C, L, Concatenation( witness{[ 1, 2 ]}, List( witness{[ 3 .. 5 ]}, Reversed ) ) );
 true
+
+# Certification makes the radical and irreducible derivations available
+# on the wrapper, preserving the order of the certified representatives.
+gap> List( G, ObjectDatum ) = L and ForAll( G, x -> IsIdenticalObj( CapCategory( x ), W ) );
+true
+gap> List( [ C, W ], cat -> CanCompute( cat, "AdditiveGenerators" ) );
+[ false, true ]
+gap> List( [ 1 .. 3 ], n -> Sum( G, x -> Sum( G, y ->
+> Length( BasisOfRadicalPowerOfExternalHom( W, x, y, n ) ) ) ) );
+[ 9, 3, 0 ]
+gap> Sum( G, x -> Sum( G, y -> Length( BasisOfIrreducibleMorphisms( W, x, y ) ) ) );
+6
+gap> CategoryWithCertifiedAdditiveGeneratorsOrFail( C, L, bad );
+fail
+gap> CategoryWithCertifiedAdditiveGeneratorsOrFail( C, 5 );
+fail
+gap> Length( AdditiveGenerators( D ) );
+6
 gap> STOP_TEST( "ARCompletenessA3", 1 );

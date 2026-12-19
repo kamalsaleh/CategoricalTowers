@@ -31,4 +31,29 @@ IsValidCompletenessCertificateFromProjectives( C, L, dual );
 CompletenessCertificateFromInjectivesOrFail( C, L{[ 1 .. 5 ]} );
 #! fail
 #! @EndExample
+#! Reuse the certificate to install the generators before finalizing a
+#! wrapper. This lets CAP derive radical powers and irreducible morphisms
+#! without assuming a complete list in the original category.
+#! @Example
+W := CategoryWithCertifiedAdditiveGeneratorsOrFail( C, L, witness );;
+G := AdditiveGenerators( W );;
+List( G, ObjectDatum ) = L;
+#! true
+List( [ C, W ], D -> CanCompute( D, "AdditiveGenerators" ) );
+#! [ false, true ]
+List( [ 1 .. 3 ], n -> Sum( G, x -> Sum( G, y ->
+    Length( BasisOfRadicalPowerOfExternalHom( W, x, y, n ) ) ) ) );
+#! [ 9, 3, 0 ]
+Sum( G, x -> Sum( G, y -> Length( BasisOfIrreducibleMorphisms( W, x, y ) ) ) );
+#! 6
+#! @EndExample
+#! For automatic discovery use a bound on the number of classes.
+#! A failed search leaves the category unchanged.
+#! @Example
+CategoryWithCertifiedAdditiveGeneratorsOrFail( C, 5 );
+#! fail
+D := CategoryWithCertifiedAdditiveGeneratorsOrFail( C, 6 );;
+Length( AdditiveGenerators( D ) );
+#! 6
+#! @EndExample
 #! @EndChunk

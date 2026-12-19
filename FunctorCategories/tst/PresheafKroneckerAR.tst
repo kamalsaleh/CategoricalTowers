@@ -29,4 +29,8 @@ true
 # A bounded search cannot exhaust the preinjective or preprojective component.
 gap> [ IndecomposablesFromInjectivesOrFail( C, 3 ), IndecomposablesFromProjectivesOrFail( C, 3 ) ];
 [ fail, fail ]
+gap> CategoryWithCertifiedAdditiveGeneratorsOrFail( C, 3 );
+fail
+gap> CanCompute( C, "AdditiveGenerators" );
+false
 gap> STOP_TEST( "PresheafKroneckerAR", 1 );
