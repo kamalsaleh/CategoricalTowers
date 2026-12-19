@@ -469,8 +469,10 @@ BindGlobal( "FP_LINEAR_LIFT_PROJECTORS",
     return result;
 end );
 
-InstallMethod( PrimitiveIdempotentsFromSplitQuotient,
-        [ IsCapCategory, IsCapCategoryObject, IsList ],
+# The matrices in each block represent the external Hom basis in
+# precomposition order. Check that the map onto the product of blocks
+# is multiplicative and surjective with radical kernel before lifting.
+BindGlobal( "FP_LINEAR_PROJECTORS_FROM_BLOCKS_OR_FAIL",
   function ( A, X, blocks )
     local basis, d, valid, matrices, images, size, i, j, block, offset,
           representatives, lift, units;
@@ -517,9 +519,6 @@ InstallMethod( PrimitiveIdempotentsFromSplitQuotient,
     od;
     return FP_LINEAR_LIFT_PROJECTORS( A, X, basis, representatives );
 end );
-
-InstallMethod( PrimitiveIdempotentsFromSplitQuotient, [ IsCapCategoryObject, IsList ],
-    { X, blocks } -> PrimitiveIdempotentsFromSplitQuotient( CapCategory( X ), X, blocks ) );
 
 BindGlobal( "FP_LINEAR_TEST_PRIMITIVITY",
   function ( A, e )

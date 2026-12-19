@@ -35,14 +35,3 @@
 #!  For objects in a nonadditive Karoubi envelope, split the primitive
 #!  idempotents of the identity individually using <C>IdempotentSplitting</C>.
 #!  The sources of the inclusions have local endomorphism rings.
-
-#! @Description
-#!  Decompose the identity over the rationals using a supplied split
-#!  semisimple quotient. Each entry of <A>blocks</A> is the list of
-#!  square rational matrices representing the external endomorphism
-#!  basis in one simple factor, in basis order and precomposition order.
-#!  Check multiplicativity, surjectivity and radical kernel before
-#!  lifting the diagonal units. Return <K>fail</K> for invalid data.
-#! @Arguments X, blocks
-DeclareOperation( "PrimitiveIdempotentsFromSplitQuotient", [ IsCapCategoryObject, IsList ] );
-DeclareOperation( "PrimitiveIdempotentsFromSplitQuotient", [ IsCapCategory, IsCapCategoryObject, IsList ] );

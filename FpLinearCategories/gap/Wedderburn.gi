@@ -116,7 +116,7 @@ end );
 InstallMethod( SplitMatrixBlocksOfEndomorphismAlgebra, [ IsCapCategoryObject ],
     X -> SplitMatrixBlocksOfEndomorphismAlgebra( CapCategory( X ), X ) );
 
-InstallMethod( PrimitiveIdempotentsFromSplitQuotient, [ IsCapCategory, IsCapCategoryObject ],
+BindGlobal( "FP_LINEAR_SPLIT_PROJECTORS_OR_FAIL",
   function ( C, X )
     local blocks, es;
 
@@ -124,15 +124,12 @@ InstallMethod( PrimitiveIdempotentsFromSplitQuotient, [ IsCapCategory, IsCapCate
     if blocks = fail then
         return fail;
     fi;
-    es := PrimitiveIdempotentsFromSplitQuotient( C, X, blocks );
+    es := FP_LINEAR_PROJECTORS_FROM_BLOCKS_OR_FAIL( C, X, blocks );
     if es = fail or IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( C, X, es ) <> true then
         return fail;
     fi;
     return es;
 end );
-
-InstallMethod( PrimitiveIdempotentsFromSplitQuotient, [ IsCapCategoryObject ],
-    X -> PrimitiveIdempotentsFromSplitQuotient( CapCategory( X ), X ) );
 
 # A principal right ideal xB has a generator e = xy with xyx = x.
 # For degree 2r the required right ideal has rational dimension 4r.
