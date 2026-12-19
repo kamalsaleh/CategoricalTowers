@@ -28,7 +28,7 @@ false
 
 # Check the complete family in the original matrix coordinates.
 # Orthogonal rank-one projectors summing to I are necessarily primitive.
-gap> es := PrimitiveIdempotentsOfIdentity( A.X1 );;
+gap> es := PrimitiveIdempotentsOfIdentityOrFail( A.X1 );;
 gap> images := List( es, e -> Sum( ListN( CoefficientsList( e ), ms, { c, m } -> c * m ) ) );;
 gap> List( images, RankMat );
 [ 1, 1, 1 ]
@@ -44,6 +44,6 @@ gap> inv := basis^-1;;
 gap> product := { i, f, g, j } -> ListN( f, g, { x, y } -> x * y ) * inv;;
 gap> hom := rec( basis := basis, pivot := 1 );;
 gap> R := AlgebroidFromDataTables( FP_LINEAR_TABLES_FROM_BASES( k, [ [ hom ] ], product ) );;
-gap> Length( PrimitiveIdempotentsOfIdentity( R.X1 ) );
+gap> Length( PrimitiveIdempotentsOfIdentityOrFail( R.X1 ) );
 9
 gap> STOP_TEST( "DenseMatrixAlgebra.tst", 1 );

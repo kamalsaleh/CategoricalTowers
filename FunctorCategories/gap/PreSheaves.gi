@@ -1101,6 +1101,55 @@ InstallMethod( AddAdditionalPrecompiledFunctionsToPreSheafCategory,
 end );
 
 ##
+# Restriction along kQ -> A is fully faithful and preserves summands.
+# Dynkin representations have split indecomposables. For the ordinary
+# Kronecker quiver the regular blocks have residue fields k[t]/(p).
+# Directed paths and cycles have interval or primary cyclic blocks.
+BindGlobal( "FC_KNOWN_DIVISION_FACTORS_OF_QUIVER", function ( q )
+    local sources, targets, n, edges, neighbours, diagonal, leaves, i, j;
+
+    sources := IndicesOfSources( q );
+    targets := IndicesOfTargets( q );
+    if IsDuplicateFree( sources ) and IsDuplicateFree( targets ) then
+        return true;
+    fi;
+    n := NumberOfObjects( q );
+    if n = 2 and Length( sources ) = 2 and sources[1] = sources[2] and
+       targets[1] = targets[2] and sources[1] <> targets[1] then
+        return true;
+    fi;
+
+    # Test positive definiteness of 2I minus the undirected adjacency
+    # matrix by exact leaf elimination. A remaining cycle excludes it.
+    edges := ListN( sources, targets, { a, b } -> Set( [ a, b ] ) );
+    if not IsDuplicateFree( edges ) or ForAny( edges, e -> Length( e ) = 1 ) then
+        return false;
+    fi;
+    neighbours := List( [ 1 .. n ], i -> [] );
+    for i in [ 1 .. Length( sources ) ] do
+        Add( neighbours[sources[i]], targets[i] );
+        Add( neighbours[targets[i]], sources[i] );
+    od;
+    diagonal := ListWithIdenticalEntries( n, 2 );
+    leaves := Filtered( [ 1 .. n ], i -> Length( neighbours[i] ) = 1 );
+    while not IsEmpty( leaves ) do
+        i := Remove( leaves );
+        if IsEmpty( neighbours[i] ) then
+            continue;
+        fi;
+        j := Remove( neighbours[i] );
+        Remove( neighbours[j], Position( neighbours[j], i ) );
+        diagonal[j] := diagonal[j] - 1 / diagonal[i];
+        if diagonal[j] <= 0 then
+            return false;
+        fi;
+        if Length( neighbours[j] ) = 1 then
+            Add( leaves, j );
+        fi;
+    od;
+    return ForAll( neighbours, IsEmpty );
+end );
+
 InstallGlobalFunction( ADD_ADMISSIBLE_ALGEBROID_STRUCTURE_TO_PRESHEAF_CATEGORY,
   function ( PSh )
     local B, auxiliary_indices;
@@ -2261,6 +2310,13 @@ InstallMethodWithCache( PreSheavesOfFpEnrichedCategory,
     
     if HasIsLinearCategoryOverCommutativeRing( B ) and IsLinearCategoryOverCommutativeRing( B ) then
         
+        if IsFpAlgebroidFromDataTables( B ) and
+           ( ( IsCategoryOfRows( D ) and HasUnderlyingRing( D ) and IsFieldForHomalg( UnderlyingRing( D ) ) ) or
+             IsMatrixCategory( D ) ) and
+           FC_KNOWN_DIVISION_FACTORS_OF_QUIVER( UnderlyingQuiver( B ) ) then
+            SetFilterObj( PSh, FP_LINEAR_KNOWN_DIVISION_FACTORS );
+        fi;
+
         if HasIsAdmissibleAlgebroid( B ) or CAP_NAMED_ARGUMENTS.check_admissibility then
             
             if IsAdmissibleAlgebroid( B ) then

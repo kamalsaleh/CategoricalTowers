@@ -4,20 +4,23 @@
 
 #!  <C>NontrivialIdempotentOfObjectOrFail</C> searches for one
 #!  nonzero proper projector without requiring the full decomposition.
-#!  An undecided rational corner can still raise an error.
+#!  An undecided rational corner returns <K>fail</K>.
 #!
 #!  The CAP operation <C>PrimitiveIdempotentsOfIdentity</C> computes
 #!  pairwise orthogonal primitive endomorphisms of an object
 #!  whose sum is the identity. The zero object gives the empty list.
-#!  This only requires a finite-dimensional endomorphism algebra with
+#!  This requires a finite-dimensional endomorphism algebra with
 #!  computable basis, coordinates, composition and linear combinations.
-#!  The default method supports internal finite fields and the rationals.
+#!  The default method is total over internal finite fields. Over the rationals,
+#!  it requires a guarantee that every division factor is a field or a quaternion
+#!  algebra over the rationals. For example, diagonal vertex dimensions below
+#!  eight suffice for a data table algebroid and its additive closure.
 #!  Over the rationals, a faithful action on a right ideal of dimension
 #!  <M>n</M> in a corner of dimension <M>n^2</M> allows the method to
 #!  lift diagonal matrix units directly.
-#!  It may enumerate linear combinations and raises an error if locality
-#!  over the rationals remains undecided. The idempotents need not split
-#!  in the given category.
+#!  Without a guarantee, use <C>PrimitiveIdempotentsOfIdentityOrFail</C>.
+#!  If locality remains undecided it returns <K>fail</K> and discards any
+#!  partial family. The idempotents need not split in the given category.
 
 #! @InsertChunk FreydDecomposition
 

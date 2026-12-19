@@ -15,7 +15,7 @@
 #!  $E=e\operatorname{End}(X)e$ must satisfy
 #!  $\dim_k(E/\operatorname{rad}(E))=1$. The summands need only exist
 #!  in the idempotent completion. Zero vertices contribute no summands.
-#!  The general method uses <C>PrimitiveIdempotentsOfIdentity</C> over
+#!  The general method uses <C>PrimitiveIdempotentsOfIdentityOrFail</C> over
 #!  internal finite fields and the rationals. Undecided decompositions
 #!  raise an error. For a known basic algebroid the method only needs
 #!  <C>IsSplitBasicAlgebroid</C>.
@@ -92,7 +92,7 @@ DeclareAttribute( "MinimalSetOfGeneratingMorphisms", IsFpAlgebroidFromDataTables
 #!  idempotent $e_i$ per isomorphism class of summands, in the same order
 #!  as <C>BasicAlgebroid</C>. The vertices are labelled $X_1,X_2,\ldots$.
 #!  Zero objects contribute no vertices. This uses the same coefficient
-#!  fields and decomposition algorithm as <C>PrimitiveIdempotentsOfIdentity</C>.
+#!  fields and decomposition algorithm as <C>PrimitiveIdempotentsOfIdentityOrFail</C>.
 #!  In the idempotent completion put $P_i=(X,e_i)$ for $e_i$ on $X$.
 #!  For $R_{ij}=\operatorname{rad}(P_i,P_j)$ the number of arrows
 #!  from $i$ to $j$ is

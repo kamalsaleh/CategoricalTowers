@@ -23,16 +23,16 @@ gap> tables := FP_LINEAR_TABLES_FROM_BASES( k, [ [ hom ] ],
 gap> A := AlgebroidFromDataTables( tables );;
 gap> IsPrimitiveIdempotentMorphismOrFail( IdentityMorphism( A.X1 ) );
 false
-gap> es := PrimitiveIdempotentsOfIdentity( A.X1 );;
+gap> es := PrimitiveIdempotentsOfIdentityOrFail( A.X1 );;
 gap> List( es, e -> RankMat( Sum( ListN( CoefficientsList( e ), ms, { c, m } -> c*m ) ) ) );
 [ 1, 1, 1 ]
 gap> IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( A.X1, es );
 true
 gap> IsBasicAlgebroid( A );
 false
-gap> IsLocalEndomorphismRing( A.X1 );
+gap> IsLocalEndomorphismRingOrFail( A.X1 );
 false
-gap> IsPrimitiveIdempotentMorphism( NontrivialIdempotentOfObjectOrFail( A.X1 ) );
+gap> IsPrimitiveIdempotentMorphismOrFail( NontrivialIdempotentOfObjectOrFail( A.X1 ) );
 true
 
 # Lift in the presence of a nonzero radical, without supplying blocks.

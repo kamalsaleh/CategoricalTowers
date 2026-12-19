@@ -307,6 +307,17 @@ InstallMethod( FP_LINEAR_SPLIT_CORNER_RADICAL_OR_FAIL,
     return List( Basis( J ), m -> combine( unit * m * corner.rows ) );
 end );
 
+# These constructors need a certified family for each particular
+# vertex, even when the category has no total decomposition algorithm.
+BindGlobal( "FP_LINEAR_VERTEX_PROJECTORS", function ( X )
+    local es;
+    es := PrimitiveIdempotentsOfIdentityOrFail( X );
+    if es = fail then
+        Error( "could not certify a complete family of primitive vertex projectors" );
+    fi;
+    return es;
+end );
+
 # Every simple factor occurs in at least one vertex corner. Passing to
 # primitive corners removes the matrix multiplicities and retains precisely
 # the residue division algebras. Repeated summands do not affect this test.
@@ -334,7 +345,7 @@ InstallMethod( IsSplitAlgebroid,
         if DimensionOfExternalHom( A, X, X ) <= 1 then
             return true;
         fi;
-        return ForAll( PrimitiveIdempotentsOfIdentity( X ),
+        return ForAll( FP_LINEAR_VERTEX_PROJECTORS( X ),
             e -> FP_LINEAR_SPLIT_CORNER_RADICAL_OR_FAIL( e ) <> fail );
     end;
     return ForAll( SetOfObjects( A ), split_vertex );

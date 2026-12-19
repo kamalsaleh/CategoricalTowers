@@ -35,7 +35,7 @@ InstallMethod( FP_LINEAR_PRIMITIVE_CLASSES,
 
     # Keep the first representative of each isomorphism class in vertex order.
     vertices := SetOfObjects( A );
-    summands := Concatenation( List( vertices, PrimitiveIdempotentsOfIdentity ) );
+    summands := Concatenation( List( vertices, FP_LINEAR_VERTEX_PROJECTORS ) );
     classify := function ( state, e )
         local reps, part;
         reps := state.representatives;
@@ -90,7 +90,7 @@ InstallMethod( FP_LINEAR_MORITA_DATA,
     decomposable := IsHomalgInternalRingRep( k ) and IsFieldForHomalg( k )
         and ( IsFinite( k!.ring ) or IsIdenticalObj( k!.ring, Rationals ) )
         and ForAny( vertices, X -> DimensionOfExternalHom( A, X, X ) > 1
-            and Length( PrimitiveIdempotentsOfIdentity( X ) ) > 1 );
+            and Length( FP_LINEAR_VERTEX_PROJECTORS( X ) ) > 1 );
     if not decomposable and IsSplitBasicAlgebroid( A ) then
         return rec( basic := A );
     fi;

@@ -11,7 +11,7 @@ gap> M := DirectSum( C, L );;
 
 gap> tables := DataTablesOfLinearCategory( C, [ M ] );;
 gap> E12 := AlgebroidFromDataTables( tables );;
-gap> es := PrimitiveIdempotentsOfIdentity( E12.X1 );;
+gap> es := PrimitiveIdempotentsOfIdentityOrFail( E12.X1 );;
 gap> [ Dimension( E12 ), Length( es ), IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( E12.X1, es ) ];
 [ 56, 12, true ]
 

@@ -1,13 +1,44 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-# Only a proof of locality permits returning fail to the decomposition.
+# Sufficient condition: every division factor is commutative or
+# quaternion over Q. This bound passes to matrix rings, corners and
+# quotients. In an additive closure each simple factor already occurs
+# in a diagonal vertex corner. Do not infer this from finite type.
+BindGlobal( "FP_LINEAR_KNOWN_DIVISION_FACTORS", NewFilter( "FP_LINEAR_KNOWN_DIVISION_FACTORS" ) );
+
+BindGlobal( "FP_LINEAR_SUPPORTED_FACTORS", function ( C )
+    local ranks;
+
+    while ( ( IsAdditiveClosureCategory( C ) or IsIdempotentCompletion( C ) ) and HasUnderlyingCategory( C ) ) or
+          ( IsQuotientCategory( C ) and HasAmbientCategory( C ) ) do
+        if IsQuotientCategory( C ) then
+            C := AmbientCategory( C );
+        else
+            C := UnderlyingCategory( C );
+        fi;
+    od;
+
+    if FP_LINEAR_KNOWN_DIVISION_FACTORS( C ) or
+       ( IsCategoryOfRows( C ) and HasUnderlyingRing( C ) and IsFieldForHomalg( UnderlyingRing( C ) ) ) then
+        return true;
+    elif IsFpAlgebroidFromDataTables( C ) and HasHomomorphismStructureOnObjectsRanks( C ) then
+        # A noncommutative division algebra has dimension d^2 [Z:Q],
+        # d >= 2. Below eight the only possibility is a Q-quaternion.
+        ranks := HomomorphismStructureOnObjectsRanks( C );
+        return ForAll( [ 1 .. Length( ranks ) ], i -> ranks[i][i] < 8 );
+    fi;
+    return false;
+end );
+
+# false certifies a local corner. fail is inconclusive and must discard
+# every projector collected so far. A record replaces the entire family.
 BindGlobal( "FP_LINEAR_FIND_PROJECTOR",
   function ( F, matrices, A, X )
     local p, test, d, values, coefficients, es;
 
     d := Length( matrices );
     if d = 1 then
-        return fail;
+        return false;
     fi;
     p := FP_LINEAR_BASIS_PROJECTOR( F, matrices );
     if p <> fail then
@@ -15,7 +46,7 @@ BindGlobal( "FP_LINEAR_FIND_PROJECTOR",
     fi;
     test := FP_LINEAR_IS_LOCAL_MATRIX_ALGEBRA( matrices, F );
     if test = true then
-        return fail;
+        return false;
     fi;
     p := FP_LINEAR_SMALL_PROJECTOR( F, matrices );
     if p <> fail then
@@ -24,14 +55,17 @@ BindGlobal( "FP_LINEAR_FIND_PROJECTOR",
     # Before giving up or enumerating indefinitely, try the full
     # quotient of End(X). Its verified family replaces all partial
     # corner splittings, even if the current corner is proper.
-    if IsIdenticalObj( F, Rationals ) then
+    if IsIdenticalObj( F, Rationals ) and CanCompute( A, "IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail" ) then
         es := FP_LINEAR_WEDDERBURN_PROJECTORS_OR_FAIL( A, X );
         if es <> fail and Length( es ) > 1 then
             return rec( family := es );
         fi;
     fi;
-    if test = fail then
-        Error( "no splitting element found and locality of the rational corner is undecided" );
+    # The only undecided case is a noncommutative simple quotient
+    # of dimension greater than four. With the bound above this cannot
+    # be a division ring, so exhaustive projector search terminates.
+    if test = fail and not FP_LINEAR_SUPPORTED_FACTORS( A ) then
+        return fail;
     fi;
     # Only proved nonlocality permits an unbounded search.
     if IsIdenticalObj( F, Rationals ) then
@@ -99,11 +133,15 @@ end );
 
 BindGlobal( "FP_LINEAR_LOCALITY_OF_ENDOMORPHISMS",
   function ( A, X )
-    local basis, matrices;
+    local basis, matrices, test;
 
     basis := BasisOfExternalHom( A, X, X );
     matrices := FP_LINEAR_RIGHT_MULTIPLICATION_MATRICES( A, basis );
-    return FP_LINEAR_LOCALITY_WITH_WITNESSES( matrices, FP_LINEAR_ENDOMORPHISM_FIELD( A ) );
+    test := FP_LINEAR_LOCALITY_WITH_WITNESSES( matrices, FP_LINEAR_ENDOMORPHISM_FIELD( A ) );
+    if test = fail and FP_LINEAR_SUPPORTED_FACTORS( A ) then
+        return false;
+    fi;
+    return test;
 end );
 
 BindGlobal( "FP_LINEAR_PRIMITIVE_PROJECTORS",
@@ -128,6 +166,8 @@ BindGlobal( "FP_LINEAR_PRIMITIVE_PROJECTORS",
         if IsRecord( p ) then
             return p.family;
         elif p = fail then
+            return fail;
+        elif p = false then
             Add( result, e );
         else
             unit := SolutionMat( rows, coordinates( e ) );
@@ -313,20 +353,24 @@ CAP_INTERNAL_ADD_REPLACEMENTS_FOR_METHOD_RECORD( rec(
         [ "CoefficientsOfMorphism", 1 ], [ "LinearCombinationOfMorphisms", 1 ] ],
 ) );
 
-# Keep an undecided test available to the category constructor without
-# storing fail as a Boolean property of the object.
-AddDerivationToCAP( IsLocalEndomorphismRing,
-    "Test locality in the right regular representation",
-    [ [ BasisOfExternalHom, 1 ], [ PreCompose, 1 ], [ CoefficientsOfMorphism, 1 ] ],
-  function ( cat, a )
-    local result;
+BindGlobal( "FP_LINEAR_TOTAL_ENDOMORPHISM_FIELD", function ( C )
+    return FP_LINEAR_HAS_ENDOMORPHISM_FIELD( C ) and
+        ( IsFinite( CommutativeSemiringOfLinearCategory( C )!.ring ) or FP_LINEAR_SUPPORTED_FACTORS( C ) );
+end );
 
-    result := FP_LINEAR_LOCALITY_OF_ENDOMORPHISMS( cat, a );
-    if result = fail then
-        Error( "locality of the endomorphism ring is undecided" );
-    fi;
-    return result;
-end : CategoryFilter := FP_LINEAR_HAS_ENDOMORPHISM_FIELD );
+AddDerivationToCAP( IsLocalEndomorphismRing,
+    "Decide locality when all division factors are supported",
+    [ [ BasisOfExternalHom, 1 ], [ PreCompose, 1 ], [ CoefficientsOfMorphism, 1 ] ],
+    { cat, a } -> FP_LINEAR_LOCALITY_OF_ENDOMORPHISMS( cat, a )
+    : CategoryFilter := FP_LINEAR_TOTAL_ENDOMORPHISM_FIELD );
+
+# Give the partial searches a high cost so that wrapper methods take priority.
+AddDerivationToCAP( IsLocalEndomorphismRingOrFail,
+    "Try to certify locality in the right regular representation",
+    [ [ BasisOfExternalHom, 1 ], [ PreCompose, 1 ], [ CoefficientsOfMorphism, 1 ] ],
+    { cat, a } -> FP_LINEAR_LOCALITY_OF_ENDOMORPHISMS( cat, a )
+    : CategoryFilter := C -> FP_LINEAR_HAS_ENDOMORPHISM_FIELD( C ) and not FP_LINEAR_TOTAL_ENDOMORPHISM_FIELD( C ),
+      Weight := 1000 );
 
 AddDerivationToCAP( NontrivialIdempotentOfObjectOrFail,
     "Find a proper projector in the right regular representation",
@@ -343,7 +387,7 @@ AddDerivationToCAP( NontrivialIdempotentOfObjectOrFail,
     p := FP_LINEAR_FIND_PROJECTOR( FP_LINEAR_ENDOMORPHISM_FIELD( cat ), matrices, cat, X );
     if IsRecord( p ) then
         return p.family[1];
-    elif p = fail then
+    elif p = fail or p = false then
         return fail;
     fi;
     unit := CoefficientsOfMorphism( cat, IdentityMorphism( cat, X ) );
@@ -355,7 +399,15 @@ AddDerivationToCAP( PrimitiveIdempotentsOfIdentity,
     [ [ IdentityMorphism, 1 ], [ BasisOfExternalHom, 1 ], [ PreCompose, 1 ],
       [ CoefficientsOfMorphism, 1 ], [ LinearCombinationOfMorphisms, 1 ], [ SubtractionForMorphisms, 1 ] ],
     { cat, a } -> FP_LINEAR_PRIMITIVE_PROJECTORS( cat, a )
-    : CategoryFilter := FP_LINEAR_HAS_ENDOMORPHISM_FIELD );
+    : CategoryFilter := FP_LINEAR_TOTAL_ENDOMORPHISM_FIELD );
+
+AddDerivationToCAP( PrimitiveIdempotentsOfIdentityOrFail,
+    "Try to split the regular representation of the endomorphism algebra into primitive corners",
+    [ [ IdentityMorphism, 1 ], [ BasisOfExternalHom, 1 ], [ PreCompose, 1 ],
+      [ CoefficientsOfMorphism, 1 ], [ LinearCombinationOfMorphisms, 1 ], [ SubtractionForMorphisms, 1 ] ],
+    { cat, a } -> FP_LINEAR_PRIMITIVE_PROJECTORS( cat, a )
+    : CategoryFilter := C -> FP_LINEAR_HAS_ENDOMORPHISM_FIELD( C ) and not FP_LINEAR_TOTAL_ENDOMORPHISM_FIELD( C ),
+      Weight := 1000 );
 
 BindGlobal( "FP_LINEAR_LOCAL_VERTEX_CLOSURE", NewFilter( "FP_LINEAR_LOCAL_VERTEX_CLOSURE" ) );
 
@@ -522,7 +574,7 @@ end );
 
 BindGlobal( "FP_LINEAR_TEST_PRIMITIVITY",
   function ( A, e )
-    local X, basis, combine, corner;
+    local X, basis, combine, corner, test;
 
     X := Source( e );
     if not IsIdenticalObj( A, CapCategory( e ) ) or not IsEqualForObjects( A, X, Range( e ) ) or
@@ -532,7 +584,11 @@ BindGlobal( "FP_LINEAR_TEST_PRIMITIVITY",
     basis := BasisOfExternalHom( A, X, X );
     combine := row -> LinearCombinationOfMorphisms( A, X, row, basis, X );
     corner := FP_LINEAR_CORNER_REPRESENTATION( A, e, basis, f -> CoefficientsOfMorphism( A, f ), combine );
-    return FP_LINEAR_LOCALITY_WITH_WITNESSES( corner.matrices, FP_LINEAR_ENDOMORPHISM_FIELD( A ) );
+    test := FP_LINEAR_LOCALITY_WITH_WITNESSES( corner.matrices, FP_LINEAR_ENDOMORPHISM_FIELD( A ) );
+    if test = fail and FP_LINEAR_SUPPORTED_FACTORS( A ) then
+        return false;
+    fi;
+    return test;
 end );
 
 # The corner test can return fail. Never cache an undecided test
@@ -541,22 +597,16 @@ AddDerivationToCAP( IsPrimitiveIdempotentMorphism,
     "Test locality in the corner algebra without choosing a splitting",
     [ [ IsIdempotent, 1 ], [ IsZeroForMorphisms, 1 ], [ BasisOfExternalHom, 1 ],
       [ PreCompose, 1 ], [ CoefficientsOfMorphism, 1 ], [ LinearCombinationOfMorphisms, 1 ] ],
-  function ( cat, e )
-    local result;
-
-    result := FP_LINEAR_TEST_PRIMITIVITY( cat, e );
-    if result = fail then
-        Error( "locality of the corner algebra is undecided" );
-    fi;
-    return result;
-end : CategoryFilter := FP_LINEAR_HAS_ENDOMORPHISM_FIELD );
+    { cat, e } -> FP_LINEAR_TEST_PRIMITIVITY( cat, e )
+    : CategoryFilter := FP_LINEAR_TOTAL_ENDOMORPHISM_FIELD );
 
 AddDerivationToCAP( IsPrimitiveIdempotentMorphismOrFail,
     "Test locality of the corner and preserve an undecided result",
     [ [ IsIdempotent, 1 ], [ IsZeroForMorphisms, 1 ], [ BasisOfExternalHom, 1 ],
       [ PreCompose, 1 ], [ CoefficientsOfMorphism, 1 ], [ LinearCombinationOfMorphisms, 1 ] ],
     { cat, e } -> FP_LINEAR_TEST_PRIMITIVITY( cat, e )
-    : CategoryFilter := FP_LINEAR_HAS_ENDOMORPHISM_FIELD );
+    : CategoryFilter := C -> FP_LINEAR_HAS_ENDOMORPHISM_FIELD( C ) and not FP_LINEAR_TOTAL_ENDOMORPHISM_FIELD( C ),
+      Weight := 1000 );
 
 # Keep the original positions, including repeated isomorphic summands.
 # A retract vanishes precisely when its projector vanishes.

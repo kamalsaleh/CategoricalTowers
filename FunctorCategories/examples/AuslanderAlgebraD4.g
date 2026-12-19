@@ -27,7 +27,7 @@ dv( M );
 #! [ 6, 10, 6, 6 ]
 et := DataTablesOfLinearCategory( C, [ M ] );;
 EndM := AlgebroidFromDataTables( et );;
-es := PrimitiveIdempotentsOfIdentity( EndM.X1 );;
+es := PrimitiveIdempotentsOfIdentityOrFail( EndM.X1 );;
 [ Dimension( EndM ), Length( es ), IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( EndM.X1, es ) ];
 #! [ 56, 12, true ]
 # Read the projectors in the vertex order of the basic algebroid.

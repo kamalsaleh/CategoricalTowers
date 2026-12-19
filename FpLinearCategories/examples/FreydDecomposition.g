@@ -25,9 +25,9 @@ M := FreydCategoryObject( r );;
 dim := x -> List( [ Pu, Pv ], p -> DimensionOfExternalHom( F, p, x ) );;
 [ dim( M ), DimensionOfExternalHom( F, M, M ) ];
 #! [ [ 2, 2 ], 5 ]
-dec := KrullSchmidtDecompositionOfObject( F, M );;
-summands := IndecomposableSummandsOfObject( F, M );;
-ForAll( summands, IsIndecomposableObject );
+dec := KrullSchmidtDecompositionOfObjectOrFail( F, M );;
+summands := List( dec[1], Source );;
+ForAll( summands, x -> IsIndecomposableObjectOrFail( x ) = true );
 #! true
 IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( F, M, ListN( dec[2], dec[1], { p, i } -> PreCompose( F, p, i ) ) );
 #! true
