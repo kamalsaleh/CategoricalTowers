@@ -226,3 +226,120 @@ InstallMethod( KrullSchmidtDecomposition, [ IsAdditiveClosureCategory, IsAdditiv
     return rec( idempotents := ListN( projections, embeddings, { p, e } -> PreCompose( D, p, e ) ),
                 summands := diagram{indices}, embeddings := embeddings, projections := projections );
 end );
+
+InstallMethod( PrimitiveIdempotentsFromSplitQuotient,
+        [ IsCapCategory, IsCapCategoryObject, IsList ],
+  function ( A, X, blocks )
+    local basis, d, valid, matrices, images, size, i, j, block, offset,
+          unit, remaining, result, lift, e, bound, units;
+
+    if not IsIdenticalObj( FP_LINEAR_ENDOMORPHISM_FIELD( A ), Rationals ) then
+        Error( "the split quotient method requires rational coefficients" );
+    fi;
+    basis := BasisOfExternalHom( A, X, X );
+    d := Length( basis );
+    if d = 0 and IsEmpty( blocks ) then
+        return [];
+    fi;
+    valid := B -> IsDenseList( B ) and Length( B ) = d and
+        ForAll( B, m -> IsMatrix( m ) and Length( m ) = Length( B[1] ) and
+            Length( m[1] ) = Length( m ) and ForAll( Flat( m ), IsRat ) );
+    if d = 0 or IsEmpty( blocks ) or not IsDenseList( blocks ) or not ForAll( blocks, valid ) then
+        return fail;
+    fi;
+    matrices := FP_LINEAR_RIGHT_MULTIPLICATION_MATRICES( A, basis );
+    images := List( [ 1 .. d ], i -> Flat( List( blocks, B -> B[i] ) ) );
+    size := Length( images[1] );
+    # Surjectivity onto a semisimple algebra kills the radical.
+    # Equality of dimensions then identifies the kernel.
+    if RankMat( images ) <> size or
+       d - size <> Dimension( RadicalOfAlgebra( AlgebraWithOne( Rationals, matrices, "basis" ) ) ) then
+        return fail;
+    fi;
+    for i in [ 1 .. d ] do
+        for j in [ 1 .. d ] do
+            if matrices[j][i] * images <> Flat( List( blocks, B -> B[i] * B[j] ) ) then
+                return fail;
+            fi;
+        od;
+    od;
+    unit := CoefficientsOfMorphism( A, IdentityMorphism( A, X ) );
+    remaining := IdentityMat( d );
+    result := [];
+    offset := 0;
+    units := IdentityMat( size );
+    for block in blocks do
+        for i in [ 1 .. Length( block[1] ) ] do
+            lift := SolutionMat( images, units[offset + ( i - 1 ) * Length( block[1] ) + i] );
+            # Work in the complementary corner to preserve orthogonality.
+            e := remaining * Sum( ListN( lift, matrices, { c, m } -> c*m ) ) * remaining;
+            # The polynomial 3t^2 - 2t^3 squares the idempotency defect
+            # up to a polynomial factor. The radical satisfies J^d = 0.
+            bound := 1;
+            while bound < d and e^2 <> e do
+                e := 3*e^2 - 2*e^3;
+                bound := 2*bound;
+            od;
+            Add( result, LinearCombinationOfMorphisms( A, X, unit * e, basis, X ) );
+            remaining := remaining - e;
+        od;
+        offset := offset + Length( block[1] )^2;
+    od;
+    return result;
+end );
+
+InstallMethod( PrimitiveIdempotentsFromSplitQuotient, [ IsCapCategoryObject, IsList ],
+    { X, blocks } -> PrimitiveIdempotentsFromSplitQuotient( CapCategory( X ), X, blocks ) );
+
+InstallMethod( IsPrimitiveIdempotent, [ IsCapCategory, IsCapCategoryMorphism ],
+  function ( A, e )
+    local X, basis, combine, corner;
+
+    X := Source( e );
+    if not IsIdenticalObj( A, CapCategory( e ) ) or not IsEqualForObjects( A, X, Range( e ) ) or
+       IsZeroForMorphisms( A, e ) or not IsCongruentForMorphisms( A, PreCompose( A, e, e ), e ) then
+        return false;
+    fi;
+    basis := BasisOfExternalHom( A, X, X );
+    combine := row -> LinearCombinationOfMorphisms( A, X, row, basis, X );
+    corner := FP_LINEAR_CORNER_REPRESENTATION( A, e, basis, f -> CoefficientsOfMorphism( A, f ), combine );
+    return FP_LINEAR_LOCALITY_WITH_WITNESSES( corner.matrices, FP_LINEAR_ENDOMORPHISM_FIELD( A ) );
+end );
+
+InstallMethod( IsPrimitiveIdempotent, [ IsCapCategoryMorphism ],
+    e -> IsPrimitiveIdempotent( CapCategory( e ), e ) );
+
+InstallMethod( VerifyPrimitiveIdempotents, [ IsCapCategory, IsCapCategoryObject, IsList ],
+  function ( A, X, family )
+    local i, j, checks;
+
+    if not IsIdenticalObj( A, CapCategory( X ) ) or not IsDenseList( family ) then
+        return false;
+    fi;
+    if IsEmpty( family ) then
+        return IsZeroForMorphisms( A, IdentityMorphism( A, X ) );
+    fi;
+    if not ForAll( family, e -> IsCapCategoryMorphism( e ) and IsIdenticalObj( CapCategory( e ), A )
+            and IsEqualForObjects( A, Source( e ), X ) and IsEqualForObjects( A, Range( e ), X ) )
+       or not IsCongruentForMorphisms( A, Sum( family ), IdentityMorphism( A, X ) ) then
+        return false;
+    fi;
+    for i in [ 1 .. Length( family ) ] do
+        for j in [ 1 .. i - 1 ] do
+            if not IsZeroForMorphisms( A, PreCompose( A, family[i], family[j] ) ) or
+               not IsZeroForMorphisms( A, PreCompose( A, family[j], family[i] ) ) then
+                return false;
+            fi;
+        od;
+    od;
+    checks := List( family, e -> IsPrimitiveIdempotent( A, e ) );
+    if false in checks then
+        return false;
+    elif fail in checks then
+        return fail;
+    fi;
+    return true;
+end );
+
+InstallMethod( VerifyPrimitiveIdempotents, [ IsCapCategoryObject, IsList ],
+    { X, family } -> VerifyPrimitiveIdempotents( CapCategory( X ), X, family ) );

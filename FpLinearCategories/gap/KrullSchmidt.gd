@@ -66,3 +66,31 @@ DeclareOperation( "IndecomposableSummands", [ IsCapCategory, IsCapCategoryObject
 #! @Returns a boolean
 DeclareProperty( "IsIndecomposable", IsCapCategoryObject );
 DeclareOperation( "IsIndecomposable", [ IsCapCategory, IsCapCategoryObject ] );
+
+#! @Description
+#!  Decompose the identity over the rationals using a supplied split
+#!  semisimple quotient. Each entry of <A>blocks</A> is the list of
+#!  square rational matrices representing the external endomorphism
+#!  basis in one simple factor, in basis order and precomposition order.
+#!  Check multiplicativity, surjectivity and radical kernel before
+#!  lifting the diagonal units. Return <K>fail</K> for invalid data.
+#! @Arguments X, blocks
+DeclareOperation( "PrimitiveIdempotentsFromSplitQuotient", [ IsCapCategoryObject, IsList ] );
+DeclareOperation( "PrimitiveIdempotentsFromSplitQuotient", [ IsCapCategory, IsCapCategoryObject, IsList ] );
+
+#! @Description
+#!  Test whether a nonzero idempotent has local corner algebra.
+#!  Return <K>false</K> for non-idempotents and <K>fail</K> if locality
+#!  cannot be decided over the rationals.
+#! @Arguments e
+DeclareOperation( "IsPrimitiveIdempotent", [ IsCapCategoryMorphism ] );
+DeclareOperation( "IsPrimitiveIdempotent", [ IsCapCategory, IsCapCategoryMorphism ] );
+
+#! @Description
+#!  Verify that the given family consists of orthogonal primitive
+#!  endomorphisms summing to the identity, without recomputing a
+#!  decomposition. Return <K>fail</K> if a corner remains undecided
+#!  and no condition is known to fail.
+#! @Arguments X, family
+DeclareOperation( "VerifyPrimitiveIdempotents", [ IsCapCategoryObject, IsList ] );
+DeclareOperation( "VerifyPrimitiveIdempotents", [ IsCapCategory, IsCapCategoryObject, IsList ] );
