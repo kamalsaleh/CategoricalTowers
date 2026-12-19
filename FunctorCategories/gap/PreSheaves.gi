@@ -1295,6 +1295,20 @@ InstallGlobalFunction( ADD_ADMISSIBLE_ALGEBROID_STRUCTURE_TO_PRESHEAF_CATEGORY,
     
 end );
 
+# The finite-type assertion can be made after constructing the presheaf
+# category. Check admissibility before CAP selects the AR derivations.
+InstallMethod( Finalize, [ IsPreSheafCategoryOfFpEnrichedCategory and IsOfFiniteRepresentationType ],
+  function ( C )
+    if not IsFinalized( C ) and IsFpAlgebroid( Source( C ) ) and
+       ( IsCategoryOfRows( Target( C ) ) or IsMatrixCategory( Target( C ) ) ) and
+       not CanCompute( C, "IndecomposableProjectiveObjects" ) and
+       not CanCompute( C, "IndecomposableInjectiveObjects" ) and
+       IsAdmissibleAlgebroid( Source( C ) ) then
+        ADD_ADMISSIBLE_ALGEBROID_STRUCTURE_TO_PRESHEAF_CATEGORY( C );
+    fi;
+    TryNextMethod( );
+end );
+
 ##
 InstallMethodWithCache( PreSheavesOfFpEnrichedCategory,
         "for two CAP categories",

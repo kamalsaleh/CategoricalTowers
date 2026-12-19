@@ -74,6 +74,10 @@
 
 @InsertChunk AuslanderReitenA3
 
+@Subsection Additive generators in finite representation type
+
+@InsertChunk FiniteRepresentationType
+
 @Subsection Certifying completeness by almost split morphisms
 
 @InsertChunk ARCompletenessA3
