@@ -217,52 +217,6 @@ AddDerivationToCAP( PrimitiveIdempotentsOfIdentity,
     { cat, a } -> FP_LINEAR_PRIMITIVE_PROJECTORS( cat, a )
     : CategoryFilter := FP_LINEAR_HAS_ENDOMORPHISM_FIELD );
 
-InstallMethod( IndecomposableSummands, [ IsCapCategory, IsCapCategoryObject ],
-  function ( C, M )
-    local pair;
-    if CanCompute( C, "IndecomposableSummandsOfObject" ) then
-        return IndecomposableSummandsOfObject( C, M );
-    fi;
-    # A nonadditive Karoubi envelope can split individual projectors
-    # without satisfying the additive Krull-Schmidt doctrine.
-    if not CanCompute( C, "KrullSchmidtDecompositionOfObjectOrFail" ) then
-        return List( PrimitiveIdempotentsOfIdentity( M ), e -> Source( IdempotentSplitting( C, e )[1] ) );
-    fi;
-    pair := KrullSchmidtDecompositionOfObjectOrFail( M );
-    if pair = fail then
-        Error( "no decomposition found" );
-    fi;
-    return List( pair[1], Source );
-end );
-
-InstallMethod( IsIndecomposable, [ IsCapCategory, IsCapCategoryObject ],
-  function ( C, M )
-    if CanCompute( C, "IsIndecomposableObject" ) then
-        return IsIndecomposableObject( C, M );
-    fi;
-    return Length( IndecomposableSummands( M ) ) = 1;
-end );
-
-InstallMethod( IndecomposableSummands, [ IsCapCategoryObject ],
-    M -> IndecomposableSummands( CapCategory( M ), M ) );
-
-InstallMethod( IsIndecomposable, [ IsCapCategoryObject ],
-    M -> IsIndecomposable( CapCategory( M ), M ) );
-
-# In an additive closure a formal sum already comes with splitting maps.
-# A nonprimitive idempotent on a single entry need not split here.
-InstallMethod( IsIndecomposable, [ IsAdditiveClosureCategory, IsAdditiveClosureObject ],
-  function ( D, M )
-    local C;
-
-    C := UnderlyingCategory( D );
-    if CanCompute( C, "IsZeroForObjects" ) and
-       Number( ObjectList( M ), x -> not IsZeroForObjects( C, x ) ) > 1 then
-        return false;
-    fi;
-    TryNextMethod( );
-end );
-
 BindGlobal( "FP_LINEAR_LOCAL_VERTEX_CLOSURE", NewFilter( "FP_LINEAR_LOCAL_VERTEX_CLOSURE" ) );
 
 # Every formal sum is already a decomposition if all nonzero vertices have

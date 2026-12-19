@@ -55,7 +55,7 @@ gap> b := BasisOfExtOneByProjectiveCover( C, M, M );;
 gap> Length( b ) = 2 and ForAll( b, nonsplit );
 true
 gap> ar := AlmostSplitSequenceEndingIn( C, M );;
-gap> SortedList( List( IndecomposableSummands( Source( ar[2] ) ), rank ) );
+gap> SortedList( List( IndecomposableSummandsOfObject( Source( ar[2] ) ), rank ) );
 [ 1, 3 ]
 gap> ForAll( L, X -> ForAll( BasisOfExternalHom( C, X, M ),
 >     f -> IsIsomorphism( f ) or IsLiftable( C, f, ar[2] ) ) );

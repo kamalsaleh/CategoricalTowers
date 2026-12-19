@@ -2,6 +2,8 @@
 #@local C, x, y
 gap> LoadPackage( "FpLinearCategories", false );;
 gap> START_TEST( "CAPSummands.tst" );
+gap> IsBoundGlobal( "IndecomposableSummands" );
+false
 
 # A category may know the summands without constructing their maps.
 gap> C := CreateCapCategory( "summands only" );;
@@ -19,8 +21,8 @@ gap> AddIndecomposableSummandsOfObject( C, function ( cat, a )
 gap> Finalize( C );;
 gap> CanCompute( C, "KrullSchmidtDecompositionOfObject" );
 false
-gap> List( IndecomposableSummands( x ), a -> IsIdenticalObj( a, y ) );
+gap> List( IndecomposableSummandsOfObject( x ), a -> IsIdenticalObj( a, y ) );
 [ true, true ]
-gap> List( [ x, y ], IsIndecomposable );
+gap> List( [ x, y ], IsIndecomposableObject );
 [ false, true ]
 gap> STOP_TEST( "CAPSummands.tst", 1 );

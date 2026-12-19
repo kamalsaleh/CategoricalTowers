@@ -2,7 +2,7 @@
 gap> LoadPackage( "FunctorCategories", false );;
 gap> START_TEST( "AuslanderReitenA3.tst" );
 gap> ReadPackage( "FunctorCategories", "examples/AuslanderReitenA3.g" );;
-gap> List( L, dimvec ) = dims and ForAll( L, IsIndecomposable );
+gap> List( L, dimvec ) = dims and ForAll( L, IsIndecomposableObject );
 true
 gap> [ Dimension( B ), List( [ 1 .. 4 ], n -> Length( PowerOfRadicalOfLinearCategory( B, n ) ) ) ];
 [ 15, [ 9, 3, 0, 0 ] ]

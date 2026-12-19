@@ -18,7 +18,7 @@ action := { X, Y } -> First( [ IdentityMorphism( V, X ), ZeroMorphism( V, X, Y )
 interval := values -> CreatePreSheafByValues( C, values,
     List( [ 1, 2 ], i -> action( values[i+1], values[i] ) ) );;
 L := List( dims, d -> interval( List( d, n -> n / V ) ) );;
-ForAll( L, M -> IsWellDefined( M ) and IsIndecomposable( M ) );
+ForAll( L, M -> IsWellDefined( M ) and IsIndecomposableObject( M ) );
 #! true
 #! @EndExample
 #! Number the intervals in this order. Their full subcategory gives

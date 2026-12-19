@@ -15,7 +15,7 @@ C := PreSheaves( R );;
 Y := YonedaEmbeddingOfSourceCategory( C );;
 P := ApplyFunctor( Y, R.u );;
 S := CokernelObject( C, ApplyFunctor( Y, R.z ) );;
-[ IsIndecomposable( P ), IsIndecomposable( S ) ];
+[ IsIndecomposableObject( P ), IsIndecomposableObject( S ) ];
 #! [ true, true ]
 #! @EndExample
 
@@ -25,13 +25,13 @@ S := CokernelObject( C, ApplyFunctor( Y, R.z ) );;
 
 #! @Example
 M := DirectSum( C, [ P, S, S ] );;
-[ IsIndecomposable( M ), Length( PrimitiveIdempotentsOfIdentity( M ) ) ];
+[ IsIndecomposableObject( M ), Length( PrimitiveIdempotentsOfIdentity( M ) ) ];
 #! [ false, 3 ]
 rank := N -> RankOfObject( N( R.u ) );;
 SortedList( List( IndecomposableSummandsOfObject( M ), rank ) );
 #! [ 1, 1, 2 ]
 d := KrullSchmidtDecompositionOfObject( M );;
-ForAll( List( d[1], Source ), IsIndecomposable );
+ForAll( List( d[1], Source ), IsIndecomposableObject );
 #! true
 #! @EndExample
 

@@ -11,10 +11,10 @@ gap> X := ( 3 / C ) / Q;;
 gap> Length( PrimitiveIdempotentsOfIdentity( X ) );
 3
 gap> d := KrullSchmidtDecompositionOfObjectOrFail( Q, X );;
-gap> Length( d[1] ) = 3 and ForAll( List( d[1], Source ), IsIndecomposable )
+gap> Length( d[1] ) = 3 and ForAll( List( d[1], Source ), IsIndecomposableObject )
 >     and IsCongruentForMorphisms( Q, Sum( ListN( d[2], d[1], { p, i } -> PreCompose( p, i ) ) ), IdentityMorphism( X ) );
 true
-gap> IndecomposableSummands( ZeroObject( C ) / Q );
+gap> IndecomposableSummandsOfObject( ZeroObject( C ) / Q );
 [ ]
 
 # A further quotient kills everything, including all three projectors.
@@ -24,6 +24,6 @@ gap> Y := X / R;;
 gap> z := KrullSchmidtDecompositionOfObjectOrFail( Y );;
 gap> z;
 [ [ ], [ ] ]
-gap> [ PrimitiveIdempotentsOfIdentity( R, Y ), IsIndecomposable( Y ) ];
+gap> [ PrimitiveIdempotentsOfIdentity( R, Y ), IsIndecomposableObject( Y ) ];
 [ [ ], false ]
 gap> STOP_TEST( "QuotientDecompositionFallback.tst", 1 );
