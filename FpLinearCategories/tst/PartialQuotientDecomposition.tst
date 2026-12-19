@@ -25,6 +25,10 @@ gap> IsCongruentForMorphisms( Q, Sum( ListN( d[2], d[1], { p, i } -> PreCompose(
 true
 gap> KrullSchmidtDecompositionOfObjectOrFail( b / Q );
 fail
+gap> KrullSchmidtDecompositionOfObjectOrFail( b );
+fail
+gap> HasKrullSchmidtDecompositionOfObjectOrFail( b ) and not FP_LINEAR_HAS_CACHED_DECOMPOSITION( b );
+true
 gap> HasKrullSchmidtDecompositionFromAmbientCategory( b / Q );
 false
 

@@ -615,6 +615,13 @@ BindGlobal( "FP_LINEAR_PREFER_AMBIENT_DECOMPOSITION",
         CanSplitIdempotents( C, T );
 end );
 
+# A cached failure is not a family of retracts.
+BindGlobal( "FP_LINEAR_HAS_CACHED_DECOMPOSITION",
+    X -> HasKrullSchmidtDecompositionOfObject( X ) or
+         HasKrullSchmidtDecomposition( X ) or
+         ( HasKrullSchmidtDecompositionOfObjectOrFail( X ) and
+           KrullSchmidtDecompositionOfObjectOrFail( X ) <> fail ) );
+
 # Both operations can reuse a certified family of splittings.
 BindGlobal( "FP_LINEAR_QUOTIENT_DECOMPOSITION",
   function ( Q, X )
@@ -625,8 +632,7 @@ BindGlobal( "FP_LINEAR_QUOTIENT_DECOMPOSITION",
         return KrullSchmidtDecomposition( X );
     fi;
     if HasKrullSchmidtDecompositionFromAmbientCategory( X ) or
-       HasKrullSchmidtDecompositionOfObject( UnderlyingCell( X ) ) or
-       HasKrullSchmidtDecomposition( UnderlyingCell( X ) ) then
+       FP_LINEAR_HAS_CACHED_DECOMPOSITION( UnderlyingCell( X ) ) then
         return KrullSchmidtDecompositionFromAmbientCategory( X );
     fi;
     if CanCompute( Q, "BasisOfExternalHom" ) and CanCompute( Q, "CoefficientsOfMorphism" ) then
@@ -722,8 +728,7 @@ AddDerivationToCAP( KrullSchmidtDecompositionOfObject,
     local d, pairs;
     if CanCompute( AmbientCategory( cat ), "KrullSchmidtDecompositionOfObject" ) and
        ( HasKrullSchmidtDecompositionFromAmbientCategory( a ) or
-         HasKrullSchmidtDecompositionOfObject( UnderlyingCell( a ) ) or
-         HasKrullSchmidtDecomposition( UnderlyingCell( a ) ) or
+         FP_LINEAR_HAS_CACHED_DECOMPOSITION( UnderlyingCell( a ) ) or
          FP_LINEAR_PREFER_AMBIENT_DECOMPOSITION( cat, a ) ) then
         d := KrullSchmidtDecompositionFromAmbientCategory( a );
         return [ d.embeddings, d.projections ];
