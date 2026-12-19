@@ -859,6 +859,25 @@ InstallMethod( AlgebroidFromDataTables,
         SetIsAdmissibleAlgebroid( A, input_data[6] );
     fi;
     
+    # In an admissible presentation positive paths span the radical.
+    # Reuse the cached filtration by final arrows for higher powers.
+    if input_data[6] = true and IsFpAlgebroidFromDataTablesOverField( A ) then
+        AddBasisOfRadicalPowerOfExternalHom( A,
+          function( cat, x, y, n )
+            local layers;
+
+            if n < 0 then
+                Error( "the radical exponent must be nonnegative" );
+            elif n = 0 then
+                return BasisOfExternalHom( cat, x, y );
+            elif n = 1 then
+                return BasisOfRadicalOfExternalHom( cat, x, y );
+            fi;
+            layers := FP_LINEAR_CATEGORY_RADICAL_POWERS_OR_FAIL( cat );
+            return layers[Minimum( n, Length( layers ) )][ObjectIndex( x )][ObjectIndex( y )];
+        end );
+    fi;
+
     if CAP_NAMED_ARGUMENTS.FinalizeCategory then
        Finalize( A );
     fi;
