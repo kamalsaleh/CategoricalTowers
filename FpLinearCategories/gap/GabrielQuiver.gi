@@ -219,63 +219,15 @@ BindGlobal( "FP_LINEAR_LIFT_RADICAL_LAYER",
     return Concatenation( List( parts, s -> Concatenation( List( parts, t -> block( s, t ) ) ) ) );
 end );
 
-# Compute each diagonal radical in the faithful regular representation.
-# A regular matrix evaluated at the identity recovers the original element.
+# Use the chosen categorical bases, including specialized methods for
+# individual Hom spaces. Keep the table-wide closure and nilpotence checks.
 InstallMethod( FP_LINEAR_GENERAL_RADICAL_POWERS,
         [ IsFpAlgebroidFromDataTables ],
   function ( A )
-    local k, F, bases, indices, coords, diagonal, diagonals, component, radical, powers;
+    local objects, radical, powers;
 
-    k := CommutativeSemiringOfLinearCategory( A );
-    if not IsHomalgInternalRingRep( k ) or not IsFieldForHomalg( k ) or
-       not ( IsFinite( k!.ring ) or IsIdenticalObj( k!.ring, Rationals ) ) then
-        Error( "the general radical computation requires an internal finite field or the rationals" );
-    fi;
-    F := k!.ring;
-    bases := BasesElements( A );
-    indices := [ 1 .. Length( bases ) ];
-    coords := f -> List( CoefficientsList( f ), c -> One( F ) * c );
-    diagonal := function ( i )
-        local basis, matrices, E, unit;
-
-        basis := bases[i][i];
-        if Length( basis ) <= 1 then
-            return [];
-        fi;
-        matrices := List( basis, f -> List( basis, g -> coords( PreCompose( A, g, f ) ) ) );
-        E := AlgebraWithOne( F, matrices, "basis" );
-        unit := coords( IdentityMorphism( A, SetOfObjects( A )[i] ) );
-        return List( Basis( RadicalOfAlgebra( E ) ), m -> unit * m );
-    end;
-    diagonals := List( indices, diagonal );
-
-    # f:X->Y belongs to the radical iff every composite g f lies in
-    # rad End(X). Test against a basis of the annihilator of that subspace.
-    component := function ( i, j )
-        local basis, reverse, rows, tests, constraints, X, Y;
-
-        basis := bases[i][j];
-        reverse := bases[j][i];
-        if IsEmpty( basis ) or IsEmpty( reverse ) then
-            return basis;
-        fi;
-        if i = j then
-            rows := diagonals[i];
-        else
-            if IsEmpty( diagonals[i] ) then
-                tests := IdentityMat( Length( bases[i][i] ), F );
-            else
-                tests := NullspaceMat( TransposedMat( diagonals[i] ) );
-            fi;
-            constraints := List( basis, f -> Concatenation( List( reverse,
-                g -> tests * coords( PreCompose( A, f, g ) ) ) ) );
-            rows := NullspaceMat( constraints );
-        fi;
-        X := SetOfObjects( A )[i];
-        Y := SetOfObjects( A )[j];
-        return List( rows, row -> LinearCombinationOfMorphisms( A, X, row, basis, Y ) );
-    end;
-    radical := List( indices, i -> List( indices, j -> component( i, j ) ) );
+    objects := SetOfObjects( A );
+    radical := List( objects, x -> List( objects, y -> BasisOfRadicalOfExternalHom( A, x, y ) ) );
     powers := FP_LINEAR_RADICAL_POWERS_FROM_BASIS( A, radical, radical, true );
     if powers = fail then
         Error( "the computed radical failed the closure or nilpotence check" );
