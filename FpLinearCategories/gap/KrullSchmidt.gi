@@ -1,75 +1,41 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-# A primary decomposition of a multiplication matrix gives an idempotent
-# in the algebra itself via Bezout, even in the presence of a radical.
-BindGlobal( "FP_LINEAR_PRIMARY_PROJECTOR",
-  function ( F, m )
-    local factors, a, b;
-
-    factors := Collected( Factors( PolynomialRing( F ), MinimalPolynomial( F, m ) ) );
-    if Length( factors ) = 1 then
-        return fail;
-    fi;
-    a := factors[1][1]^factors[1][2];
-    b := Product( factors{[ 2 .. Length( factors ) ]}, pair -> pair[1]^pair[2] );
-    return Value( a * GcdRepresentation( a, b )[1], m );
-end );
-
+# Only a proof of locality permits returning fail to the decomposition.
 BindGlobal( "FP_LINEAR_FIND_PROJECTOR",
   function ( F, matrices )
-    local m, p, test, d, pair, height, values, coefficients;
+    local p, test, d, values, coefficients;
 
     d := Length( matrices );
     if d = 1 then
         return fail;
     fi;
-    for m in matrices do
-        if not IsZero( m ) and not IsOne( m ) and m*m = m then
-            return m;
-        fi;
-    od;
-    for m in matrices do
-        p := FP_LINEAR_PRIMARY_PROJECTOR( F, m );
-        if p <> fail then
-            return p;
-        fi;
-    od;
+    p := FP_LINEAR_BASIS_PROJECTOR( F, matrices );
+    if p <> fail then
+        return p;
+    fi;
     test := FP_LINEAR_IS_LOCAL_MATRIX_ALGEBRA( matrices, F );
     if test = true then
         return fail;
     fi;
-
-    # Nonlocal finite-dimensional algebras contain a nontrivial idempotent.
-    # Over Q an integer multiple suffices. Try sparse combinations first.
-    for pair in IteratorOfCombinations( [ 1 .. d ], 2 ) do
-        p := FP_LINEAR_PRIMARY_PROJECTOR( F, matrices[pair[1]] + matrices[pair[2]] );
+    p := FP_LINEAR_SMALL_PROJECTOR( F, matrices );
+    if p <> fail then
+        return p;
+    fi;
+    if test = fail then
+        Error( "no splitting element found and locality of the rational corner is undecided" );
+    fi;
+    # Only proved nonlocality permits an unbounded search.
+    if IsIdenticalObj( F, Rationals ) then
+        return FP_LINEAR_SPARSE_PROJECTOR( matrices, 5, infinity );
+    fi;
+    values := AsList( F );
+    for coefficients in IteratorOfCartesianProduct( ListWithIdenticalEntries( d, values ) ) do
+        p := FP_LINEAR_PRIMARY_PROJECTOR( F, Sum( [ 1 .. d ], i -> coefficients[i] * matrices[i] ) );
         if p <> fail then
             return p;
         fi;
     od;
-    if test = fail then
-        Error( "no splitting element found and locality of the rational corner is undecided" );
-    fi;
-    height := 1;
-    while true do
-        if IsFinite( F ) then
-            values := AsList( F );
-        else
-            values := [ -height .. height ];
-        fi;
-        for coefficients in IteratorOfCartesianProduct( ListWithIdenticalEntries( d, values ) ) do
-            if IsFinite( F ) or Maximum( List( coefficients, AbsInt ) ) = height then
-                p := FP_LINEAR_PRIMARY_PROJECTOR( F, Sum( [ 1 .. d ], i -> coefficients[i] * matrices[i] ) );
-                if p <> fail then
-                    return p;
-                fi;
-            fi;
-        od;
-        if IsFinite( F ) then
-            Error( "no projector found in a nonlocal finite algebra" );
-        fi;
-        height := height + 1;
-    od;
+    Error( "no projector found in a nonlocal finite algebra" );
 end );
 
 # For B of dimension n^2, try the action on a right ideal fB of
@@ -104,17 +70,62 @@ BindGlobal( "FP_LINEAR_DIAGONAL_PROJECTORS_OR_FAIL",
     return List( [ 1 .. n ], i -> inverse[( i - 1 ) * n + i] );
 end );
 
-InstallMethod( PrimitiveIdempotentsOfObject,
-        [ IsCapCategory, IsCapCategoryObject ],
-  function ( A, X )
-    local k, F, coordinates, combine, basis, pending, result, e, rows, corner, matrices, p, f, unit, projectors;
+BindGlobal( "FP_LINEAR_ENDOMORPHISM_FIELD",
+  function ( A )
+    local k;
 
     k := CommutativeSemiringOfLinearCategory( A );
     if not IsHomalgInternalRingRep( k ) or not IsFieldForHomalg( k ) or
        not ( IsFinite( k!.ring ) or IsIdenticalObj( k!.ring, Rationals ) ) then
-        Error( "primitive idempotents require an internal finite field or the rationals" );
+        Error( "endomorphism computations require an internal finite field or the rationals" );
     fi;
-    F := k!.ring;
+    return k!.ring;
+end );
+
+BindGlobal( "FP_LINEAR_RIGHT_MULTIPLICATION_MATRICES",
+  function ( A, basis )
+    return List( basis, b -> List( basis, c ->
+        CoefficientsOfMorphism( A, PreCompose( A, c, b ) ) ) );
+end );
+
+InstallMethod( IsLocalEndomorphismAlgebra, [ IsCapCategory, IsCapCategoryObject ],
+  function ( A, X )
+    local basis, matrices;
+
+    basis := BasisOfExternalHom( A, X, X );
+    matrices := FP_LINEAR_RIGHT_MULTIPLICATION_MATRICES( A, basis );
+    return FP_LINEAR_LOCALITY_WITH_WITNESSES( matrices, FP_LINEAR_ENDOMORPHISM_FIELD( A ) );
+end );
+
+InstallMethod( NontrivialIdempotentOfObject, [ IsCapCategory, IsCapCategoryObject ],
+  function ( A, X )
+    local basis, matrices, p, unit;
+
+    basis := BasisOfExternalHom( A, X, X );
+    if IsEmpty( basis ) then
+        return fail;
+    fi;
+    matrices := FP_LINEAR_RIGHT_MULTIPLICATION_MATRICES( A, basis );
+    p := FP_LINEAR_FIND_PROJECTOR( FP_LINEAR_ENDOMORPHISM_FIELD( A ), matrices );
+    if p = fail then
+        return fail;
+    fi;
+    unit := CoefficientsOfMorphism( A, IdentityMorphism( A, X ) );
+    return LinearCombinationOfMorphisms( A, X, unit * p, basis, X );
+end );
+
+InstallMethod( IsLocalEndomorphismAlgebra, [ IsCapCategoryObject ],
+    X -> IsLocalEndomorphismAlgebra( CapCategory( X ), X ) );
+
+InstallMethod( NontrivialIdempotentOfObject, [ IsCapCategoryObject ],
+    X -> NontrivialIdempotentOfObject( CapCategory( X ), X ) );
+
+InstallMethod( PrimitiveIdempotentsOfObject,
+        [ IsCapCategory, IsCapCategoryObject ],
+  function ( A, X )
+    local F, coordinates, combine, basis, pending, result, e, rows, corner, matrices, p, f, unit, projectors;
+
+    F := FP_LINEAR_ENDOMORPHISM_FIELD( A );
     coordinates := f -> CoefficientsOfMorphism( A, f );
     basis := BasisOfExternalHom( A, X, X );
     if IsEmpty( basis ) then

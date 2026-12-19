@@ -3,6 +3,21 @@
 #! @Section Decomposing objects in linear categories
 
 #! @Description
+#!  Decide locality without decomposing the object. Return <K>false</K>
+#!  for the zero ring and <K>fail</K> for undecided rational cases.
+#! @Arguments X
+DeclareOperation( "IsLocalEndomorphismAlgebra", [ IsCapCategoryObject ] );
+DeclareOperation( "IsLocalEndomorphismAlgebra", [ IsCapCategory, IsCapCategoryObject ] );
+
+#! @Description
+#!  Construct one nonzero idempotent distinct from the identity.
+#!  Return <K>fail</K> for zero and local algebras. An undecided
+#!  rational corner raises an error.
+#! @Arguments X
+DeclareOperation( "NontrivialIdempotentOfObject", [ IsCapCategoryObject ] );
+DeclareOperation( "NontrivialIdempotentOfObject", [ IsCapCategory, IsCapCategoryObject ] );
+
+#! @Description
 #!  Return pairwise orthogonal primitive endomorphisms of <A>M</A>
 #!  whose sum is the identity. The zero object gives the empty list.
 #!  This only requires a finite-dimensional endomorphism algebra with
