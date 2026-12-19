@@ -6,7 +6,21 @@ InstallMethodWithCache( FP_LINEAR_AR_DATA, [ IsCapCategory, IsDenseList ],
     local tables, B, Q, maps;
 
     tables := DataTablesOfLinearCategory( C, L );
-    B := AlgebroidFromDataTables( tables );
+    B := AlgebroidFromDataTables( tables : FinalizeCategory := false );
+    # Keep the actual lifts, including their radical-square parts. When
+    # C lacks a basis operation the complete list supplies the intermediates
+    # for the radical square in B.
+    if CanCompute( C, "BasisOfIrreducibleMorphisms" ) then
+        AddBasisOfIrreducibleMorphisms( B, function ( cat, x, y )
+            local i, j;
+
+            i := ObjectIndex( x );
+            j := ObjectIndex( y );
+            return List( BasisOfIrreducibleMorphisms( C, L[i], L[j] ), f ->
+                MorphismConstructor( cat, x, tables[8].inverse_on_morphisms( i, f, j ), y ) );
+        end );
+    fi;
+    Finalize( B );
     if not IsSplitBasicAlgebroid( B ) then
         Error( "expected pairwise non-isomorphic nonzero indecomposables with split residue fields" );
     fi;
