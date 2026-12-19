@@ -56,9 +56,8 @@ DeclareAttribute( "ExtendFunctorToIdempotentCompletions", IsCapFunctor );
 
 #! @Description
 #!  For an idempotent <A>w</A> in a linear quotient, return an idempotent
-#!  of the ambient category representing it. The ambient endomorphism
-#!  algebra must have finite-dimensional coordinates over an internal
-#!  field supported by <C>SolutionMat</C>. No nilpotence assumption on
-#!  the quotient ideal is required.
+#!  of the ambient category representing it. Unless the representative
+#!  is already idempotent, the ambient category must provide
+#!  <C>FittingIdempotent</C>. The quotient ideal need not be nilpotent.
 #! @Arguments w
 DeclareOperation( "StrictifyIdempotent", [ IsQuotientCategoryMorphism ] );

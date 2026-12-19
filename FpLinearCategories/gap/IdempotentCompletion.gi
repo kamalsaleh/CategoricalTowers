@@ -358,7 +358,15 @@ InstallMethod( StrictifyIdempotent, [ IsQuotientCategoryMorphism ],
        not IsCongruentForMorphisms( Q, PreCompose( Q, w, w ), w ) then
         Error( "expected an idempotent modulo the quotient ideal" );
     fi;
-    e := FP_LINEAR_LIFT_PROJECTOR( C, f );
+    if IsCongruentForMorphisms( C, PreCompose( C, f, f ), f ) then
+        return f;
+    fi;
+    # The quotient preserves the Fitting equations, and an idempotent
+    # is its own Fitting projector.
+    e := FittingIdempotent( C, f );
+    if not IsCongruentForMorphisms( C, PreCompose( C, e, e ), e ) then
+        Error( "strict idempotent failed verification" );
+    fi;
     if not IsCongruentForMorphisms( Q, MorphismConstructor( Q, Source( w ), e, Range( w ) ), w ) then
         Error( "the lift does not represent the quotient idempotent" );
     fi;
