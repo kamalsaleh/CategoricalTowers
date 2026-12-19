@@ -9,11 +9,11 @@ false
 gap> List( [ ZeroObject( D ), Z0, U, DirectSum( D, [ Z0, U ] ) ], IsIndecomposable );
 [ false, false, true, true ]
 gap> M := DirectSum( D, [ U, Z0, U ] );;
-gap> d := KrullSchmidtDecomposition( M );;
-gap> d.summands = [ U, U ] and Sum( d.idempotents ) = IdentityMorphism( D, M );
+gap> d := KrullSchmidtDecompositionOfObjectOrFail( M );;
+gap> List( d[1], Source ) = [ U, U ] and Sum( ListN( d[2], d[1], { p, i } -> PreCompose( p, i ) ) ) = IdentityMorphism( D, M );
 true
-gap> List( [ 1, 2 ], i -> PreCompose( D, d.embeddings[i], d.projections[i] ) = IdentityMorphism( D, U ) );
+gap> List( [ 1, 2 ], i -> PreCompose( D, d[1][i], d[2][i] ) = IdentityMorphism( D, U ) );
 [ true, true ]
-gap> IsZeroForMorphisms( D, PreCompose( D, d.embeddings[1], d.projections[2] ) );
+gap> IsZeroForMorphisms( D, PreCompose( D, d[1][1], d[2][2] ) );
 true
 gap> STOP_TEST( "ExplicitDirectSums.tst", 1 );

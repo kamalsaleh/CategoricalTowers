@@ -211,36 +211,22 @@ InstallMethod( PrimitiveIdempotentsOfObject, [ IsCapCategory, IsCapCategoryObjec
     return FP_LINEAR_PRIMITIVE_PROJECTORS( A, X );
 end );
 
-InstallMethod( KrullSchmidtDecomposition,
-        [ IsCapCategory, IsCapCategoryObject ],
-  function ( C, M )
-    local es, splittings;
-
-    if CanCompute( C, "KrullSchmidtDecompositionOfObjectOrFail" ) then
-        splittings := KrullSchmidtDecompositionOfObjectOrFail( M );
-        if splittings = fail then
-            Error( "no decomposition found; use KrullSchmidtDecompositionOfObjectOrFail to handle failure" );
-        fi;
-        return rec( embeddings := splittings[1], projections := splittings[2],
-            summands := List( splittings[1], Source ),
-            idempotents := ListN( splittings[2], splittings[1], { p, i } -> PreCompose( C, p, i ) ) );
-    fi;
-    es := PrimitiveIdempotentsOfObject( M );
-    splittings := List( es, IdempotentSplittingOrFail );
-    if fail in splittings then
-        Error( "could not split all primitive idempotents" );
-    fi;
-    return rec( idempotents := es, summands := List( splittings, s -> Source( s[1] ) ),
-                embeddings := List( splittings, s -> s[1] ),
-                projections := List( splittings, s -> s[2] ) );
-end );
-
 InstallMethod( IndecomposableSummands, [ IsCapCategory, IsCapCategoryObject ],
   function ( C, M )
+    local pair;
     if CanCompute( C, "IndecomposableSummandsOfObject" ) then
         return IndecomposableSummandsOfObject( C, M );
     fi;
-    return KrullSchmidtDecomposition( M ).summands;
+    # A nonadditive Karoubi envelope can split individual projectors
+    # without satisfying the additive Krull-Schmidt doctrine.
+    if not CanCompute( C, "KrullSchmidtDecompositionOfObjectOrFail" ) then
+        return List( PrimitiveIdempotentsOfObject( M ), e -> Source( IdempotentSplitting( C, e )[1] ) );
+    fi;
+    pair := KrullSchmidtDecompositionOfObjectOrFail( M );
+    if pair = fail then
+        Error( "no decomposition found" );
+    fi;
+    return List( pair[1], Source );
 end );
 
 InstallMethod( IsIndecomposable, [ IsCapCategory, IsCapCategoryObject ],
@@ -253,9 +239,6 @@ end );
 
 InstallMethod( PrimitiveIdempotentsOfObject, [ IsCapCategoryObject ],
     M -> PrimitiveIdempotentsOfObject( CapCategory( M ), M ) );
-
-InstallMethod( KrullSchmidtDecomposition, [ IsCapCategoryObject ],
-    M -> KrullSchmidtDecomposition( CapCategory( M ), M ) );
 
 InstallMethod( IndecomposableSummands, [ IsCapCategoryObject ],
     M -> IndecomposableSummands( CapCategory( M ), M ) );
@@ -363,29 +346,6 @@ AddDerivationToCAP( KrullSchmidtDecompositionOfObject,
     return [ List( indices, i -> InjectionOfCofactorOfDirectSumWithGivenDirectSum( cat, diagram, i, a ) ),
              List( indices, i -> ProjectionInFactorOfDirectSumWithGivenDirectSum( cat, diagram, i, a ) ) ];
 end : CategoryFilter := FP_LINEAR_LOCAL_VERTEX_CLOSURE );
-
-InstallMethod( KrullSchmidtDecomposition, [ IsAdditiveClosureCategory, IsAdditiveClosureObject ],
-  function ( D, M )
-    local objects, diagram, indices, embeddings, projections;
-
-    if CanCompute( D, "KrullSchmidtDecompositionOfObject" ) then
-        TryNextMethod( );
-    fi;
-    objects := ObjectList( M );
-    if Length( objects ) < 2 or not CanCompute( D, "IsZeroForObjects" ) then
-        TryNextMethod( );
-    fi;
-    diagram := List( objects, x -> ObjectConstructor( D, [ x ] ) );
-    indices := Filtered( [ 1 .. Length( diagram ) ], i -> not IsZeroForObjects( D, diagram[i] ) );
-    if not ForAll( indices, i -> Length( PrimitiveIdempotentsOfObject( diagram[i] ) ) = 1 ) then
-        TryNextMethod( );
-    fi;
-
-    embeddings := List( indices, i -> InjectionOfCofactorOfDirectSumWithGivenDirectSum( D, diagram, i, M ) );
-    projections := List( indices, i -> ProjectionInFactorOfDirectSumWithGivenDirectSum( D, diagram, i, M ) );
-    return rec( idempotents := ListN( projections, embeddings, { p, e } -> PreCompose( D, p, e ) ),
-                summands := diagram{indices}, embeddings := embeddings, projections := projections );
-end );
 
 # Lift representatives in the right regular algebra in the supplied order.
 BindGlobal( "FP_LINEAR_LIFT_PROJECTORS",
@@ -572,8 +532,13 @@ InstallMethod( KrullSchmidtDecompositionFromAmbientCategory,
     if not IsIdenticalObj( Q, CapCategory( X ) ) then
         Error( "the object must belong to the supplied quotient category" );
     fi;
-    d := KrullSchmidtDecomposition( UnderlyingCell( X ) );
-    return FP_LINEAR_DESCEND_RETRACTS( Q, X, d, e -> not IsZeroForMorphisms( Q, e ) );
+    d := KrullSchmidtDecompositionOfObjectOrFail( UnderlyingCell( X ) );
+    if d = fail then
+        Error( "no ambient decomposition found" );
+    fi;
+    return FP_LINEAR_DESCEND_RETRACTS( Q, X,
+        rec( embeddings := d[1], projections := d[2], summands := List( d[1], Source ),
+             idempotents := ListN( d[2], d[1], { p, i } -> PreCompose( p, i ) ) ), e -> not IsZeroForMorphisms( Q, e ) );
 end );
 
 # Empirical crossover for cold decompositions. Compare exact integers,
@@ -621,7 +586,6 @@ end );
 # A cached failure is not a family of retracts.
 BindGlobal( "FP_LINEAR_HAS_CACHED_DECOMPOSITION",
     X -> HasKrullSchmidtDecompositionOfObject( X ) or
-         HasKrullSchmidtDecomposition( X ) or
          ( HasKrullSchmidtDecompositionOfObjectOrFail( X ) and
            KrullSchmidtDecompositionOfObjectOrFail( X ) <> fail ) );
 
@@ -631,9 +595,6 @@ BindGlobal( "FP_LINEAR_QUOTIENT_DECOMPOSITION",
     if not IsIdenticalObj( Q, CapCategory( X ) ) then
         Error( "the object must belong to the supplied quotient category" );
     fi;
-    if HasKrullSchmidtDecomposition( X ) then
-        return KrullSchmidtDecomposition( X );
-    fi;
     if HasKrullSchmidtDecompositionFromAmbientCategory( X ) or
        FP_LINEAR_HAS_CACHED_DECOMPOSITION( UnderlyingCell( X ) ) then
         return KrullSchmidtDecompositionFromAmbientCategory( X );
@@ -642,20 +603,6 @@ BindGlobal( "FP_LINEAR_QUOTIENT_DECOMPOSITION",
         return fail;
     fi;
     return KrullSchmidtDecompositionFromAmbientCategory( X );
-end );
-
-InstallMethod( KrullSchmidtDecomposition,
-    [ IsQuotientCategory and IsAdditiveCategory, IsQuotientCategoryObject ],
-  function ( Q, X )
-    local d;
-    d := FP_LINEAR_QUOTIENT_DECOMPOSITION( Q, X );
-    if d = fail then
-        if FP_LINEAR_PREFER_AMBIENT_DECOMPOSITION( Q, X ) then
-            return KrullSchmidtDecompositionFromAmbientCategory( X );
-        fi;
-        TryNextMethod( );
-    fi;
-    return d;
 end );
 
 InstallMethod( PrimitiveIdempotentsOfObject,

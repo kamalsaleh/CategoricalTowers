@@ -18,18 +18,18 @@ gap> Finalize( Q );;
 
 # Equal endomorphism dimensions favour splitting upstairs.
 gap> T := 2 / C;; X := T / Q;;
-gap> [ HasKrullSchmidtDecomposition( T ), HasPrimitiveIdempotentsOfObject( X ) ];
+gap> [ HasKrullSchmidtDecompositionOfObjectOrFail( T ), HasPrimitiveIdempotentsOfObject( X ) ];
 [ false, false ]
-gap> d := KrullSchmidtDecomposition( X );;
-gap> [ HasKrullSchmidtDecompositionFromAmbientCategory( X ), Length( d.summands ) ];
+gap> d := KrullSchmidtDecompositionOfObjectOrFail( X );;
+gap> [ HasKrullSchmidtDecompositionFromAmbientCategory( X ), Length( d[1] ) ];
 [ true, 2 ]
-gap> IsCongruentForMorphisms( Q, Sum( d.idempotents ), IdentityMorphism( X ) );
+gap> IsCongruentForMorphisms( Q, Sum( ListN( d[2], d[1], { p, i } -> PreCompose( p, i ) ) ), IdentityMorphism( X ) );
 true
 
 # Computing primitive idempotents alone must not require splittings.
 gap> Y := ( 3 / C ) / Q;;
 gap> e := PrimitiveIdempotentsOfObject( Y );;
-gap> [ Length( e ), HasKrullSchmidtDecomposition( UnderlyingCell( Y ) ) ];
+gap> [ Length( e ), HasKrullSchmidtDecompositionOfObjectOrFail( UnderlyingCell( Y ) ) ];
 [ 3, false ]
 gap> FP_LINEAR_PREFER_AMBIENT_DECOMPOSITION( Q, Y );
 false

@@ -28,10 +28,10 @@ M := DirectSum( C, [ P, S, S ] );;
 [ IsIndecomposable( M ), Length( PrimitiveIdempotentsOfObject( M ) ) ];
 #! [ false, 3 ]
 rank := N -> RankOfObject( N( R.u ) );;
-SortedList( List( IndecomposableSummands( M ), rank ) );
+SortedList( List( IndecomposableSummandsOfObject( M ), rank ) );
 #! [ 1, 1, 2 ]
-d := KrullSchmidtDecomposition( M );;
-ForAll( d.summands, IsIndecomposable );
+d := KrullSchmidtDecompositionOfObject( M );;
+ForAll( List( d[1], Source ), IsIndecomposable );
 #! true
 #! @EndExample
 
@@ -41,18 +41,17 @@ ForAll( d.summands, IsIndecomposable );
 #! The composites in the reverse order sum to the identity of $M$.
 
 #! @Example
-indices := [ 1 .. Length( d.summands ) ];;
-component := { i, j } -> PreCompose( C, d.embeddings[i], d.projections[j] );;
+indices := [ 1 .. Length( d[1] ) ];;
+component := { i, j } -> PreCompose( C, d[1][i], d[2][j] );;
 ForAll( indices, i -> IsCongruentForMorphisms( C,
-    component( i, i ), IdentityMorphism( C, d.summands[i] ) ) );
+    component( i, i ), IdentityMorphism( C, Source( d[1][i] ) ) ) );
 #! true
 ForAll( indices, i -> ForAll( indices, j ->
     i = j or IsZeroForMorphisms( C, component( i, j ) ) ) );
 #! true
 projectors := List( indices, i ->
-    PreCompose( C, d.projections[i], d.embeddings[i] ) );;
-ForAll( indices, i -> IsCongruentForMorphisms( C,
-    projectors[i], d.idempotents[i] ) );
+    PreCompose( C, d[2][i], d[1][i] ) );;
+VerifyPrimitiveIdempotents( M, projectors );
 #! true
 IsCongruentForMorphisms( C, Sum( projectors ), IdentityMorphism( C, M ) );
 #! true

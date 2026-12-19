@@ -1,21 +1,23 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 gap> LoadPackage( "FpLinearCategories", false );;
 gap> START_TEST( "KrullSchmidt.tst" );
+gap> IsBoundGlobal( "KrullSchmidtDecomposition" );
+false
 
 # Check both orders of composition and all cross terms.
 gap> check_splitting := function ( M )
->     local C, d, i, j, f;
+>     local C, d, i, j, f, projectors;
 >     C := CapCategory( M );
->     d := KrullSchmidtDecomposition( M );
->     Assert( 0, ForAll( d.summands, IsIndecomposable ) );
->     Assert( 0, IsCongruentForMorphisms( C, Sum( d.idempotents ), IdentityMorphism( C, M ) ) );
->     for i in [ 1 .. Length( d.summands ) ] do
->         Assert( 0, IsCongruentForMorphisms( C, d.idempotents[i],
->             PreCompose( C, d.projections[i], d.embeddings[i] ) ) );
->         for j in [ 1 .. Length( d.summands ) ] do
->             f := PreCompose( C, d.embeddings[i], d.projections[j] );
+>     d := KrullSchmidtDecompositionOfObjectOrFail( M );
+>     projectors := ListN( d[2], d[1], { p, i } -> PreCompose( p, i ) );
+>     Assert( 0, VerifyPrimitiveIdempotents( M, projectors ) );
+>     Assert( 0, ForAll( List( d[1], Source ), IsIndecomposable ) );
+>     Assert( 0, IsCongruentForMorphisms( C, Sum( projectors ), IdentityMorphism( C, M ) ) );
+>     for i in [ 1 .. Length( d[1] ) ] do
+>         for j in [ 1 .. Length( d[1] ) ] do
+>             f := PreCompose( C, d[1][i], d[2][j] );
 >             if i = j then
->                 Assert( 0, IsCongruentForMorphisms( C, f, IdentityMorphism( C, d.summands[i] ) ) );
+>                 Assert( 0, IsCongruentForMorphisms( C, f, IdentityMorphism( C, Source( d[1][i] ) ) ) );
 >             else
 >                 Assert( 0, IsZeroForMorphisms( C, f ) );
 >             fi;
