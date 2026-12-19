@@ -3,13 +3,6 @@
 #! @Section Decomposing objects in linear categories
 
 #! @Description
-#!  Decide locality without decomposing the object. Return <K>false</K>
-#!  for the zero ring and <K>fail</K> for undecided rational cases.
-#! @Arguments X
-DeclareOperation( "IsLocalEndomorphismAlgebra", [ IsCapCategoryObject ] );
-DeclareOperation( "IsLocalEndomorphismAlgebra", [ IsCapCategory, IsCapCategoryObject ] );
-
-#! @Description
 #!  Construct one nonzero idempotent distinct from the identity.
 #!  Return <K>fail</K> for zero and local algebras. An undecided
 #!  rational corner raises an error.
@@ -74,14 +67,6 @@ DeclareOperation( "IsIndecomposable", [ IsCapCategory, IsCapCategoryObject ] );
 #! @Arguments X, blocks
 DeclareOperation( "PrimitiveIdempotentsFromSplitQuotient", [ IsCapCategoryObject, IsList ] );
 DeclareOperation( "PrimitiveIdempotentsFromSplitQuotient", [ IsCapCategory, IsCapCategoryObject, IsList ] );
-
-#! @Description
-#!  Test whether a nonzero idempotent has local corner algebra.
-#!  Return <K>false</K> for non-idempotents and <K>fail</K> if locality
-#!  cannot be decided over the rationals.
-#! @Arguments e
-DeclareOperation( "IsPrimitiveIdempotent", [ IsCapCategoryMorphism ] );
-DeclareOperation( "IsPrimitiveIdempotent", [ IsCapCategory, IsCapCategoryMorphism ] );
 
 #! @Description
 #!  Verify that the given family consists of orthogonal primitive

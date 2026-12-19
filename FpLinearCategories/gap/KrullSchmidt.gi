@@ -97,7 +97,7 @@ BindGlobal( "FP_LINEAR_RIGHT_MULTIPLICATION_MATRICES",
         CoefficientsOfMorphism( A, PreCompose( A, c, b ) ) ) );
 end );
 
-InstallMethod( IsLocalEndomorphismAlgebra, [ IsCapCategory, IsCapCategoryObject ],
+BindGlobal( "FP_LINEAR_LOCALITY_OF_ENDOMORPHISMS",
   function ( A, X )
     local basis, matrices;
 
@@ -124,9 +124,6 @@ InstallMethod( NontrivialIdempotentOfObject, [ IsCapCategory, IsCapCategoryObjec
     unit := CoefficientsOfMorphism( A, IdentityMorphism( A, X ) );
     return LinearCombinationOfMorphisms( A, X, unit * p, basis, X );
 end );
-
-InstallMethod( IsLocalEndomorphismAlgebra, [ IsCapCategoryObject ],
-    X -> IsLocalEndomorphismAlgebra( CapCategory( X ), X ) );
 
 InstallMethod( NontrivialIdempotentOfObject, [ IsCapCategoryObject ],
     X -> NontrivialIdempotentOfObject( CapCategory( X ), X ) );
@@ -186,6 +183,8 @@ end );
 
 # Expose the categorical dependencies of the algebra routines to CAP.
 CAP_INTERNAL_ADD_REPLACEMENTS_FOR_METHOD_RECORD( rec(
+    FP_LINEAR_LOCALITY_OF_ENDOMORPHISMS := [
+        [ "BasisOfExternalHom", 1 ], [ "PreCompose", 1 ], [ "CoefficientsOfMorphism", 1 ] ],
     FP_LINEAR_PRIMITIVE_PROJECTORS := [
         [ "IdentityMorphism", 1 ], [ "BasisOfExternalHom", 1 ],
         [ "PreCompose", 1 ], [ "CoefficientsOfMorphism", 1 ],
@@ -195,6 +194,21 @@ CAP_INTERNAL_ADD_REPLACEMENTS_FOR_METHOD_RECORD( rec(
         [ "BasisOfExternalHom", 1 ], [ "PreCompose", 1 ],
         [ "CoefficientsOfMorphism", 1 ], [ "LinearCombinationOfMorphisms", 1 ] ],
 ) );
+
+# Keep an undecided test available to the category constructor without
+# storing fail as a Boolean property of the object.
+AddDerivationToCAP( IsLocalEndomorphismRing,
+    "Test locality in the right regular representation",
+    [ [ BasisOfExternalHom, 1 ], [ PreCompose, 1 ], [ CoefficientsOfMorphism, 1 ] ],
+  function ( cat, a )
+    local result;
+
+    result := FP_LINEAR_LOCALITY_OF_ENDOMORPHISMS( cat, a );
+    if result = fail then
+        Error( "locality of the endomorphism ring is undecided" );
+    fi;
+    return result;
+end : CategoryFilter := FP_LINEAR_HAS_ENDOMORPHISM_FIELD );
 
 AddDerivationToCAP( PrimitiveIdempotentsOfIdentity,
     "Split the regular representation of the endomorphism algebra into primitive corners",
@@ -272,7 +286,7 @@ BindGlobal( "FP_LINEAR_HAS_LOCAL_VERTICES", function ( D )
     A := UnderlyingCategory( D );
     return IsFpAlgebroidFromDataTables( A ) and FP_LINEAR_HAS_ENDOMORPHISM_FIELD( A ) and
         ForAll( SetOfObjects( A ), x -> DimensionOfExternalHom( A, x, x ) = 1 or
-            IsLocalEndomorphismAlgebra( x ) = true );
+            FP_LINEAR_LOCALITY_OF_ENDOMORPHISMS( A, x ) = true );
 end );
 
 InstallMethod( Finalize, [ IsAdditiveClosureCategory ],
@@ -439,7 +453,7 @@ BindGlobal( "FP_LINEAR_TEST_PRIMITIVITY",
     return FP_LINEAR_LOCALITY_WITH_WITNESSES( corner.matrices, FP_LINEAR_ENDOMORPHISM_FIELD( A ) );
 end );
 
-# The legacy diagnostic can return fail. Never cache an undecided test
+# The corner test can return fail. Never cache an undecided test
 # as a boolean property of a CAP morphism.
 AddDerivationToCAP( IsPrimitiveIdempotentMorphism,
     "Test locality in the corner algebra without choosing a splitting",
@@ -454,12 +468,6 @@ AddDerivationToCAP( IsPrimitiveIdempotentMorphism,
     fi;
     return result;
 end : CategoryFilter := FP_LINEAR_HAS_ENDOMORPHISM_FIELD );
-
-InstallMethod( IsPrimitiveIdempotent, [ IsCapCategory, IsCapCategoryMorphism ],
-    FP_LINEAR_TEST_PRIMITIVITY );
-
-InstallMethod( IsPrimitiveIdempotent, [ IsCapCategoryMorphism ],
-    e -> IsPrimitiveIdempotent( CapCategory( e ), e ) );
 
 InstallMethod( VerifyPrimitiveIdempotents, [ IsCapCategory, IsCapCategoryObject, IsList ],
   function ( A, X, family )
@@ -484,7 +492,7 @@ InstallMethod( VerifyPrimitiveIdempotents, [ IsCapCategory, IsCapCategoryObject,
             fi;
         od;
     od;
-    checks := List( family, e -> IsPrimitiveIdempotent( A, e ) );
+    checks := List( family, e -> FP_LINEAR_TEST_PRIMITIVITY( A, e ) );
     if false in checks then
         return false;
     elif fail in checks then

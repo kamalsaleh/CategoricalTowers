@@ -28,9 +28,9 @@ gap> VerifyPrimitiveIdempotents( A.X1, es );
 true
 gap> IsBasicAlgebroid( A );
 false
-gap> IsLocalEndomorphismAlgebra( A.X1 );
+gap> IsLocalEndomorphismRing( A.X1 );
 false
-gap> IsPrimitiveIdempotent( NontrivialIdempotentOfObject( A.X1 ) );
+gap> IsPrimitiveIdempotentMorphism( NontrivialIdempotentOfObject( A.X1 ) );
 true
 
 # Lift in the presence of a nonzero radical, without supplying blocks.
