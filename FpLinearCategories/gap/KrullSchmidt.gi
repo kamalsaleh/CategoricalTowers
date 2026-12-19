@@ -226,10 +226,13 @@ InstallMethod( KrullSchmidtDecomposition,
             idempotents := ListN( splittings[2], splittings[1], { p, i } -> PreCompose( C, p, i ) ) );
     fi;
     es := PrimitiveIdempotentsOfObject( M );
-    splittings := List( es, SplittingOfIdempotent );
-    return rec( idempotents := es, summands := List( splittings, s -> s.summand ),
-                embeddings := List( splittings, s -> s.inclusion ),
-                projections := List( splittings, s -> s.projection ) );
+    splittings := List( es, IdempotentSplittingOrFail );
+    if fail in splittings then
+        Error( "could not split all primitive idempotents" );
+    fi;
+    return rec( idempotents := es, summands := List( splittings, s -> Source( s[1] ) ),
+                embeddings := List( splittings, s -> s[1] ),
+                projections := List( splittings, s -> s[2] ) );
 end );
 
 InstallMethod( IndecomposableSummands, [ IsCapCategory, IsCapCategoryObject ],

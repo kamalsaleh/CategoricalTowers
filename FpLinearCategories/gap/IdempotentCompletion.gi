@@ -303,53 +303,6 @@ InstallMethod( CanSplitIdempotents, [ IsAdditiveClosureCategory, IsAdditiveClosu
         ForAll( ObjectList( X ), x -> IsLocalEndomorphismAlgebra( x ) = true );
 end );
 
-InstallMethod( SplittingOfIdempotent, [ IsCapCategoryMorphism ],
-  e -> SplittingOfIdempotent( CapCategory( e ), e ) );
-
-InstallMethod( SplittingOfIdempotent, [ IsCapCategory, IsCapCategoryMorphism ],
-  function ( C, e )
-    local X, Y, i, p, a;
-
-    if not IsIdenticalObj( C, CapCategory( e ) ) then
-        Error( "the idempotent must belong to the given category" );
-    fi;
-    X := Source( e );
-    if not IsEqualForObjects( C, X, Range( e ) ) or
-       not IsCongruentForMorphisms( C, PreCompose( C, e, e ), e ) then
-        Error( "the given morphism must be an idempotent endomorphism" );
-    fi;
-    if IsCongruentForMorphisms( C, e, IdentityMorphism( C, X ) ) then
-        i := e;
-        p := e;
-    elif CanCompute( C, "IdempotentSplitting" ) then
-        a := IdempotentSplitting( C, e );
-        i := a[1];
-        p := a[2];
-    elif CanCompute( C, "ZeroObject" ) and CanCompute( C, "ZeroMorphism" ) and
-         IsCongruentForMorphisms( C, e, ZeroMorphism( C, X, X ) ) then
-        Y := ZeroObject( C );
-        i := ZeroMorphism( C, Y, X );
-        p := ZeroMorphism( C, X, Y );
-    elif CanCompute( C, "ImageEmbedding" ) and CanCompute( C, "CoastrictionToImage" ) then
-        i := ImageEmbedding( C, e );
-        p := CoastrictionToImage( C, e );
-    elif CanCompute( C, "KernelEmbedding" ) and CanCompute( C, "KernelLift" ) then
-        a := IdentityMorphism( C, X ) - e;
-        i := KernelEmbedding( C, a );
-        p := KernelLift( C, a, X, e );
-    elif CanCompute( C, "IdempotentSplittingOrFail" ) then
-        a := IdempotentSplittingOrFail( C, e );
-        if a = fail then
-            Error( "no splitting found; use the idempotent completion" );
-        fi;
-        i := a[1];
-        p := a[2];
-    else
-        Error( "no splitting available in the given category; use its idempotent completion" );
-    fi;
-    return rec( summand := Source( i ), inclusion := i, projection := p );
-end );
-
 InstallMethod( ExtendFunctorFromIdempotentCompletion, [ IsCapFunctor ],
   function ( F )
     local K, D, G, split;
@@ -370,9 +323,7 @@ InstallMethod( ExtendFunctorFromIdempotentCompletion, [ IsCapFunctor ],
             fi;
             return s;
         fi;
-        # Compatibility with older target categories.
-        s := SplittingOfIdempotent( e );
-        return [ s.inclusion, s.projection ];
+        Error( "the target category must provide IdempotentSplittingOrFail" );
     end;
     AddObjectFunction( G, X -> Source( split( X )[1] ) );
     AddMorphismFunction( G, { S, f, T } -> PreCompose( D,

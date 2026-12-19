@@ -40,20 +40,20 @@ Length( W ) = 12 and ForAll( projectors, e -> e in es );
 [ Dimension( B2 ), Length( RadicalOfLinearCategory( B2 ) ), IsSplitBasicAlgebroid( B2 ) ];
 #! [ 56, 44, true ]
 realize := e -> et[8].embedding_on_morphisms( M, e, M );;
-splits := List( projectors, e -> SplittingOfIdempotent( C, realize( e ) ) );;
+splits := List( projectors, e -> IdempotentSplittingOrFail( C, realize( e ) ) );;
 # Match the summands by their dimension vectors and construct actual
 # isomorphisms. Transport the splittings along these isomorphisms.
 idx := [ 1 .. 12 ];;
-recovered := List( splits, s -> s.summand );;
+recovered := List( splits, s -> Source( s[1] ) );;
 perm := List( L, x -> Position( List( recovered, dv ), dv( x ) ) );;
 Assert( 0, Set( perm ) = idx );
 parts := splits{perm};;
 iso := List( idx, i -> First(
-    BasisOfExternalHom( C, L[i], parts[i].summand ), IsIsomorphism ) );;
+    BasisOfExternalHom( C, L[i], Source( parts[i][1] ) ), IsIsomorphism ) );;
 Assert( 0, not fail in iso );
-inc := List( idx, i -> PreCompose( C, iso[i], parts[i].inclusion ) );;
+inc := List( idx, i -> PreCompose( C, iso[i], parts[i][1] ) );;
 pr := List( idx, i -> PreCompose( C,
-    parts[i].projection, InverseForMorphisms( C, iso[i] ) ) );;
+    parts[i][2], InverseForMorphisms( C, iso[i] ) ) );;
 # Extend each basis map by zero. The rows of T are its coordinates
 # in the independently computed endomorphism basis.
 V := SetOfObjects( B );;
