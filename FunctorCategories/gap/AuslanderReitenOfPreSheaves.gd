@@ -85,6 +85,7 @@ DeclareOperation( "IndecomposableObjectsByAuslanderReiten", [ IsPreSheafCategory
 DeclareOperation( "AuslanderReitenQuiver", [ IsPreSheafCategory ] );
 
 #! @InsertChunk AuslanderReitenAndExt
+#! @InsertChunk AuslanderAlgebraD4
 
 #! @Description
 #!  Given a short exact sequence $0\to S\xrightarrow{u}P\xrightarrow{p}S\to 0$
