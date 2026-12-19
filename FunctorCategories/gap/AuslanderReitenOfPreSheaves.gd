@@ -49,6 +49,20 @@ DeclareOperation( "DimensionOfExtByProjectiveCovers",
 #!  Starting from the indecomposable injectives, repeatedly take
 #!  indecomposable summands of the middle terms of almost split
 #!  sequences. For projectives use their radicals instead.
+#!  <P/>
+#!  Why does termination certify completeness? In the category of
+#!  finite-dimensional presheaves, every indecomposable admits a nonzero
+#!  map to an indecomposable injective. Suppose that a finite list contains
+#!  all indecomposable injectives and is closed under predecessors.
+#!  A map from an omitted indecomposable to a listed object cannot be a
+#!  retraction. It factors through the minimal right almost split map,
+#!  including the radical inclusion when the target is projective.
+#!  Its components from the middle summands are radical maps between
+#!  listed objects. Iterating gives sums of composites with arbitrarily
+#!  many such radical factors. The radical of the endomorphism algebra
+#!  of the direct sum of the listed objects is nilpotent, so every such
+#!  map must be zero. This contradicts the map to an injective.
+#!  <P/>
 #!  Isomorphism classes are compared using Hom-bases after filtering by
 #!  dimension vector. The computation requires split indecomposables
 #!  and the field support of the Krull-Schmidt implementation.
