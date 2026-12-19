@@ -288,22 +288,49 @@ InstallMethod( PowerOfRadicalOfLinearCategoryOp,
     return FP_LINEAR_LIFT_RADICAL_LAYER( A, powers[n] );
 end );
 
+# Keep the residue-normalized generators of split basic presentations.
+# In particular, replacing x by x - 1 fixes the sign in the inverse functor.
+BindGlobal( "FP_LINEAR_SPLIT_BASIC_REPRESENTATIVES",
+  function ( cat, x, y )
+    local powers, i, j;
+
+    powers := FP_LINEAR_CATEGORY_RADICAL_POWERS_OR_FAIL( cat );
+    if Length( powers ) = 1 then
+        return [ ];
+    fi;
+    i := ObjectIndex( x );
+    j := ObjectIndex( y );
+    return FP_LINEAR_CATEGORY_COMPLEMENT( powers[2][i][j], powers[1][i][j] );
+end );
+
+AddDerivationToCAP( BasisOfIrreducibleMorphisms,
+    "Choose representatives from the cached radical layers of a split basic presentation",
+    [ [ BasisOfRadicalOfExternalHom, 1 ], [ BasisOfRadicalPowerOfExternalHom, 1 ] ],
+  function ( cat, x, y )
+    if not IsSplitBasicAlgebroid( cat ) then
+        return FP_LINEAR_CATEGORY_COMPLEMENT( BasisOfRadicalPowerOfExternalHom( cat, x, y, 2 ),
+            BasisOfRadicalOfExternalHom( cat, x, y ) );
+    fi;
+    return FP_LINEAR_SPLIT_BASIC_REPRESENTATIVES( cat, x, y );
+end : CategoryFilter := IsFpAlgebroidFromDataTablesOverField );
+
 InstallMethod( MinimalSetOfGeneratingMorphisms,
         [ IsFpAlgebroidFromDataTables ],
   function ( A )
-    local powers, radical, square;
+    local objects, representatives;
 
     if not IsSplitBasicAlgebroid( A ) then
         Error( "minimal generators require a split basic algebroid" );
     fi;
-    powers := FP_LINEAR_CATEGORY_RADICAL_POWERS_OR_FAIL( A );
-    if Length( powers ) = 1 then
-        return [];
+    objects := SetOfObjects( A );
+    # Retain path arithmetic over fields without a CAP radical algorithm.
+    if CanCompute( A, "BasisOfIrreducibleMorphisms" ) then
+        representatives := BasisOfIrreducibleMorphisms;
+    else
+        representatives := FP_LINEAR_SPLIT_BASIC_REPRESENTATIVES;
     fi;
-    radical := powers[1];
-    square := powers[2];
-    return Concatenation( ListN( square, radical, { s, r } ->
-        Concatenation( ListN( s, r, FP_LINEAR_CATEGORY_COMPLEMENT ) ) ) );
+    return Concatenation( List( objects, x ->
+        Concatenation( List( objects, y -> representatives( A, x, y ) ) ) ) );
 end );
 
 BindGlobal( "FP_LINEAR_GABRIEL_EDGES",
