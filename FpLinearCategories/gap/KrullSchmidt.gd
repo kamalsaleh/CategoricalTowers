@@ -46,12 +46,3 @@
 #! @Arguments X, blocks
 DeclareOperation( "PrimitiveIdempotentsFromSplitQuotient", [ IsCapCategoryObject, IsList ] );
 DeclareOperation( "PrimitiveIdempotentsFromSplitQuotient", [ IsCapCategory, IsCapCategoryObject, IsList ] );
-
-#! @Description
-#!  Verify that the given family consists of orthogonal primitive
-#!  endomorphisms summing to the identity, without recomputing a
-#!  decomposition. Return <K>fail</K> if a corner remains undecided
-#!  and no condition is known to fail.
-#! @Arguments X, family
-DeclareOperation( "VerifyPrimitiveIdempotents", [ IsCapCategoryObject, IsList ] );
-DeclareOperation( "VerifyPrimitiveIdempotents", [ IsCapCategory, IsCapCategoryObject, IsList ] );

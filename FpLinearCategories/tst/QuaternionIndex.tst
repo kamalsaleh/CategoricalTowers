@@ -31,6 +31,6 @@ gap> indices( A.X1 );
 gap> PrimitiveIdempotentsFromSplitQuotient( A.X1 );
 fail
 gap> es := PrimitiveIdempotentsFromWedderburnDecomposition( A.X1 );;
-gap> Length( es ) = 5 and VerifyPrimitiveIdempotents( A.X1, es );
+gap> Length( es ) = 5 and IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( A.X1, es );
 true
 gap> STOP_TEST( "QuaternionIndex.tst", 1 );

@@ -125,7 +125,7 @@ InstallMethod( PrimitiveIdempotentsFromSplitQuotient, [ IsCapCategory, IsCapCate
         return fail;
     fi;
     es := PrimitiveIdempotentsFromSplitQuotient( C, X, blocks );
-    if es = fail or VerifyPrimitiveIdempotents( C, X, es ) <> true then
+    if es = fail or IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( C, X, es ) <> true then
         return fail;
     fi;
     return es;
@@ -261,7 +261,7 @@ InstallMethod( PrimitiveIdempotentsFromWedderburnDecomposition, [ IsCapCategory,
     od;
     lifts := List( diagonal, e -> PreImagesRepresentative( q.projection, e ) );
     es := FP_LINEAR_LIFT_PROJECTORS( C, X, BasisOfExternalHom( C, X, X ), lifts );
-    if VerifyPrimitiveIdempotents( C, X, es ) <> true then
+    if IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( C, X, es ) <> true then
         return fail;
     fi;
     return es;

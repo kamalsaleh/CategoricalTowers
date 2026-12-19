@@ -34,9 +34,9 @@ gap> List( images, RankMat );
 gap> Sum( images ) = IdentityMat( 3 ) and ForAll( images, e ->
 >     e*e = e and ForAll( images, f -> e = f or IsZero( e*f ) ) );
 true
-gap> VerifyPrimitiveIdempotents( A.X1, es );
+gap> IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( A.X1, es );
 true
 gap> lifted := PrimitiveIdempotentsFromSplitQuotient( A.X1, [ ms ] );;
-gap> VerifyPrimitiveIdempotents( A.X1, lifted );
+gap> IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( A.X1, lifted );
 true
 gap> STOP_TEST( "SparseProjectors.tst", 1 );

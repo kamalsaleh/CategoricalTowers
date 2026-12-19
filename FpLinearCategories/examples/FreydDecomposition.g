@@ -29,7 +29,7 @@ dec := KrullSchmidtDecompositionOfObject( F, M );;
 summands := IndecomposableSummandsOfObject( F, M );;
 ForAll( summands, IsIndecomposableObject );
 #! true
-VerifyPrimitiveIdempotents( F, M, ListN( dec[2], dec[1], { p, i } -> PreCompose( F, p, i ) ) );
+IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( F, M, ListN( dec[2], dec[1], { p, i } -> PreCompose( F, p, i ) ) );
 #! true
 expected := [ Pu, Pv, S ];;
 List( expected, dim );

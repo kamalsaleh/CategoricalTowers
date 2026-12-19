@@ -552,40 +552,12 @@ AddDerivationToCAP( IsPrimitiveIdempotentMorphism,
     return result;
 end : CategoryFilter := FP_LINEAR_HAS_ENDOMORPHISM_FIELD );
 
-InstallMethod( VerifyPrimitiveIdempotents, [ IsCapCategory, IsCapCategoryObject, IsList ],
-  function ( A, X, family )
-    local i, j, checks;
-
-    if not IsIdenticalObj( A, CapCategory( X ) ) or not IsDenseList( family ) then
-        return false;
-    fi;
-    if IsEmpty( family ) then
-        return IsZeroForMorphisms( A, IdentityMorphism( A, X ) );
-    fi;
-    if not ForAll( family, e -> IsCapCategoryMorphism( e ) and IsIdenticalObj( CapCategory( e ), A )
-            and IsEqualForObjects( A, Source( e ), X ) and IsEqualForObjects( A, Range( e ), X ) )
-       or not IsCongruentForMorphisms( A, Sum( family ), IdentityMorphism( A, X ) ) then
-        return false;
-    fi;
-    for i in [ 1 .. Length( family ) ] do
-        for j in [ 1 .. i - 1 ] do
-            if not IsZeroForMorphisms( A, PreCompose( A, family[i], family[j] ) ) or
-               not IsZeroForMorphisms( A, PreCompose( A, family[j], family[i] ) ) then
-                return false;
-            fi;
-        od;
-    od;
-    checks := List( family, e -> FP_LINEAR_TEST_PRIMITIVITY( A, e ) );
-    if false in checks then
-        return false;
-    elif fail in checks then
-        return fail;
-    fi;
-    return true;
-end );
-
-InstallMethod( VerifyPrimitiveIdempotents, [ IsCapCategoryObject, IsList ],
-    { X, family } -> VerifyPrimitiveIdempotents( CapCategory( X ), X, family ) );
+AddDerivationToCAP( IsPrimitiveIdempotentMorphismOrFail,
+    "Test locality of the corner and preserve an undecided result",
+    [ [ IsIdempotent, 1 ], [ IsZeroForMorphisms, 1 ], [ BasisOfExternalHom, 1 ],
+      [ PreCompose, 1 ], [ CoefficientsOfMorphism, 1 ], [ LinearCombinationOfMorphisms, 1 ] ],
+    { cat, e } -> FP_LINEAR_TEST_PRIMITIVITY( cat, e )
+    : CategoryFilter := FP_LINEAR_HAS_ENDOMORPHISM_FIELD );
 
 # Keep the original positions, including repeated isomorphic summands.
 # A retract vanishes precisely when its projector vanishes.

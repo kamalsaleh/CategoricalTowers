@@ -39,7 +39,7 @@ gap> [ S.degree, SchurIndexOfSimpleComponent( S ), QuaternionMatrixUnitsOfSimple
 
 # Pull the diagonal units back to the original CAP object.
 gap> es := PrimitiveIdempotentsFromWedderburnDecomposition( A.X1 );;
-gap> Length( es ) = 2 and VerifyPrimitiveIdempotents( A.X1, es );
+gap> Length( es ) = 2 and IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( A.X1, es );
 true
 gap> images := List( es, e -> Sum( ListN( CoefficientsList( e ), ms, { c, m } -> c*m ) ) );;
 gap> List( images, RankMat );

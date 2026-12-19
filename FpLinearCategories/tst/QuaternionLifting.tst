@@ -19,6 +19,6 @@ gap> Dimension( SemisimpleQuotientOfEndomorphismAlgebra( A.X1 ).radical );
 gap> es := PrimitiveIdempotentsFromWedderburnDecomposition( A, A.X1 );;
 gap> Set( List( es, CoefficientsList ) ) = Set( [ [1,-2,1,0,0,0], [0,2,-1,0,0,0] ] );
 true
-gap> VerifyPrimitiveIdempotents( A.X1, es );
+gap> IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( A.X1, es );
 true
 gap> STOP_TEST( "QuaternionLifting.tst", 1 );

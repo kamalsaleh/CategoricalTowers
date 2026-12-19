@@ -21,10 +21,12 @@ gap> hom := rec( basis := ms, pivot := 1 );;
 gap> tables := FP_LINEAR_TABLES_FROM_BASES( k, [ [ hom ] ],
 >     { i, f, g, j } -> Flat( f*g ) * coords );;
 gap> A := AlgebroidFromDataTables( tables );;
+gap> IsPrimitiveIdempotentMorphismOrFail( IdentityMorphism( A.X1 ) );
+false
 gap> es := PrimitiveIdempotentsOfIdentity( A.X1 );;
 gap> List( es, e -> RankMat( Sum( ListN( CoefficientsList( e ), ms, { c, m } -> c*m ) ) ) );
 [ 1, 1, 1 ]
-gap> VerifyPrimitiveIdempotents( A.X1, es );
+gap> IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( A.X1, es );
 true
 gap> IsBasicAlgebroid( A );
 false
@@ -37,6 +39,6 @@ true
 gap> m := [ [0,1,0], [0,0,1], [0,0,1] ];;
 gap> B := AlgebroidFromDataTables( [ k, "q(u)[t:u->u]", [ [ [ [], [1], [1,1] ] ] ], [ [m] ], [ [m] ], true, fail ] );;
 gap> es := PrimitiveIdempotentsFromSplitQuotient( B.u );;
-gap> Length( es ) = 2 and VerifyPrimitiveIdempotents( B.u, es );
+gap> Length( es ) = 2 and IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( B.u, es );
 true
 gap> STOP_TEST( "AutomaticSplitLifting.tst", 1 );
