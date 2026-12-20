@@ -19,9 +19,9 @@ S := T.simples;;
 #! @EndExample
 #! In the presheaf convention a relation from $i$ to $j$ pairs with
 #! $\operatorname{Ext}^2(S_j,S_i)$. Check all ordered pairs independently
-#! by dimension shifting with projective covers.
+#! by dimension shifting in the ambient abelian category.
 #! @Example
-dims := List( S, X -> List( S, Y -> DimensionOfExtByProjectiveCovers( D, X, Y, 2 ) ) );;
+dims := List( S, X -> List( S, Y -> DimensionOfExt( D, X, Y, 2 ) ) );;
 dims = List( T.ext2, row -> List( row, block -> Length( block.indices ) ) );
 #! true
 Filtered( Concatenation( dims ), n -> n > 0 );

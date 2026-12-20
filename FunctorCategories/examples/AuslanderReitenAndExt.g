@@ -44,7 +44,7 @@ Q := AuslanderReitenQuiver( C );;
 #! The two arrows occur in degree one and the defining relation in
 #! degree two. The projective dimensions of the simples are $0,1,2$.
 #! @Example
-ext := n -> List( S, M -> List( S, N -> DimensionOfExtByProjectiveCovers( C, M, N, n ) ) );;
+ext := n -> List( S, M -> List( S, N -> DimensionOfExt( C, M, N, n ) ) );;
 ext( 1 );
 #! [ [ 0, 0, 0 ], [ 1, 0, 0 ], [ 0, 1, 0 ] ]
 ext( 2 );
@@ -60,13 +60,24 @@ ext( 3 );
 #! is an isomorphism. It is the Yoneda product with the second extension,
 #! so the splice represents a nonzero generator.
 #! @Example
-alpha := BasisOfExtOneByProjectiveCover( C, S[2], S[1] )[1];;
-beta := BasisOfExtOneByProjectiveCover( C, S[3], S[2] )[1];;
+alpha := BasisOfExtOne( C, S[2], S[1] )[1];;
+beta := BasisOfExtOne( C, S[3], S[2] )[1];;
 differential := PreCompose( C, alpha[2], beta[1] );;
 [ IsProjective( Source( differential ) ), IsProjective( Range( differential ) ) ];
 #! [ true, true ]
 [ IsZeroForMorphisms( C, PreCompose( C, alpha[1], differential ) ),
   IsZeroForMorphisms( C, PreCompose( C, differential, beta[2] ) ) ];
 #! [ true, true ]
+#! @EndExample
+#! We can also construct the degree-two sequence directly. Check that
+#! the projective and injective representatives have the same dimension.
+#! @Example
+xi := BasisOfExt( C, S[3], S[1], 2 )[1];;
+List( xi, f -> [ dimvec( Source( f ) ), dimvec( Range( f ) ) ] );
+#! [ [ [ 1, 0, 0 ], [ 1, 1, 0 ] ], [ [ 1, 1, 0 ], [ 0, 1, 1 ] ],
+#!   [ [ 0, 1, 1 ], [ 0, 0, 1 ] ] ]
+[ Length( BasisOfExtByProjectives( C, S[3], S[1], 2 ) ),
+  Length( BasisOfExtByInjectives( C, S[3], S[1], 2 ) ) ];
+#! [ 1, 1 ]
 #! @EndExample
 #! @EndChunk

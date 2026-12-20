@@ -39,6 +39,35 @@ gap> ForAll( Filtered( L, M -> not IsProjective( M ) ), M -> ForAll( L, N ->
 >     DimensionOfExtByProjectiveCovers( C, M, N, 1 ) ) );
 true
 
+# Compare both dimension shifts with the cover calculation in every degree.
+gap> exact := function( maps )
+>     local i;
+>     if not IsMonomorphism( maps[1] ) or not IsEpimorphism( Last( maps ) ) then
+>         return false;
+>     fi;
+>     for i in [ 2 .. Length( maps ) ] do
+>         if not IsZeroForMorphisms( PreCompose( maps[i-1], maps[i] ) ) or
+>            not IsEpimorphism( KernelLift( maps[i], maps[i-1] ) ) then
+>             return false;
+>         fi;
+>     od;
+>     return true;
+> end;;
+gap> compare := function( C, X, Y, n )
+>     local d;
+>     d := DimensionOfExtByProjectiveCovers( C, X, Y, n );
+>     return DimensionOfExt( C, X, Y, n ) = d and
+>         Length( BasisOfExtByProjectives( C, X, Y, n ) ) = d and
+>         Length( BasisOfExtByInjectives( C, X, Y, n ) ) = d and
+>         Length( BasisOfExt( C, X, Y, n ) ) = d;
+> end;;
+gap> ForAll( Cartesian( S, S, [0..3] ), p -> compare( C, p[1], p[2], p[3] ) );
+true
+gap> Length( xi ) = 3 and exact( xi ) and Source( xi[1] ) = S[1] and Range( xi[3] ) = S[3];
+true
+gap> exact( BasisOfExt( Opposite( S[1] ), Opposite( S[3] ), 2 )[1] );
+true
+
 # The length-two module over k[z]/(z^4) has two independent self-extensions.
 # Only the socle line gives the almost split sequence.
 gap> m := [ [0,1,0,0], [0,0,1,0], [0,0,0,1], [0,0,0,0] ];;
@@ -51,6 +80,10 @@ gap> SortedList( List( L, rank ) );
 gap> M := First( L, X -> rank( X ) = 2 );;
 gap> List( [0..3], n -> DimensionOfExtByProjectiveCovers( C, M, M, n ) );
 [ 2, 2, 2, 2 ]
+gap> ForAll( [0..3], n -> compare( C, M, M, n ) );
+true
+gap> ForAll( BasisOfExt( C, M, M, 3 ), maps -> Length( maps ) = 4 and exact( maps ) );
+true
 gap> b := BasisOfExtOneByProjectiveCover( C, M, M );;
 gap> Length( b ) = 2 and ForAll( b, nonsplit );
 true

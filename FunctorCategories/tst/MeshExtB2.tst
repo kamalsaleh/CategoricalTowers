@@ -9,6 +9,8 @@ gap> checkMeshExt := function( C, L )
 >     dims := blocks -> List( blocks, row -> List( row, b -> Length( b.basis ) ) );
 >     Assert( 0, dims( T.ext1 ) = [ [0,0,0,0], [2,0,0,0], [0,2,0,0], [0,0,2,0] ] );
 >     Assert( 0, dims( T.ext2 ) = [ [0,0,0,0], [0,0,0,0], [2,0,0,0], [0,1,0,0] ] );
+>     # Compute Ext independently using arbitrary projective epimorphisms.
+>     Assert( 0, List( T.simples, X -> List( T.simples, Y -> DimensionOfExt( D, X, Y, 2 ) ) ) = dims( T.ext2 ) );
 >     I := [ 1 .. Length( T.arrows ) ];
 >     pairs := Filtered( Cartesian( I, I ), p -> T.targets[p[1]] = T.sources[p[2]] );
 >     products := List( pairs, p -> YonedaProductOfMeshClasses( T, p[1], p[2] ) );
