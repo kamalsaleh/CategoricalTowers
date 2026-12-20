@@ -3,7 +3,7 @@ gap> LoadPackage( "FunctorCategories", false );;
 gap> START_TEST( "MeshExtB2" );
 gap> ReadPackage( "FunctorCategories", "examples/ValuedMeshesB2.g" );;
 gap> checkMeshExt := function( C, L )
->     local T, D, dims, I, pairs, products, i, block, rows, arrow, coords, change, h, pair, d, e, p, a, b;
+>     local T, Q, D, dims, I, pairs, products, i, block, rows, arrow, coords, change, h, pair, d, e, p, a, b;
 >     T := MeshExtComparison( C, L );
 >     D := T.category;
 >     dims := blocks -> List( blocks, row -> List( row, b -> Length( b.basis ) ) );
@@ -12,8 +12,16 @@ gap> checkMeshExt := function( C, L )
 >     # Compute Ext independently using arbitrary projective epimorphisms.
 >     Assert( 0, List( T.simples, X -> List( T.simples, Y -> DimensionOfExt( D, X, Y, 2 ) ) ) = dims( T.ext2 ) );
 >     I := [ 1 .. Length( T.arrows ) ];
->     pairs := Filtered( Cartesian( I, I ), p -> T.targets[p[1]] = T.sources[p[2]] );
->     products := List( pairs, p -> YonedaProductOfMeshClasses( T, p[1], p[2] ) );
+>     Q := QuadraticDualComparison( T );
+>     pairs := Q.pairs;
+>     products := Q.products;
+>     Assert( 0, RankOfObject( Range( Q.balance ) ) = 6 );
+>     Assert( 0, RankOfObject( Source( Q.orthogonal ) ) = 3 );
+>     Assert( 0, IsEqualAsSubobjects( Q.orthogonal, Q.yoneda_kernel ) );
+>     Assert( 0, Q.is_isomorphism and RankOfObject( Range( Q.comparison ) ) = 3 );
+>     Assert( 0, PreCompose( Q.quotient, Q.comparison ) = Q.multiplication );
+>     Assert( 0, RankOfObject( Range( DegreeThreeProjectionOfQuadraticDual( Q ) ) ) = 0 );
+>     Assert( 0, ForAll( T.resolutions, d -> IsProjective( Source( d.omega2 ) ) ) );
 >     Assert( 0, Length( products ) = 8 );
 >     Assert( 0, ForAll( products, p -> p.coordinates = p.mesh_coordinates ) );
 >     Assert( 0, Number( products, p -> IsZeroForMorphisms( D, p.representative ) ) = 2 );
