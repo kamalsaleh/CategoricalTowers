@@ -110,7 +110,7 @@ InstallMethod( RelationExtComparison, [ IsPreSheafCategory ],
 end );
 
 BindGlobal( "FC_YONEDA_PRODUCT", function ( C, data, a, b )
-    local i, j, k, alpha, beta, d, e, lift, shifted, f, block;
+    local i, j, k, alpha, beta, d, e, comparison, block;
 
     if a > Length( data.sources ) or b > Length( data.sources ) or data.targets[a] <> data.sources[b] then
         Error( "expected two composable arrow indices in path order" );
@@ -122,13 +122,13 @@ BindGlobal( "FC_YONEDA_PRODUCT", function ( C, data, a, b )
     beta := data.ext1[k][j];
     d := data.resolutions[k];
     e := data.resolutions[j];
-    # Lift beta through P_j and restrict to the kernels, then apply alpha.
-    lift := Lift( C, PreCompose( C, d.cover, beta.dual_basis[Position( beta.indices, b )] ), e.top );
-    shifted := LiftAlongMonomorphism( C, e.omega1, PreCompose( C, d.omega2, lift ) );
-    f := PreCompose( C, shifted, alpha.dual_basis[Position( alpha.indices, a )] );
+    # Keep the minimal resolution and its chosen relation coordinates.
+    comparison := YonedaProductWithGivenProjectiveResolutionSteps( C,
+        beta.dual_basis[Position( beta.indices, b )], alpha.dual_basis[Position( alpha.indices, a )],
+        [ [ d.omega2, d.cover ] ], [ [ e.omega1, e.top ] ] );
     block := data.ext2[k][i];
-    return rec( lift := lift, shifted := shifted, representative := f,
-        indices := block.indices, coordinates := block.to_dual( f ) );
+    return rec( lift := comparison[1], shifted := comparison[2], representative := comparison[3],
+        indices := block.indices, coordinates := block.to_dual( comparison[3] ) );
 end );
 
 InstallMethod( YonedaProductOfArrowClasses, [ IsPreSheafCategory, IsPosInt, IsPosInt ],

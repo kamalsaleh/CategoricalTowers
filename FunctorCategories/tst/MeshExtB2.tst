@@ -3,7 +3,7 @@ gap> LoadPackage( "FunctorCategories", false );;
 gap> START_TEST( "MeshExtB2" );
 gap> ReadPackage( "FunctorCategories", "examples/ValuedMeshesB2.g" );;
 gap> checkMeshExt := function( C, L )
->     local T, D, dims, I, pairs, products, i, block, rows, arrow, coords, change, h, pair;
+>     local T, D, dims, I, pairs, products, i, block, rows, arrow, coords, change, h, pair, d, e, p, a, b;
 >     T := MeshExtComparison( C, L );
 >     D := T.category;
 >     dims := blocks -> List( blocks, row -> List( row, b -> Length( b.basis ) ) );
@@ -46,6 +46,18 @@ gap> checkMeshExt := function( C, L )
 >         Assert( 0, RankMat( rows ) = Length( rows ) );
 >         for h in PositionsProperty( products, p -> p.indices = block.indices ) do
 >             pair := pairs[h];
+>             # Check both squares of the comparison independently of the coordinates.
+>             d := T.resolutions[i+2];
+>             e := T.resolutions[i+1];
+>             p := products[h];
+>             a := T.ext1[i+1][i];
+>             b := T.ext1[i+2][i+1];
+>             Assert( 0, IsCongruentForMorphisms( D, PreCompose( D, p.lift, e.top ),
+>                 PreCompose( D, d.cover, b.dual_basis[Position( b.indices, pair[2] )] ) ) );
+>             Assert( 0, IsCongruentForMorphisms( D, PreCompose( D, p.shifted, e.omega1 ),
+>                 PreCompose( D, d.omega2, p.lift ) ) );
+>             Assert( 0, IsCongruentForMorphisms( D, p.representative,
+>                 PreCompose( D, p.shifted, a.dual_basis[Position( a.indices, pair[1] )] ) ) );
 >             Assert( 0, YonedaProduct( D, T.simples{[i+2,i+1,i]}, 1, 1, coords[pair[2]], coords[pair[1]] )
 >                 = products[h].mesh_coordinates * rows );
 >         od;

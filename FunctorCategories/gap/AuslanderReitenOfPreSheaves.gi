@@ -267,7 +267,7 @@ end );
 InstallMethod( YonedaProductOfPeriodicExtensions,
         [ IsRecord, IsMorphismInPreSheafCategory, IsInt, IsMorphismInPreSheafCategory, IsInt ],
   function ( data, f, m, g, n )
-    local u, p, C, S, i, lift;
+    local u, p, C, S, steps;
 
     u := data.inclusion;
     p := data.projection;
@@ -278,11 +278,8 @@ InstallMethod( YonedaProductOfPeriodicExtensions,
         and IsEqualForObjects( C, Range( a ), S ) ) then
         Error( "expected nonnegative degrees and endomorphisms of the periodic object" );
     fi;
-    for i in [ 1 .. n ] do
-        lift := Lift( C, PreCompose( C, p, f ), p );
-        f := LiftAlongMonomorphism( C, u, PreCompose( C, u, lift ) );
-    od;
-    return PreCompose( C, f, g );
+    steps := ListWithIdenticalEntries( n, [ u, p ] );
+    return Last( YonedaProductWithGivenProjectiveResolutionSteps( C, f, g, steps, steps ) );
 end );
 
 InstallMethod( StableCategoryFromPeriodicGenerator, [ IsRecord ],

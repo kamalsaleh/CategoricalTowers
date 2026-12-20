@@ -16,6 +16,18 @@ true
 gap> IsCongruentForMorphisms( PB, YonedaProductOfPeriodicExtensions( small, qi, 0, qj, 2 ), qk );
 true
 
+# Retain both lifts and the induced maps on the periodic syzygies.
+gap> steps := ListWithIdenticalEntries( 2, [ small.inclusion, small.projection ] );;
+gap> cert := YonedaProductWithGivenProjectiveResolutionSteps( PB, qi, qj, steps, steps );;
+gap> Length( cert ) = 5 and IsCongruentForMorphisms( PB, Last( cert ), qk );
+true
+gap> ForAll( [1,3], r -> IsCongruentForMorphisms( PB,
+>     PreCompose( PB, cert[r], small.projection ),
+>     PreCompose( PB, small.projection, Concatenation( [qi], cert )[r] ) ) and
+>     IsCongruentForMorphisms( PB, PreCompose( PB, small.inclusion, cert[r] ),
+>     PreCompose( PB, cert[r+1], small.inclusion ) ) );
+true
+
 # Compare the entire multiplication table with the Hamilton table.
 gap> table := [ [ 1, 2, 3, 4 ], [ 2,-1, 4,-3 ], [ 3,-4,-1, 2 ], [ 4, 3,-2,-1 ] ];;
 gap> ForAll( Cartesian( [1..4], [1..4] ), pair ->
