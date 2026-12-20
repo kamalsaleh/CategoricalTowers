@@ -65,3 +65,27 @@ DeclareOperation( "YonedaProductOfMeshClasses", [ IsRecord, IsPosInt, IsPosInt ]
 
 #! @InsertChunk MeshExtB2
 #! @InsertChunk TruncatedYonedaCategoryExample
+
+#! @Description
+#!  Compare the quadratic dual with the Yoneda algebra in degree two.
+#!  Pass the result of <C>RelationExtComparison</C> or <C>MeshExtComparison</C>.
+#!  The rows of <C>pairs</C> are composable arrow indices in original path
+#!  order, so the corresponding extension classes compose in reverse order.
+#!  The map <C>balance</C> projects these coordinates onto the tensor product
+#!  over the middle endomorphism algebras. The kernel embeddings
+#!  <C>orthogonal</C> and <C>yoneda_kernel</C> are computed there, independently
+#!  from quadratic relation coefficients and from resolution lifts.
+#!  The induced <C>comparison</C> maps the degree-two part of the quadratic
+#!  dual to Ext squared, in the relation-dual basis. For relations with
+#!  higher terms only their quadratic parts enter the pairing.
+#! @Arguments T
+#! @Returns a record
+DeclareOperation( "QuadraticDualComparison", [ IsRecord ] );
+
+#! @Description
+#!  For the result of <C>QuadraticDualComparison</C>, return the quotient
+#!  projection on composable triples in lexicographic path order by both
+#!  extensions of the quadratic kernel, including balancing. A zero target
+#!  proves vanishing of the quadratic dual in every degree at least three.
+#! @Arguments Q
+DeclareOperation( "DegreeThreeProjectionOfQuadraticDual", [ IsRecord ] );

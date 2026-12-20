@@ -103,7 +103,7 @@ InstallMethod( RelationExtComparison, [ IsPreSheafCategory ],
         return List( indices, j -> List( indices, i -> FC_RELATION_EXT_BLOCK( C,
             inclusion( resolutions[j] ), simples[i], Positions( endpoints, [ i, j ] ), maps ) ) );
     end;
-    return rec( simples := simples, resolutions := resolutions, relations := relations,
+    return rec( category := C, simples := simples, resolutions := resolutions, relations := relations,
         sources := src, targets := tgt, arrow_lifts := first, projective_lifts := lifted, relation_lifts := second,
         ext1 := blocks( d -> d.omega1, ListN( src, tgt, { i, j } -> [ i, j ] ), first ),
         ext2 := blocks( d -> d.omega2, List( relations, r -> [ r[1]+1, r[2]+1 ] ), second ) );
@@ -261,4 +261,142 @@ InstallMethod( YonedaProductOfMeshClasses, [ IsRecord, IsPosInt, IsPosInt ],
     end;
     product.mesh_coordinates := List( product.indices, contract );
     return product;
+end );
+
+# For a composable pair a:i->j, b:j->l balance the dual classes
+# beta:S_l->S_j[1], alpha:S_j->S_i[1] by (beta d) alpha = beta (d alpha).
+# Induce both actions from the same lift on P_j, before taking products.
+BindGlobal( "FC_DUAL_BALANCING_ROWS", function ( T, pairs, pair )
+    local D, a, b, i, j, l, x, y, alpha, beta, d, row;
+
+    if not IsBound( T.residues ) then
+        return [];
+    fi;
+    D := T.category;
+    a := pair[1];
+    b := pair[2];
+    i := T.sources[a];
+    j := T.targets[a];
+    l := T.targets[b];
+    x := T.ext1[j][i];
+    y := T.ext1[l][j];
+    alpha := x.dual_basis[Position( x.indices, a )];
+    beta := y.dual_basis[Position( y.indices, b )];
+    d := T.resolutions[j];
+    row := function ( f )
+        local top, syzygy, left, right, v, h;
+        top := ColiftAlongEpimorphism( D, d.top, PreCompose( D, f, d.top ) );
+        syzygy := LiftAlongMonomorphism( D, d.omega1, PreCompose( D, d.omega1, f ) );
+        left := y.to_dual( PreCompose( D, beta, top ) );
+        right := x.to_dual( PreCompose( D, syzygy, alpha ) );
+        v := ListWithIdenticalEntries( Length( pairs ), Zero( left[1] ) );
+        v{List( y.indices, t -> Position( pairs, [ a, t ] ) )} := left;
+        h := List( x.indices, t -> Position( pairs, [ t, b ] ) );
+        v{h} := v{h} - right;
+        return v;
+    end;
+    return List( T.residues[j], row );
+end );
+
+InstallMethod( QuadraticDualComparison, [ IsRecord ],
+  function ( T )
+    local D, k, V, indices, pairs, map, rows, balance, product, products, expand,
+          coefficient, dual, yoneda, descend, orthogonal, kernel, quotient, comparison;
+
+    D := T.category;
+    k := CommutativeSemiringOfLinearCategory( D );
+    V := CategoryOfRows( k );
+    indices := [ 1 .. Length( T.sources ) ];
+    pairs := Concatenation( List( indices, a ->
+        List( Positions( T.sources, T.targets[a] ), b -> [ a, b ] ) ) );
+    map := function ( rows, n )
+        local m;
+        m := Length( rows );
+        if m = 0 or n = 0 then
+            return ZeroMorphism( V, m / V, n / V );
+        fi;
+        return CategoryOfRowsMorphism( m / V, HomalgMatrix( rows, m, n, k ), n / V );
+    end;
+    rows := Concatenation( List( pairs, p -> FC_DUAL_BALANCING_ROWS( T, pairs, p ) ) );
+    balance := CokernelProjection( V, map( rows, Length( pairs ) ) );
+    product := function ( p )
+        if IsBound( T.meshes ) then
+            return YonedaProductOfMeshClasses( T, p[1], p[2] );
+        fi;
+        return FC_YONEDA_PRODUCT( D, T, p[1], p[2] );
+    end;
+    products := List( pairs, product );
+    expand := function ( p, values )
+        local v;
+        v := ListWithIdenticalEntries( Length( T.relations ), Zero( k ) );
+        v{p.indices} := values;
+        return v;
+    end;
+    coefficient := { r, p } -> Sum( Positions( r[4], p - 1 ), h -> r[3][h], Zero( k ) );
+    if IsBound( T.meshes ) then
+        dual := List( products, p -> expand( p, p.mesh_coordinates ) );
+    else
+        dual := List( pairs, p -> List( T.relations, r -> coefficient( r, p ) ) );
+    fi;
+    yoneda := List( products, p -> expand( p, p.coordinates ) );
+    descend := function ( matrix )
+        local f;
+        f := map( matrix, Length( T.relations ) );
+        if not IsZeroForMorphisms( V, PreCompose( V, KernelEmbedding( V, balance ), f ) ) then
+            Error( "the pairing does not respect the middle division algebra" );
+        fi;
+        return ColiftAlongEpimorphism( V, balance, f );
+    end;
+    dual := descend( dual );
+    yoneda := descend( yoneda );
+    orthogonal := KernelEmbedding( V, dual );
+    kernel := KernelEmbedding( V, yoneda );
+    if not IsCongruentForMorphisms( V, dual, yoneda ) then
+        Error( "the quadratic pairing and the Yoneda product disagree" );
+    fi;
+    quotient := CokernelProjection( V, orthogonal );
+    comparison := ColiftAlongEpimorphism( V, quotient, yoneda );
+    return rec( pairs := pairs, products := products, balance := balance, pairing := dual, multiplication := yoneda,
+        orthogonal := orthogonal, yoneda_kernel := kernel, quotient := quotient,
+        comparison := comparison, is_isomorphism := IsIsomorphism( V, comparison ) );
+end );
+
+InstallMethod( DegreeThreeProjectionOfQuadraticDual, [ IsRecord ],
+  function ( Q )
+    local V, pairs, triples, kernel, rows, multiples, relations, m, n;
+
+    V := CapCategory( Q.balance );
+    pairs := Q.pairs;
+    triples := Concatenation( List( pairs, p ->
+        List( Filtered( pairs, q -> p[2] = q[1] ), q -> [ p[1], p[2], q[2] ] ) ) );
+    n := Length( triples );
+    if n = 0 then
+        return IdentityMorphism( V, ZeroObject( V ) );
+    fi;
+    # Pull back the annihilator to ordinary arrow pairs. Extending this
+    # kernel on both sides also imposes balancing at both internal vertices.
+    kernel := KernelEmbedding( V, PreCompose( V, Q.balance, Q.pairing ) );
+    if IsZeroForObjects( V, Source( kernel ) ) then
+        return IdentityMorphism( V, n / V );
+    fi;
+    rows := EntriesOfHomalgMatrixAsListList( UnderlyingMatrix( kernel ) );
+    multiples := function ( side, rest )
+        local positions, extend;
+        positions := List( triples, t -> Position( pairs, t{rest} ) );
+        extend := function ( a )
+            local support;
+            support := PositionsProperty( triples, t -> t[side] = a );
+            return List( rows, function ( r )
+                local v;
+                v := ListWithIdenticalEntries( n, Zero( r[1] ) );
+                v{support} := r{positions{support}};
+                return v;
+            end );
+        end;
+        return Concatenation( List( Set( triples, t -> t[side] ), extend ) );
+    end;
+    relations := Concatenation( multiples( 1, [2,3] ), multiples( 3, [1,2] ) );
+    m := Length( relations );
+    return CokernelProjection( V, CategoryOfRowsMorphism( m / V,
+        HomalgMatrix( relations, m, n, HomalgRing( UnderlyingMatrix( kernel ) ) ), n / V ) );
 end );

@@ -8,6 +8,9 @@ gap> U := k[PathCategory( FinQuiver( "q(p,q,r)[a:p->q,b:p->q,c:q->r]" ) )];;
 gap> A := AlgebroidFromDataTables( U / [ U.a*U.c + 2*(U.b*U.c), U.a*U.c - U.b*U.c ] );;
 gap> C := PreSheaves( A : check_admissibility := true );;
 gap> T := RelationExtComparison( C );;
+gap> Q := QuadraticDualComparison( T );;
+gap> Q.is_isomorphism and RankOfObject( Source( Q.comparison ) ) = 2;
+true
 gap> B := T.ext2[3][1];;
 gap> [ Length( T.ext1[2][1].basis ), Length( B.basis ), Length( T.ext2[1][3].basis ) ];
 [ 2, 2, 0 ]
@@ -29,6 +32,9 @@ gap> C := PreSheaves( A : check_admissibility := true );;
 gap> T := RelationExtComparison( C );;
 gap> Length( T.ext2[1][1].basis );
 1
+gap> Q := QuadraticDualComparison( T );;
+gap> [ RankOfObject( Source( Q.comparison ) ), RankOfObject( Range( Q.comparison ) ), Q.is_isomorphism ];
+[ 0, 1, false ]
 gap> p := YonedaProductOfArrowClasses( C, 1, 1 );;
 gap> p.coordinates = [ Zero( k ) ] and IsZeroForMorphisms( C, p.representative );
 true
@@ -39,5 +45,19 @@ true
 # A nonzero restriction from the projective represents the zero class.
 gap> u := SyzygyEmbedding( C, simple );;
 gap> not IsZeroForMorphisms( u ) and ExtCoefficientsOfProjectiveRepresentative( C, simple, Range( u ), 1, u ) = [];
+true
+
+# For the dual numbers the quadratic dual has no relations.
+gap> A := AlgebroidFromDataTables( U / [ U.x^2 ] );;
+gap> C := PreSheaves( A : check_admissibility := true );;
+gap> Q := QuadraticDualComparison( RelationExtComparison( C ) );;
+gap> Q.is_isomorphism and RankOfObject( Range( DegreeThreeProjectionOfQuadraticDual( Q ) ) ) = 1;
+true
+
+# No composable pairs and no relations.
+gap> U := k[PathCategory( FinQuiver( "line(p,q)[x:p->q]" ) )];;
+gap> C := PreSheaves( AlgebroidFromDataTables( U ) : check_admissibility := true );;
+gap> Q := QuadraticDualComparison( RelationExtComparison( C ) );;
+gap> Q.is_isomorphism and IsEmpty( Q.pairs );
 true
 gap> STOP_TEST( "RelationExtComparison", 1 );
