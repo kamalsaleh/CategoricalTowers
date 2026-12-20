@@ -16,46 +16,44 @@ InstallMethod( LoewyLength,
     return Length( FP_LINEAR_PRIMITIVE_RADICAL_POWERS( A ) );
 end );
 
-# Choose lifts of bases of J^n/J^(n+1) independently in each Hom.
-# Put the identity first so that the empty word always represents it.
+# Retain the path-based computation over fields outside CAP's scalar algorithms.
+BindGlobal( "FP_LINEAR_RADICAL_LAYER",
+  function ( A, x, y, n )
+    local block, candidates;
+
+    if CanCompute( A, "BasisOfRadicalLayerOfExternalHom" ) then
+        return BasisOfRadicalLayerOfExternalHom( A, x, y, n );
+    fi;
+    block := r -> Filtered( PowerOfRadicalOfLinearCategory( A, r ),
+        f -> IsEqualForObjects( A, Source( f ), x ) and IsEqualForObjects( A, Range( f ), y ) );
+    candidates := block( n );
+    if n = 0 and IsEqualForObjects( A, x, y ) and not IsEmpty( candidates ) then
+        candidates := Concatenation( [ IdentityMorphism( A, x ) ], candidates );
+    fi;
+    return FP_LINEAR_CATEGORY_COMPLEMENT( block( n + 1 ), candidates );
+end );
+
 InstallMethod( FP_LINEAR_RADICAL_FILTRATION,
         [ IsFpAlgebroidFromDataTables ],
   function ( A )
-    local k, objects, indices, length, layers, component;
+    local k, objects, degrees, component;
 
     k := CommutativeSemiringOfLinearCategory( A );
     objects := SetOfObjects( A );
-    indices := [ 1 .. Length( objects ) ];
-    length := LoewyLength( A );
-    layers := List( [ 0 .. length ], n -> PowerOfRadicalOfLinearCategory( A, n ) );
-    component := function ( i, j, row )
-        local blocks, pivot, entries, basis, convert;
+    degrees := [ 0 .. LoewyLength( A ) - 1 ];
+    component := function ( x, y )
+        local entries, basis, pivot;
 
-        blocks := List( row, block -> Filtered( block, f -> ObjectIndex( Range( f ) ) = j ) );
-        pivot := fail;
-        if i = j and not IsEmpty( blocks[1] ) then
-            pivot := 1;
-        fi;
-        entries := Concatenation( List( [ 1 .. length ], function ( r )
-            local candidates, lifts;
-
-            candidates := blocks[r];
-            if r = 1 and pivot = 1 then
-                candidates := Concatenation( [ IdentityMorphism( A, objects[i] ) ], candidates );
-            fi;
-            lifts := FP_LINEAR_CATEGORY_COMPLEMENT( blocks[r+1], candidates );
-            return List( lifts, f -> rec( lift := f, degree := r - 1 ) );
-        end ) );
+        entries := Concatenation( List( degrees, n ->
+            List( FP_LINEAR_RADICAL_LAYER( A, x, y, n ), f -> rec( lift := f, degree := n ) ) ) );
         basis := List( entries, b -> b.lift );
-        convert := FP_LINEAR_COORDINATES_IN_BASIS( k, basis );
-        return rec( basis := entries, pivot := pivot, convert := convert );
+        pivot := fail;
+        if IsEqualForObjects( A, x, y ) and not IsEmpty( basis ) then
+            pivot := PositionProperty( basis, f -> IsCongruentForMorphisms( A, f, IdentityMorphism( A, x ) ) );
+        fi;
+        return rec( basis := entries, pivot := pivot, convert := FP_LINEAR_COORDINATES_IN_BASIS( k, basis ) );
     end;
-    return List( indices, function ( i )
-        local row;
-
-        row := List( layers, layer -> Filtered( layer, f -> ObjectIndex( Source( f ) ) = i ) );
-        return List( indices, j -> component( i, j, row ) );
-    end );
+    return List( objects, x -> List( objects, y -> component( x, y ) ) );
 end );
 
 # The same lifts give the quotient and the graded algebra. In the quotient
