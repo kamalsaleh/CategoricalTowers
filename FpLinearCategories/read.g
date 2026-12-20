@@ -24,3 +24,4 @@ ReadPackage( "FpLinearCategories", "gap/Wedderburn.gi" );
 ReadPackage( "FpLinearCategories", "gap/MoritaEquivalence.gi" );
 ReadPackage( "FpLinearCategories", "gap/RadicalFiltration.gi" );
 ReadPackage( "FpLinearCategories", "gap/AuslanderReiten.gi" );
+ReadPackage( "FpLinearCategories", "gap/GabrielSpecies.gi" );

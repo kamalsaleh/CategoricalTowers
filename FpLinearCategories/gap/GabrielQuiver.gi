@@ -366,10 +366,27 @@ BindGlobal( "FP_LINEAR_GABRIEL_EDGES",
     return Concatenation( List( indices, i -> Concatenation( List( indices, j -> edges( i, j ) ) ) ) );
 end );
 
+BindGlobal( "FP_LINEAR_QUIVER_FROM_EDGES",
+  function ( labels, arrows )
+    local names;
+
+    names := List( [ 1 .. Length( arrows ) ], function ( i )
+        local name;
+
+        name := Concatenation( "a", String( i ) );
+        while name in labels do
+            name := Concatenation( "a", name );
+        od;
+        return name;
+    end );
+    return FinQuiver( [ "Q", [ Length( labels ), labels ],
+        [ Length( arrows ), List( arrows, pair -> pair[1] ), List( arrows, pair -> pair[2] ), names ] ] );
+end );
+
 InstallMethod( GabrielQuiver,
         [ IsFpAlgebroidFromDataTables ],
   function ( A )
-    local labels, reps, arrows, names;
+    local labels, reps, arrows;
 
     if IsSplitBasicAlgebroid( A ) then
         labels := LabelsOfObjects( UnderlyingQuiver( A ) );
@@ -383,17 +400,7 @@ InstallMethod( GabrielQuiver,
         labels := List( [ 1 .. Length( reps ) ], i -> Concatenation( "X", String( i ) ) );
         arrows := FP_LINEAR_GABRIEL_EDGES( A );
     fi;
-    names := List( [ 1 .. Length( arrows ) ], function ( i )
-        local name;
-
-        name := Concatenation( "a", String( i ) );
-        while name in labels do
-            name := Concatenation( "a", name );
-        od;
-        return name;
-    end );
-    return FinQuiver( [ "Q", [ Length( labels ), labels ],
-        [ Length( arrows ), List( arrows, pair -> pair[1] ), List( arrows, pair -> pair[2] ), names ] ] );
+    return FP_LINEAR_QUIVER_FROM_EDGES( labels, arrows );
 end );
 
 # Rows of M are the new basis in old coordinates, so x_new = x_old M^-1.

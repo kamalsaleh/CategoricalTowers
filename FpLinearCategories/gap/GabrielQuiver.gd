@@ -86,7 +86,11 @@ KeyDependentOperation( "PowerOfRadicalOfLinearCategory", IsFpAlgebroidFromDataTa
 DeclareAttribute( "MinimalSetOfGeneratingMorphisms", IsFpAlgebroidFromDataTables );
 
 #! @Description
-#!  Return the Gabriel quiver of a finite-dimensional split algebroid.
+#!  For a Hom-finite additive category with certified generators and split
+#!  residues, return the ordinary Gabriel quiver in generator order, with
+#!  one arrow per chosen irreducible basis vector. For nonsplit residues
+#!  use <C>GabrielSpecies</C>. For a finite-dimensional split algebroid
+#!  the following specialized construction is used.
 #!  For split basic input the vertex order and labels are preserved.
 #!  Otherwise decompose the vertex identities and retain one primitive
 #!  idempotent $e_i$ per isomorphism class of summands, in the same order
@@ -99,9 +103,9 @@ DeclareAttribute( "MinimalSetOfGeneratingMorphisms", IsFpAlgebroidFromDataTables
 #!  $\dim_k R_{ij}-\dim_k(\sum_h R_{hj}\circ R_{ih})$.
 #!  All computations take place in the original Hom-spaces, without
 #!  constructing the basic algebroid or its Morita equivalence functors.
-#! @Arguments A
+#! @Arguments C
 #! @Returns a finite quiver
-DeclareAttribute( "GabrielQuiver", IsFpAlgebroidFromDataTables );
+DeclareAttribute( "GabrielQuiver", IsCapCategory );
 
 #! @Description
 #!  Present a split basic <A>A</A> on its Gabriel quiver using a basis of paths.
