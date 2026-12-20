@@ -9,41 +9,21 @@ LoadPackage( "FunctorCategories", false, ">= 2026.12-04" );
 #! true
 IntervalCategory;
 #! IntervalCategory
-Display( IntervalCategory );
-#! A CAP category with name IntervalCategory:
-#! 
-#! 22 primitive operations were used to derive 364 operations for this category
-#!  which algorithmically
-#! * IsCategoryWithDecidableColifts
-#! * IsCategoryWithDecidableLifts
-#! * IsFiniteCategory
-#! * IsFinitelyGeneratedCategory
-#! * IsEquippedWithHomomorphismStructure
-#! * IsBooleanAlgebra
-SetOfObjects( IntervalCategory );
+IsBooleanAlgebra( IntervalCategory );
+#! true
+ViewObj( SetOfObjects( IntervalCategory ) );
 #! [ <(⊥)>, <(⊤)> ]
-SetOfGeneratingMorphisms( IntervalCategory );
+ViewObj( SetOfGeneratingMorphisms( IntervalCategory ) );
 #! [ (⊥)-[(⇒)]->(⊤) ]
-Display( List( SetOfMorphisms( IntervalCategory ),
-      DecompositionOfMorphismInFinitelyGeneratedCategory ) );
-#! [ [  ], [  ], [ 0 ] ]
 PSh := PreSheaves( IntervalCategory );
 #! PreSheaves( IntervalCategory, IntervalCategory )
-Display( PSh );
-#! A CAP category with name PreSheaves( IntervalCategory, IntervalCategory ):
-#! 
-#! 23 primitive operations were used to derive 321 operations for this category
-#! which algorithmically
-#! * IsCategoryWithDecidableColifts
-#! * IsCategoryWithDecidableLifts
-#! * IsFiniteCategory
-#! * IsFinitelyGeneratedCategory
-#! * IsEquippedWithHomomorphismStructure
-#! * IsHeytingAlgebra
-#! and not yet algorithmically
-#! * IsBiHeytingAlgebra
+IsHeytingAlgebra( PSh );
+#! true
 Y := YonedaEmbeddingOfSourceCategory( PSh );
 #! Yoneda embedding functor
+ViewObj( List( SetOfMorphisms( IntervalCategory ),
+      m -> DecompositionOfMorphismInFinitelyGeneratedCategory( Y( m ) ) ) );
+#! [ [  ], [ 1 ], [  ] ]
 t := Y( TerminalObject( IntervalCategory ) );
 #! <A projective object in PreSheaves( IntervalCategory, IntervalCategory )>
 IsTerminal( t );
@@ -90,7 +70,8 @@ Display( i );
 #! 
 #! An object in PreSheaves( IntervalCategory, IntervalCategory )
 #! given by the above data
-gens := SetOfGeneratingMorphisms( PSh );
+gens := SetOfGeneratingMorphisms( PSh );;
+ViewObj( gens );
 #! [ <A morphism in PreSheaves( IntervalCategory, IntervalCategory )>,
 #!   <A morphism in PreSheaves( IntervalCategory, IntervalCategory )> ]
 Display( gens[1] );
@@ -111,14 +92,15 @@ Display( gens[2] );
 #! 
 #! A morphism in PreSheaves( IntervalCategory, IntervalCategory )
 #! given by the above data
-coYgens := List( gens, CoYonedaLemmaOnMorphisms );
+coYgens := List( gens, CoYonedaLemmaOnMorphisms );;
+ViewObj( coYgens );
 #! [ <A morphism in
 #!    FiniteColimitCompletionWithStrictCoproducts( IntervalCategory )>,
 #!   <A morphism in
 #!    FiniteColimitCompletionWithStrictCoproducts( IntervalCategory )> ]
-List( coYgens, IsWellDefined );
+ViewObj( List( coYgens, IsWellDefined ) );
 #! [ true, true ]
-Display( List( SetOfMorphisms( PSh ),
+ViewObj( List( SetOfMorphisms( PSh ),
         DecompositionOfMorphismInFinitelyGeneratedCategory ) );
 #! [ [  ], [ 0 ], [  ], [ 0, 1 ], [ 1 ], [  ] ]
 #! @EndExample

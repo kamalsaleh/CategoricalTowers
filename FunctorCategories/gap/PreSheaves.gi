@@ -1862,7 +1862,22 @@ InstallMethodWithCache( PreSheavesOfFpEnrichedCategory,
 
     ADD_FUNCTIONS_FOR_WELL_DEFINED_TO_PRESHEAF_CATEGORY( PSh );
     
-    if HasRangeCategoryOfHomomorphismStructure( D ) and
+    if HasIsThinCategory( PSh ) and IsThinCategory( PSh ) and IsIntervalCategory( D ) then
+
+        ## Naturality is automatic in a thin target.
+        SET_RANGE_CATEGORY_Of_HOMOMORPHISM_STRUCTURE( PSh, D );
+        AddIsHomSetInhabited( PSh,
+          function ( PSh, F, G )
+            return ForAll( SetOfObjects( Source( PSh ) ),
+                           o -> IsHomSetInhabited( Target( PSh ), F( o ), G( o ) ) );
+        end );
+        AddUniqueMorphism( PSh,
+          function ( PSh, F, G )
+            return CreatePreSheafMorphismByFunction( PSh, F,
+                           { s, i, t } -> UniqueMorphism( Target( PSh ), s, t ), G );
+        end );
+
+    elif HasRangeCategoryOfHomomorphismStructure( D ) and
        MissingOperationsForConstructivenessOfCategory( D, "IsEquippedWithHomomorphismStructure" ) = [ ] then
         
         H := RangeCategoryOfHomomorphismStructure( D );
@@ -3059,7 +3074,7 @@ InstallMethod( ApplyObjectInPreSheafCategoryOfFpEnrichedCategoryToMorphism,
     B := Source( PSh );
     D := Target( PSh );
     
-    pos := Position( SetOfGeneratingMorphisms( B ), morB );
+    pos := PositionProperty( SetOfGeneratingMorphisms( B ), mor -> IsEqualForMorphismsOnMor( B, mor, morB ) );
     
     if IsInt( pos ) then
         return ValuesOfPreSheaf( F )[2][pos];
@@ -3507,10 +3522,11 @@ InstallMethod( CoYonedaLemmaOnMorphisms,
         
   function ( phi )
     
-    return CoYonedaLemmaOnMorphisms( CapCategory( phi ),
+    return CallFuncListAtRuntime( CoYonedaLemmaOnMorphisms,
+                 [ CapCategory( phi ),
                    CoYonedaLemmaOnObjects( Source( phi ) ),
                    phi,
-                   CoYonedaLemmaOnObjects( Target( phi ) ) );
+                   CoYonedaLemmaOnObjects( Target( phi ) ) ] );
     
 end );
 
