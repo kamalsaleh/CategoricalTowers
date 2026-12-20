@@ -9,7 +9,7 @@
 
 <!-- END HEADER -->
 
-See the [optional Hecke backend](Hecke/README.md) for rational Krull–Schmidt computations.
+See the [optional Hecke backend](julia/README.md) for rational Krull–Schmidt computations.
 <!-- BEGIN FOOTER -->
 ---
 

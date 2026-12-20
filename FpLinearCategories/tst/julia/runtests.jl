@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 using Hecke, Random, Test
-include("Projectors.jl")
+include(joinpath(@__DIR__, "..", "..", "julia", "Projectors.jl"))
 
 # QuaternionMatrixUnits.tst in its original GAP basis.
 function hamilton_matrices()

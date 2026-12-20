@@ -35,7 +35,7 @@ BindGlobal( "FP_LINEAR_START_HECKE", function( executable, automatic )
     if path = fail then
         return fail;
     fi;
-    dir := DirectoriesPackageLibrary( "FpLinearCategories", "Hecke" )[1];
+    dir := DirectoriesPackageLibrary( "FpLinearCategories", "julia" )[1];
     project := ValueOption( "JuliaProject" );
     if project = fail then
         project := "@v#.#";

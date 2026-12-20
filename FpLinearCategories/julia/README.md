@@ -37,7 +37,7 @@ To use an isolated environment, instantiate it once from the repository root.
 Keep the generated local manifest to reproduce the dependency versions.
 
 ```sh
-julia --project=FpLinearCategories/Hecke -e 'using Pkg; Pkg.instantiate()'
+julia --project=FpLinearCategories/julia -e 'using Pkg; Pkg.instantiate()'
 ```
 
 Select that directory explicitly before computing. Stop any running
@@ -45,7 +45,7 @@ worker before switching environments. The executable can be an absolute path.
 
 ```gap
 LoadPackage( "FpLinearCategories" );;
-StartHeckeForFpLinearCategories( "julia" : JuliaProject := "FpLinearCategories/Hecke" );
+StartHeckeForFpLinearCategories( "julia" : JuliaProject := "FpLinearCategories/julia" );
 ```
 
 A single Julia process serves subsequent requests in this GAP session.
@@ -86,7 +86,7 @@ miss alone says nothing about indecomposability.
 ## Tests
 
 ```sh
-julia --startup-file=no --project=@v#.# FpLinearCategories/Hecke/runtests.jl
+julia --startup-file=no --project=@v#.# FpLinearCategories/tst/julia/runtests.jl
 gap -q -A FunctorCategories/tst/Hecke.g
 ```
 
