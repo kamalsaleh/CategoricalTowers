@@ -5,3 +5,4 @@
 #
 
 ReadPackage( "QuotientCategories", "gap/QuotientCategories.gi" );
+ReadPackage( "QuotientCategories", "gap/RadicalCategories.gi" );

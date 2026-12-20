@@ -5,3 +5,4 @@
 #
 
 ReadPackage( "QuotientCategories", "gap/QuotientCategories.gd");
+ReadPackage( "QuotientCategories", "gap/RadicalCategories.gd" );

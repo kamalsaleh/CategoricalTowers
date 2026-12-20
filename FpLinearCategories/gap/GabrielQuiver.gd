@@ -147,21 +147,6 @@ DeclareAttribute( "FP_LINEAR_GENERAL_RADICAL_POWERS", IsFpAlgebroidFromDataTable
 DeclareAttribute( "LoewyLength", IsFpAlgebroidFromDataTables );
 
 #! @Description
-#!  Construct $A/J$ over the original coefficient field, preserving
-#!  object indices, including repeated and zero objects. Each Hom-space
-#!  has a basis of classes of morphisms complementary to the radical.
-#! @Arguments A
-#! @Returns an algebroid from data tables
-DeclareAttribute( "SemisimpleQuotient", IsFpAlgebroidFromDataTables );
-
-#! @Description
-#!  Return the canonical projection from <A>A</A> to
-#!  <C>SemisimpleQuotient( A )</C>. Its kernel on each Hom-space is $J(X,Y)$.
-#! @Arguments A
-#! @Returns a CAP functor
-DeclareAttribute( "ProjectionOntoSemisimpleQuotient", IsFpAlgebroidFromDataTables );
-
-#! @Description
 #!  Construct $\operatorname{gr}_J(A)=\bigoplus_{n\geq 0}J^n/J^{n+1}$.
 #!  For representatives $f\in J^p$ and $g\in J^q$ the product is the
 #!  class of $gf$ modulo $J^{p+q+1}$. The degree-zero subcategory is

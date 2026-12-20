@@ -10,7 +10,7 @@ SetPackageInfo( rec(
 
 PackageName := "QuotientCategories",
 Subtitle := "Quotient categories",
-Version := "2026.12-03",
+Version := "2026.12-20",
 Date := (function ( ) if IsBound( GAPInfo.SystemEnvironment.GAP_PKG_RELEASE_DATE ) then return GAPInfo.SystemEnvironment.GAP_PKG_RELEASE_DATE; else return Concatenation( ~.Version{[ 1 .. 4 ]}, "-", ~.Version{[ 6, 7 ]}, "-01" ); fi; end)( ),
 License := "GPL-2.0-or-later",
 
@@ -72,7 +72,7 @@ Dependencies := rec(
   GAP := ">= 4.13.0",
   NeededOtherPackages := [
                 [ "MatricesForHomalg", ">= 2026.04-01" ],
-                [ "CAP", ">= 2026.12-12" ],
+                [ "CAP", ">= 2026.12-22" ],
                 [ "ToolsForCategoricalTowers", ">= 2026.05-01" ]
                 ],
   SuggestedOtherPackages := [ ],
