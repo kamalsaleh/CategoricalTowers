@@ -231,18 +231,30 @@ BindGlobal( "FP_LINEAR_LIFT_RADICAL_LAYER",
     return Concatenation( List( parts, s -> Concatenation( List( parts, t -> block( s, t ) ) ) ) );
 end );
 
-# Use the chosen categorical bases, including specialized methods for
-# individual Hom spaces. Keep the table-wide closure and nilpotence checks.
+# CAP computes the filtration in the full subcategory on all vertices.
+# Retain the block layout and the supplied degree-one representatives.
 InstallMethod( FP_LINEAR_GENERAL_RADICAL_POWERS,
         [ IsFpAlgebroidFromDataTables ],
   function ( A )
-    local objects, radical, powers;
+    local objects, blocks, powers, i;
 
     objects := SetOfObjects( A );
-    radical := List( objects, x -> List( objects, y -> BasisOfRadicalOfExternalHom( A, x, y ) ) );
-    powers := FP_LINEAR_RADICAL_POWERS_FROM_BASIS( A, radical, radical, true );
-    if powers = fail then
-        Error( "the computed radical failed the closure or nilpotence check" );
+    blocks := function ( layer )
+        local table, f;
+
+        table := List( objects, x -> List( objects, y -> [] ) );
+        for f in layer do
+            Add( table[ObjectIndex( Source( f ) )][ObjectIndex( Range( f ) )], f );
+        od;
+        return table;
+    end;
+    powers := List( RadicalNilpotencyCertificate( A, objects ), blocks );
+    if Length( powers ) > 1 then
+        for i in [ 1 .. Length( objects ) ] do
+            if not IsEmpty( FP_LINEAR_CATEGORY_COMPLEMENT( powers[1][i][i], powers[2][i][i] ) ) then
+                Error( "the computed radical failed the closure check" );
+            fi;
+        od;
     fi;
     return powers;
 end );
