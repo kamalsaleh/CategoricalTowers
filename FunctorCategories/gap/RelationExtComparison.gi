@@ -163,12 +163,10 @@ InstallMethod( MeshExtComparison, [ IsAbelianCategory, IsDenseList ],
 
     # The incoming irreducibles generate rad P_j. Take just one copy
     # of P_i per independent orbit to obtain its minimal projective cover.
-    selected := Concatenation( List( [ 1 .. Length( arrows ) ], a ->
-        List( CAP_INTERNAL_INDEPENDENT_ORBIT_INDICES( SourceActionMatrices( arrows[a] ) ),
-            h -> Position( labels, [ a, h ] ) ) ) );
+    selected := List( indices, j -> FP_LINEAR_INCOMING_COMPONENTS( C, Immutable( L ), j ).indices );
     resolution := function ( j )
         local incoming, q, p, u, e;
-        incoming := maps{Filtered( selected, h -> tgt[h] = j )};
+        incoming := List( selected[j], label -> maps[Position( labels, label )] );
         if IsEmpty( incoming ) then
             q := ZeroMorphism( D, ZeroObject( D ), P[j] );
         else
@@ -193,7 +191,7 @@ InstallMethod( MeshExtComparison, [ IsAbelianCategory, IsDenseList ],
         i := mesh.source;
         j := mesh.target;
         v := resolutions[j].omega2;
-        incoming := FP_LINEAR_VALUED_SEQUENCE( C, Immutable( L ), j ).indices;
+        incoming := selected[j];
         term := function ( pair, label )
             local h, m, prefix;
             h := Position( labels, label );

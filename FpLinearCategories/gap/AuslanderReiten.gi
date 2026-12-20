@@ -148,17 +148,31 @@ BindGlobal( "FP_LINEAR_AR_IDENTIFICATION", function ( C, L, Y )
     Error( "no representative of the translate found; check completeness of the list" );
 end );
 
-# The incoming basis over each source division algebra gives a minimal
-# right almost split map. It is epic precisely at nonprojective vertices.
-InstallMethodWithCache( FP_LINEAR_VALUED_SEQUENCE, [ IsCapCategory, IsDenseList, IsPosInt ],
+# Share the ordered labels with the projective resolutions, including
+# at projective vertices where the incoming map is not epic.
+InstallMethodWithCache( FP_LINEAR_INCOMING_COMPONENTS, [ IsCapCategory, IsDenseList, IsPosInt ],
   function ( C, L, j )
-    local S, incoming, select, indices, maps, factors, p, kernel, iso;
+    local S, arrows, incoming, labels, lookup, indices, maps, select;
 
     S := AuslanderReitenSpecies( C, L );
+    arrows := SetOfMorphisms( S );
     incoming := Positions( IndicesOfTargets( S ), j );
+    lookup := p -> IrreducibleMorphismBasis( arrows[p[1]] )[p[2]];
+    # An independently chosen CAP basis need not use the same lifts as
+    # the species. Only reuse components that have exact arrow labels.
+    if CanCompute( C, "ComponentsOfMinimalRightAlmostSplitMorphism" ) then
+        maps := ComponentsOfMinimalRightAlmostSplitMorphism( C, L[j] );
+        labels := Concatenation( List( incoming, r ->
+            List( [ 1 .. Length( IrreducibleMorphismBasis( arrows[r] ) ) ], i -> [ r, i ] ) ) );
+        indices := List( maps, f -> First( labels, p -> lookup( p ) = f ) );
+        if not fail in indices then
+            return rec( indices := indices, maps := maps );
+        fi;
+    fi;
+
     select := function ( r )
         local a, basis;
-        a := SetOfMorphisms( S )[r];
+        a := arrows[r];
         basis := CAP_INTERNAL_INDEPENDENT_ORBIT_INDICES( SourceActionMatrices( a ) );
         if Length( basis ) <> ArrowValuations( S )[r][1] then
             Error( "inconsistent source multiplicity" );
@@ -166,10 +180,18 @@ InstallMethodWithCache( FP_LINEAR_VALUED_SEQUENCE, [ IsCapCategory, IsDenseList,
         return List( basis, i -> [ r, i ] );
     end;
     indices := Concatenation( List( incoming, select ) );
-    if IsEmpty( indices ) then
+    return rec( indices := indices, maps := List( indices, lookup ) );
+end );
+
+InstallMethodWithCache( FP_LINEAR_VALUED_SEQUENCE, [ IsCapCategory, IsDenseList, IsPosInt ],
+  function ( C, L, j )
+    local components, maps, factors, p, kernel, iso;
+
+    components := FP_LINEAR_INCOMING_COMPONENTS( C, L, j );
+    maps := components.maps;
+    if IsEmpty( maps ) then
         return fail;
     fi;
-    maps := List( indices, p -> IrreducibleMorphismBasis( SetOfMorphisms( S )[p[1]] )[p[2]] );
     factors := List( maps, Source );
     p := UniversalMorphismFromDirectSum( C, factors, L[j], maps );
     if not IsEpimorphism( C, p ) then
@@ -178,7 +200,7 @@ InstallMethodWithCache( FP_LINEAR_VALUED_SEQUENCE, [ IsCapCategory, IsDenseList,
     kernel := KernelEmbedding( C, p );
     iso := FP_LINEAR_AR_IDENTIFICATION( C, L, Source( kernel ) );
     return rec( pair := [ PreCompose( C, iso, kernel ), p ],
-        indices := indices, factors := factors, maps := maps );
+        indices := components.indices, factors := factors, maps := maps );
 end );
 
 InstallMethodWithCache( FP_LINEAR_AR_SEQUENCE, [ IsCapCategory, IsDenseList, IsPosInt ],

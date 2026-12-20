@@ -7,7 +7,7 @@ BindGlobal( "FP_LINEAR_GABRIEL_SPECIES", function ( C, objects, labels )
 
     if CAP_INTERNAL_RADICAL_FIELD( C ) = fail or not ForAll(
         [ "BasisOfRadicalLayerOfExternalHom", "BasisOfRadicalOfExternalHom",
-          "BasisOfIrreducibleMorphisms", "BasisOfRadicalPowerOfExternalHom", "CoefficientsOfMorphism", "PreCompose" ],
+          "BasisOfIrreducibleMorphisms", "BasisOfRadicalPowerOfExternalHom", "CoefficientsOfMorphismModuloSubspace", "PreCompose" ],
         op -> CanCompute( C, op ) ) then
         Error( "the species requires computable radical layers and coordinates" );
     fi;
@@ -71,8 +71,7 @@ InstallMethod( ResidueDivisionAlgebraBasis, [ IsFinQuiverObject ],
     radical := BasisOfRadicalOfExternalHom( C, x, x );
     lifts := ResidueBasisLifts( v );
     matrices := List( lifts, d -> List( lifts, e ->
-        CAP_INTERNAL_RADICAL_COORDINATES( C, PreCompose( C, e, d ), lifts, radical,
-            "inconsistent residue basis" ) ) );
+        CoefficientsOfMorphismModuloSubspace( C, PreCompose( C, e, d ), radical, lifts ) ) );
     D := AlgebraWithOne( CAP_INTERNAL_RADICAL_FIELD( C ), matrices, "basis" );
     return Basis( D, matrices );
 end );
@@ -115,7 +114,7 @@ BindGlobal( "FP_LINEAR_SPECIES_ACTION", function ( a, at_source )
     fi;
     square := BasisOfRadicalPowerOfExternalHom( C, x, y, 2 );
     return CAP_INTERNAL_IRREDUCIBLE_ACTION_MATRICES( C, basis, lifts, at_source,
-        f -> CAP_INTERNAL_RADICAL_COORDINATES( C, f, basis, square, "expected a radical morphism" ) );
+        f -> CoefficientsOfMorphismModuloSubspace( C, f, square, basis ) );
 end );
 
 InstallMethod( SourceActionMatrices, [ IsFinQuiverMorphism ],

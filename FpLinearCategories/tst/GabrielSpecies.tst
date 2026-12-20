@@ -11,6 +11,10 @@ gap> check := function( C )
 >     u := SpeciesRepresentative( Source( a ) );
 >     v := SpeciesRepresentative( Range( a ) );
 >     Assert( 0, Length( IrreducibleMorphismBasis( a ) ) = 2 );
+>     Assert( 0, ComponentsOfMinimalRightAlmostSplitMorphism( C, v ) = IrreducibleMorphismBasis( a ){[1]} );
+>     Assert( 0, ComponentsOfMinimalLeftAlmostSplitMorphism( C, u ) = IrreducibleMorphismBasis( a ) );
+>     Assert( 0, ComponentsOfMinimalRightAlmostSplitMorphism( Opposite( u ) ) =
+>         List( ComponentsOfMinimalLeftAlmostSplitMorphism( u ), Opposite ) );
 >     s := SourceActionMatrices( a );
 >     t := TargetActionMatrices( a );
 >     id := One( CommutativeSemiringOfLinearCategory( C ) ) * IdentityMat( 2 );

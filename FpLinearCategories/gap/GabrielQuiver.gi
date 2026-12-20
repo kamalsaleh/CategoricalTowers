@@ -37,8 +37,20 @@ end );
 # Return the subsequence of candidates extending the given independent list.
 BindGlobal( "FP_LINEAR_CATEGORY_COMPLEMENT",
   function ( basis, candidates )
-    local entries, extended;
+    local f, C, entries, extended;
 
+    if IsEmpty( candidates ) then
+        return [ ];
+    fi;
+    f := candidates[1];
+    C := CapCategory( f );
+    if IsEmpty( basis ) and CanCompute( C, "BasisOfSpanOfMorphisms" ) then
+        return BasisOfSpanOfMorphisms( C, Source( f ), Range( f ), candidates );
+    elif CanCompute( C, "BasisOfComplementOfSubspaceOfExternalHom" ) then
+        return BasisOfComplementOfSubspaceOfExternalHom( C, Source( f ), Range( f ), basis, candidates );
+    fi;
+
+    # Keep path elimination for coefficient fields without CAP subspace operations.
     entries := List( Concatenation( basis, candidates ), f -> rec( morphism := f, word := [] ) );
     extended := Iterated( Concatenation( [ [] ], entries ), FP_LINEAR_CATEGORY_EXTEND_PATH_BASIS );
     return List( [ Length( basis ) + 1 .. Length( extended ) ], i -> extended[i].morphism );

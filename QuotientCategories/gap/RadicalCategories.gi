@@ -6,8 +6,8 @@ BindGlobal( "QUOTIENT_BY_RADICAL_POWER", function( C, n )
     if n < 1 then
         Error( "the radical exponent must be positive" );
     fi;
-    if CAP_INTERNAL_RADICAL_FIELD( C ) = fail or not CanCompute( C, "BasisOfExternalHom" )
-        or not CanCompute( C, "CoefficientsOfMorphism" ) then
+    if not CanCompute( C, "BasisOfComplementOfSubspaceOfExternalHom" ) or not CanCompute( C, "BasisOfExternalHom" )
+        or not CanCompute( C, "CoefficientsOfMorphismModuloSubspace" ) then
         Error( "expected a Hom-finite category with rational or finite field coordinates" );
     fi;
     if n = 1 then
@@ -31,7 +31,7 @@ BindGlobal( "QUOTIENT_BY_RADICAL_POWER", function( C, n )
         if IsEqualForObjects( C, x, y ) and not IsEmpty( basis ) then
             basis := Concatenation( [ IdentityMorphism( C, x ) ], basis );
         fi;
-        return CAP_INTERNAL_RADICAL_COMPLEMENT( C, J, basis );
+        return BasisOfComplementOfSubspaceOfExternalHom( C, x, y, J, basis );
     end;
 
     Q := QuotientCategory( rec(
@@ -54,8 +54,7 @@ BindGlobal( "QUOTIENT_BY_RADICAL_POWER", function( C, n )
         x := Source( g );
         y := Range( g );
         J := denominator( x, y );
-        return CAP_INTERNAL_RADICAL_COORDINATES( C, g, representatives( x, y, J ), J,
-            "inconsistent quotient basis" );
+        return CoefficientsOfMorphismModuloSubspace( C, g, J, representatives( x, y, J ) );
     end );
     if n = 1 then
         AddBasisOfRadicalOfExternalHom( Q, { cat, a, b } -> [ ] );

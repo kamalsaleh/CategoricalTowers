@@ -59,6 +59,10 @@ BindGlobal( "FC_AR_EXT_REPRESENTATIVES", function ( C, u, N )
     local restrictions, image;
 
     restrictions := List( BasisOfExternalHom( C, Range( u ), N ), f -> PreCompose( C, u, f ) );
+    if CanCompute( C, "BasisOfComplementOfSubspaceOfExternalHom" ) then
+        return BasisOfComplementOfSubspaceOfExternalHom( C, Source( u ), N, restrictions,
+            BasisOfExternalHom( C, Source( u ), N ) );
+    fi;
     image := FP_LINEAR_CATEGORY_COMPLEMENT( [], restrictions );
     return FP_LINEAR_CATEGORY_COMPLEMENT( image, BasisOfExternalHom( C, Source( u ), N ) );
 end );

@@ -109,6 +109,7 @@ DeclareOperation( "MeshRelations", [ IsCapCategory, IsDenseList ] );
 DeclareOperation( "AuslanderReitenSpecies", [ IsCapCategory, IsDenseList ] );
 
 DeclareOperation( "FP_LINEAR_AR_SPECIES", [ IsCapCategory, IsDenseList ] );
+DeclareOperation( "FP_LINEAR_INCOMING_COMPONENTS", [ IsCapCategory, IsDenseList, IsPosInt ] );
 DeclareOperation( "FP_LINEAR_VALUED_SEQUENCE", [ IsCapCategory, IsDenseList, IsPosInt ] );
 
 #! @Description

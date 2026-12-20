@@ -36,6 +36,10 @@ BindGlobal( "FP_LINEAR_KAROUBI_HOMS",
         if IsEmpty( basis ) then
             return [];
         fi;
+        if CanCompute( C, "CoefficientsOfMorphismModuloSubspace" ) then
+            return CoefficientsOfMorphismModuloSubspace( C, UnderlyingMorphism( f ), [],
+                List( basis, UnderlyingMorphism ) );
+        fi;
         rows := List( basis, b -> CoefficientsOfMorphism( C, UnderlyingMorphism( b ) ) );
         x := CoefficientsOfMorphism( C, UnderlyingMorphism( f ) );
         n := Length( x );
