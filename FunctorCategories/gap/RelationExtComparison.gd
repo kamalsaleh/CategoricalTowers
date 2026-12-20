@@ -36,3 +36,31 @@ DeclareAttribute( "RelationExtComparison", IsPreSheafCategory );
 #! @Arguments C, a, b
 #! @Returns a record
 DeclareOperation( "YonedaProductOfArrowClasses", [ IsPreSheafCategory, IsPosInt, IsPosInt ] );
+
+#! @Description
+#!  For an abelian category <A>C</A> and a complete list <A>L</A> of
+#!  pairwise nonisomorphic indecomposables, compute minimal projective
+#!  resolutions through degree two in presheaves over the Auslander algebra.
+#!  Omitting <A>L</A> uses certified additive generators.
+#!  The blocks <C>ext1[j][i]</C> and <C>ext2[j][i]</C> use the conventions of
+#!  <Ref Attr="RelationExtComparison"/>. The ordered pairs in <C>arrows</C>
+#!  index species arrows and their ground-field basis vectors. Each entry
+#!  of <C>relations</C> indexes a mesh and a source residue basis vector.
+#!  Pair by taking the first ground-field coordinate in Hom from the
+#!  projective to its simple top. This choice of functional is noncanonical.
+#! @Arguments C[, L]
+#! @Returns a record
+DeclareOperation( "MeshExtComparison", [ IsAbelianCategory ] );
+DeclareOperation( "MeshExtComparison", [ IsAbelianCategory, IsDenseList ] );
+
+#! @Description
+#!  Compute the Yoneda product by lifting between resolutions and independently
+#!  contract the mesh tensors over the middle division algebra. The indices
+#!  <A>a</A>, <A>b</A> refer to <C>T.arrows</C> in path order for the result
+#!  <A>T</A> of <C>MeshExtComparison</C>. Return both <C>coordinates</C> and
+#!  <C>mesh_coordinates</C> in the same relation-dual basis.
+#! @Arguments T, a, b
+#! @Returns a record
+DeclareOperation( "YonedaProductOfMeshClasses", [ IsRecord, IsPosInt, IsPosInt ] );
+
+#! @InsertChunk MeshExtB2

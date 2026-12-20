@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+gap> LoadPackage( "FunctorCategories", false );;
+gap> START_TEST( "MeshExtB2" );
+gap> ReadPackage( "FunctorCategories", "examples/ValuedMeshesB2.g" );;
+gap> checkMeshExt := function( C, L )
+>     local T, D, dims, I, pairs, products, i, block, rows;
+>     T := MeshExtComparison( C, L );
+>     D := T.category;
+>     dims := blocks -> List( blocks, row -> List( row, b -> Length( b.basis ) ) );
+>     Assert( 0, dims( T.ext1 ) = [ [0,0,0,0], [2,0,0,0], [0,2,0,0], [0,0,2,0] ] );
+>     Assert( 0, dims( T.ext2 ) = [ [0,0,0,0], [0,0,0,0], [2,0,0,0], [0,1,0,0] ] );
+>     I := [ 1 .. Length( T.arrows ) ];
+>     pairs := Filtered( Cartesian( I, I ), p -> T.targets[p[1]] = T.sources[p[2]] );
+>     products := List( pairs, p -> YonedaProductOfMeshClasses( T, p[1], p[2] ) );
+>     Assert( 0, Length( products ) = 8 );
+>     Assert( 0, ForAll( products, p -> p.coordinates = p.mesh_coordinates ) );
+>     Assert( 0, Number( products, p -> IsZeroForMorphisms( D, p.representative ) ) = 2 );
+>     for i in [ 1, 2 ] do
+>         block := T.ext2[i+2][i];
+>         rows := Filtered( products, p -> p.indices = block.indices );
+>         Assert( 0, RankMat( List( rows, p -> p.coordinates ) ) = 3-i );
+>         Assert( 0, ForAll( rows, p -> IsCongruentForMorphisms( D,
+>             p.representative, block.from_dual( p.mesh_coordinates ) ) ) );
+>     od;
+> end;;
+gap> checkMeshExt( C, L );
+gap> F := PreSheaves( triangle( HomalgRingOfIntegers( 2 ) ) );;
+gap> checkMeshExt( F, representatives( F ) );
+gap> STOP_TEST( "MeshExtB2", 1 );

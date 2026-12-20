@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
 # Minimality makes all restrictions from the preceding projective zero.
-# Each lift starts at P_i, so evaluation lands in k times its chosen top.
+# Each lift starts at P_i, so evaluation lands in Hom(P_i,S_i).
 BindGlobal( "FC_RELATION_EXT_BLOCK", function ( C, inclusion, simple, indices, lifts )
     local k, omega, basis, n, evaluate, pairing, matrix, inverse, combine, dual;
 
@@ -109,11 +109,9 @@ InstallMethod( RelationExtComparison, [ IsPreSheafCategory ],
         ext2 := blocks( d -> d.omega2, List( relations, r -> [ r[1]+1, r[2]+1 ] ), second ) );
 end );
 
-InstallMethod( YonedaProductOfArrowClasses, [ IsPreSheafCategory, IsPosInt, IsPosInt ],
-  function ( C, a, b )
-    local data, i, j, k, alpha, beta, d, e, lift, shifted, f, block;
+BindGlobal( "FC_YONEDA_PRODUCT", function ( C, data, a, b )
+    local i, j, k, alpha, beta, d, e, lift, shifted, f, block;
 
-    data := RelationExtComparison( C );
     if a > Length( data.sources ) or b > Length( data.sources ) or data.targets[a] <> data.sources[b] then
         Error( "expected two composable arrow indices in path order" );
     fi;
@@ -131,4 +129,138 @@ InstallMethod( YonedaProductOfArrowClasses, [ IsPreSheafCategory, IsPosInt, IsPo
     block := data.ext2[k][i];
     return rec( lift := lift, shifted := shifted, representative := f,
         indices := block.indices, coordinates := block.to_dual( f ) );
+end );
+
+InstallMethod( YonedaProductOfArrowClasses, [ IsPreSheafCategory, IsPosInt, IsPosInt ],
+    { C, a, b } -> FC_YONEDA_PRODUCT( C, RelationExtComparison( C ), a, b ) );
+
+InstallMethod( MeshExtComparison, [ IsAbelianCategory ],
+    C -> MeshExtComparison( C, CertifiedAdditiveGenerators( C ) ) );
+
+InstallMethod( MeshExtComparison, [ IsAbelianCategory, IsDenseList ],
+  function ( C, L )
+    local tables, B, D, Y, vertices, indices, P, S, arrows, labels, src, tgt,
+          maps, residues, selected, resolution, resolutions, first, lifted,
+          meshes, relations, lift_mesh, second, blocks, simples;
+
+    tables := FP_LINEAR_AR_TABLES( C, Immutable( L ) );
+    B := tables.algebra;
+    meshes := ValuedMeshRelations( C, L );
+    S := GabrielSpecies( B );
+    arrows := SetOfMorphisms( S );
+    D := PreSheaves( B );
+    Y := YonedaEmbeddingOfSourceCategory( D );
+    vertices := SetOfObjects( B );
+    indices := [ 1 .. Length( vertices ) ];
+    P := List( vertices, x -> ApplyFunctor( Y, x ) );
+    residues := List( SetOfObjects( S ), v ->
+        List( ResidueBasisLifts( v ), f -> ApplyFunctor( Y, f ) ) );
+    labels := Concatenation( List( [ 1 .. Length( arrows ) ], a ->
+        List( [ 1 .. Length( IrreducibleMorphismBasis( arrows[a] ) ) ], h -> [ a, h ] ) ) );
+    src := List( labels, p -> IndicesOfSources( S )[p[1]] );
+    tgt := List( labels, p -> IndicesOfTargets( S )[p[1]] );
+    maps := List( labels, p -> ApplyFunctor( Y, IrreducibleMorphismBasis( arrows[p[1]] )[p[2]] ) );
+
+    # The incoming irreducibles generate rad P_j. Take just one copy
+    # of P_i per independent orbit to obtain its minimal projective cover.
+    selected := Concatenation( List( [ 1 .. Length( arrows ) ], a ->
+        List( CAP_INTERNAL_INDEPENDENT_ORBIT_INDICES( SourceActionMatrices( arrows[a] ) ),
+            h -> Position( labels, [ a, h ] ) ) ) );
+    resolution := function ( j )
+        local incoming, q, p, u, e;
+        incoming := maps{Filtered( selected, h -> tgt[h] = j )};
+        if IsEmpty( incoming ) then
+            q := ZeroMorphism( D, ZeroObject( D ), P[j] );
+        else
+            q := UniversalMorphismFromDirectSum( D, List( incoming, Source ), P[j], incoming );
+        fi;
+        p := CokernelProjection( D, q );
+        u := KernelEmbedding( D, p );
+        e := LiftAlongMonomorphism( D, u, q );
+        return rec( top := p, omega1 := u, cover := e, omega2 := KernelEmbedding( D, e ) );
+    end;
+    resolutions := List( indices, resolution );
+    simples := List( resolutions, d -> Range( d.top ) );
+    first := List( [ 1 .. Length( maps ) ], h ->
+        LiftAlongMonomorphism( D, resolutions[tgt[h]].omega1, maps[h] ) );
+    lifted := List( [ 1 .. Length( maps ) ], h ->
+        Lift( D, first[h], resolutions[tgt[h]].cover ) );
+
+    # Use the actual kernel legs here. Their quadratic coordinates alone
+    # need not compose to zero in the presence of higher radical terms.
+    lift_mesh := function ( mesh )
+        local i, j, term, v, f, incoming;
+        i := mesh.source;
+        j := mesh.target;
+        v := resolutions[j].omega2;
+        incoming := FP_LINEAR_VALUED_SEQUENCE( C, Immutable( L ), j ).indices;
+        term := function ( pair, label )
+            local h, m, prefix;
+            h := Position( labels, label );
+            m := src[h];
+            prefix := MorphismConstructor( B, vertices[i],
+                tables.coordinates.inverse_on_morphisms( i, pair[1], m ), vertices[m] );
+            return PreCompose( D, ApplyFunctor( Y, prefix ), lifted[h] );
+        end;
+        f := LiftAlongMonomorphism( D, v, Sum( ListN( mesh.components, incoming, term ) ) );
+        return List( residues[i], d -> PreCompose( D, d, f ) );
+    end;
+    second := Concatenation( List( meshes, lift_mesh ) );
+    relations := Concatenation( List( [ 1 .. Length( meshes ) ], r ->
+        List( [ 1 .. Length( residues[meshes[r].source] ) ], h -> [ r, h ] ) ) );
+    blocks := function ( inclusion, endpoints, lifts )
+        return List( indices, j -> List( indices, i -> FC_RELATION_EXT_BLOCK( D,
+            inclusion( resolutions[j] ), simples[i], Positions( endpoints, [ i, j ] ), lifts ) ) );
+    end;
+    return rec( category := D, species := S, meshes := meshes, arrows := labels,
+        residues := residues, simples := simples, resolutions := resolutions, relations := relations,
+        sources := src, targets := tgt, arrow_lifts := first, projective_lifts := lifted,
+        relation_lifts := second,
+        ext1 := blocks( d -> d.omega1, ListN( src, tgt, { i, j } -> [ i, j ] ), first ),
+        ext2 := blocks( d -> d.omega2, List( relations, p ->
+            [ meshes[p[1]].source, meshes[p[1]].target ] ), second ) );
+end );
+
+InstallMethod( YonedaProductOfMeshClasses, [ IsRecord, IsPosInt, IsPosInt ],
+  function ( T, a, b )
+    local D, product, x, y, arrows, j, top, residue, k, n, gram, inverse,
+          source, middle, target, contract;
+
+    D := T.category;
+    product := FC_YONEDA_PRODUCT( D, T, a, b );
+    x := T.arrows[a];
+    y := T.arrows[b];
+    arrows := SetOfMorphisms( T.species );
+    j := T.targets[a];
+    top := T.resolutions[j].top;
+    residue := T.residues[j];
+    k := CommutativeSemiringOfLinearCategory( D );
+    n := Length( residue );
+
+    # Recover the division-valued functional beta(g) from the scalars
+    # lambda(d beta(g)) for d in the middle residue basis. Every nonzero
+    # functional lambda on a division algebra gives a perfect pairing.
+    gram := List( residue, e -> List( residue, d ->
+        CoefficientsOfMorphism( D, PreCompose( D, d, PreCompose( D, e, top ) ) )[1] ) );
+    inverse := EntriesOfHomalgMatrixAsListList(
+        RightDivide( HomalgIdentityMatrix( n, k ), HomalgMatrix( gram, n, n, k ) ) );
+    source := SourceActionMatrices( arrows[x[1]] );
+    middle := SourceActionMatrices( arrows[y[1]] );
+    target := TargetActionMatrices( arrows[x[1]] );
+    contract := function ( h )
+        local r, terms, evaluate;
+        r := T.relations[h];
+        terms := Filtered( T.meshes[r[1]].terms, t ->
+            t[2][1][1] = x[1] and t[2][2][1] = y[1] );
+        evaluate := function ( t )
+            local f, g, coeffs;
+            f := t[2][1][2];
+            g := t[2][2][2];
+            coeffs := List( middle, M -> M[g][y[2]] ) * inverse;
+            return t[1] * ( source[r[2]][f] * Sum( ListN( coeffs, target, { c, M } -> c * M ) ) )[x[2]];
+        end;
+        return Sum( terms, evaluate, Zero( k ) );
+    end;
+    product.mesh_coordinates := List( product.indices, contract );
+    return product;
 end );
