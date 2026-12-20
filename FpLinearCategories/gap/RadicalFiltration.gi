@@ -21,9 +21,6 @@ BindGlobal( "FP_LINEAR_RADICAL_LAYER",
   function ( A, x, y, n )
     local block, candidates;
 
-    if CanCompute( A, "BasisOfRadicalLayerOfExternalHom" ) then
-        return BasisOfRadicalLayerOfExternalHom( A, x, y, n );
-    fi;
     block := r -> Filtered( PowerOfRadicalOfLinearCategory( A, r ),
         f -> IsEqualForObjects( A, Source( f ), x ) and IsEqualForObjects( A, Range( f ), y ) );
     candidates := block( n );
@@ -36,22 +33,31 @@ end );
 InstallMethod( FP_LINEAR_RADICAL_FILTRATION,
         [ IsFpAlgebroidFromDataTables ],
   function ( A )
-    local k, objects, degrees, component;
+    local k, objects, adapted, component;
 
     k := CommutativeSemiringOfLinearCategory( A );
     objects := SetOfObjects( A );
-    degrees := [ 0 .. LoewyLength( A ) - 1 ];
+    adapted := CanCompute( A, "RadicalLayersOfExternalHom" ) and
+        CAP_INTERNAL_RADICAL_FIELD( A ) <> fail;
     component := function ( x, y )
-        local entries, basis, pivot;
+        local layers, entries, basis, pivot, convert;
 
-        entries := Concatenation( List( degrees, n ->
-            List( FP_LINEAR_RADICAL_LAYER( A, x, y, n ), f -> rec( lift := f, degree := n ) ) ) );
-        basis := List( entries, b -> b.lift );
+        if adapted then
+            layers := RadicalLayersOfExternalHom( A, x, y );
+            basis := Concatenation( layers );
+            convert := CAP_INTERNAL_RADICAL_BASIS_CONVERTER( A, basis );
+        else
+            layers := List( [ 0 .. LoewyLength( A ) - 1 ], n -> FP_LINEAR_RADICAL_LAYER( A, x, y, n ) );
+            basis := Concatenation( layers );
+            convert := FP_LINEAR_COORDINATES_IN_BASIS( k, basis );
+        fi;
+        entries := Concatenation( List( [ 1 .. Length( layers ) ], i ->
+            List( layers[i], f -> rec( lift := f, degree := i - 1 ) ) ) );
         pivot := fail;
         if IsEqualForObjects( A, x, y ) and not IsEmpty( basis ) then
             pivot := PositionProperty( basis, f -> IsCongruentForMorphisms( A, f, IdentityMorphism( A, x ) ) );
         fi;
-        return rec( basis := entries, pivot := pivot, convert := FP_LINEAR_COORDINATES_IN_BASIS( k, basis ) );
+        return rec( basis := entries, pivot := pivot, convert := convert );
     end;
     return List( objects, x -> List( objects, y -> component( x, y ) ) );
 end );
