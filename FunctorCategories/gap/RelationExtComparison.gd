@@ -64,3 +64,4 @@ DeclareOperation( "MeshExtComparison", [ IsAbelianCategory, IsDenseList ] );
 DeclareOperation( "YonedaProductOfMeshClasses", [ IsRecord, IsPosInt, IsPosInt ] );
 
 #! @InsertChunk MeshExtB2
+#! @InsertChunk TruncatedYonedaCategoryExample
