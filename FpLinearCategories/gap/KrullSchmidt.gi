@@ -113,35 +113,22 @@ BindGlobal( "FP_LINEAR_DIAGONAL_PROJECTORS_OR_FAIL",
     return List( [ 1 .. n ], i -> inverse[( i - 1 ) * n + i] );
 end );
 
-BindGlobal( "FP_LINEAR_ENDOMORPHISM_FIELD",
-  function ( A )
-    local k;
+# The same bound on division factors applies to End(X) and to e End(X) e.
+BindGlobal( "FP_LINEAR_LOCALITY_IN_CATEGORY",
+  function ( A, matrices )
+    local test;
 
-    k := CommutativeSemiringOfLinearCategory( A );
-    if not IsHomalgInternalRingRep( k ) or not IsFieldForHomalg( k ) or
-       not ( IsFinite( k!.ring ) or IsIdenticalObj( k!.ring, Rationals ) ) then
-        Error( "endomorphism computations require an internal finite field or the rationals" );
-    fi;
-    return k!.ring;
-end );
-
-BindGlobal( "FP_LINEAR_RIGHT_MULTIPLICATION_MATRICES",
-  function ( A, basis )
-    return List( basis, b -> List( basis, c ->
-        CoefficientsOfMorphism( A, PreCompose( A, c, b ) ) ) );
-end );
-
-BindGlobal( "FP_LINEAR_LOCALITY_OF_ENDOMORPHISMS",
-  function ( A, X )
-    local basis, matrices, test;
-
-    basis := BasisOfExternalHom( A, X, X );
-    matrices := FP_LINEAR_RIGHT_MULTIPLICATION_MATRICES( A, basis );
     test := FP_LINEAR_LOCALITY_WITH_WITNESSES( matrices, FP_LINEAR_ENDOMORPHISM_FIELD( A ) );
     if test = fail and FP_LINEAR_SUPPORTED_FACTORS( A ) then
         return false;
     fi;
     return test;
+end );
+
+BindGlobal( "FP_LINEAR_LOCALITY_OF_ENDOMORPHISMS",
+  function ( A, X )
+    return FP_LINEAR_LOCALITY_IN_CATEGORY( A,
+        FP_LINEAR_RIGHT_MULTIPLICATION_MATRICES( A, BasisOfExternalHom( A, X, X ) ) );
 end );
 
 BindGlobal( "FP_LINEAR_PRIMITIVE_PROJECTORS",
@@ -542,7 +529,7 @@ end );
 
 BindGlobal( "FP_LINEAR_TEST_PRIMITIVITY",
   function ( A, e )
-    local X, basis, combine, corner, test;
+    local X, basis, combine, corner;
 
     X := Source( e );
     if not IsIdenticalObj( A, CapCategory( e ) ) or not IsEqualForObjects( A, X, Range( e ) ) or
@@ -552,11 +539,7 @@ BindGlobal( "FP_LINEAR_TEST_PRIMITIVITY",
     basis := BasisOfExternalHom( A, X, X );
     combine := row -> LinearCombinationOfMorphisms( A, X, row, basis, X );
     corner := FP_LINEAR_CORNER_REPRESENTATION( A, e, basis, f -> CoefficientsOfMorphism( A, f ), combine );
-    test := FP_LINEAR_LOCALITY_WITH_WITNESSES( corner.matrices, FP_LINEAR_ENDOMORPHISM_FIELD( A ) );
-    if test = fail and FP_LINEAR_SUPPORTED_FACTORS( A ) then
-        return false;
-    fi;
-    return test;
+    return FP_LINEAR_LOCALITY_IN_CATEGORY( A, corner.matrices );
 end );
 
 # The corner test can return fail. Never cache an undecided test

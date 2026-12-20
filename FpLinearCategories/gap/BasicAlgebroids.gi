@@ -180,23 +180,32 @@ BindGlobal( "FP_LINEAR_LOCALITY_WITH_WITNESSES",
     return test;
 end );
 
-BindGlobal( "FP_LINEAR_HAS_LOCAL_ENDOMORPHISM_ALGEBRA",
-  function ( A, basis, F )
-    local matrices;
+BindGlobal( "FP_LINEAR_ENDOMORPHISM_FIELD",
+  function ( A )
+    local k;
 
-    matrices := List( basis, f -> List( basis, g -> CoefficientsList( PreCompose( A, g, f ) ) ) );
-    return FP_LINEAR_LOCALITY_WITH_WITNESSES( matrices, F );
+    k := CommutativeSemiringOfLinearCategory( A );
+    if not IsHomalgInternalRingRep( k ) or not IsFieldForHomalg( k ) or
+       not ( IsFinite( k!.ring ) or IsIdenticalObj( k!.ring, Rationals ) ) then
+        Error( "endomorphism computations require an internal finite field or the rationals" );
+    fi;
+    return k!.ring;
+end );
+
+BindGlobal( "FP_LINEAR_RIGHT_MULTIPLICATION_MATRICES",
+  function ( A, basis )
+    return List( basis, b -> List( basis, c ->
+        CoefficientsOfMorphism( A, PreCompose( A, c, b ) ) ) );
 end );
 
 InstallMethod( IsBasicAlgebroid,
         [ IsFpAlgebroidFromDataTables ],
   function ( A )
-    local k, F, bases, indices, i, j, f, g, h, test, undecided;
+    local F, bases, indices, i, j, f, g, h, test, undecided;
 
     if IsSplitBasicAlgebroid( A ) then
         return true;
     fi;
-    k := CommutativeSemiringOfLinearCategory( A );
     bases := BasesElements( A );
     indices := [ 1 .. Length( bases ) ];
     if ForAny( indices, i -> IsEmpty( bases[i][i] ) ) then
@@ -223,14 +232,11 @@ InstallMethod( IsBasicAlgebroid,
         od;
     od;
 
-    if not IsHomalgInternalRingRep( k ) or not ( IsFinite( k!.ring ) or IsIdenticalObj( k!.ring, Rationals ) ) then
-        Error( "testing nonsplit endomorphism algebras requires an internal finite field or the rationals" );
-    fi;
-    F := k!.ring;
+    F := FP_LINEAR_ENDOMORPHISM_FIELD( A );
     undecided := false;
     for i in indices do
         if Length( bases[i][i] ) > 1 then
-            test := FP_LINEAR_HAS_LOCAL_ENDOMORPHISM_ALGEBRA( A, bases[i][i], F );
+            test := FP_LINEAR_LOCALITY_WITH_WITNESSES( FP_LINEAR_RIGHT_MULTIPLICATION_MATRICES( A, bases[i][i] ), F );
             if test = false then
                 return false;
             elif test = fail then
