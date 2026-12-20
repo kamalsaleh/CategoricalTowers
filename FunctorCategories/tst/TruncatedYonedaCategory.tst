@@ -17,8 +17,34 @@ gap> List( [0..3], n -> YonedaComponent( g, n ) ) = [ id, -t, t2, -t3 ];
 true
 gap> IsZeroForMorphisms( ApplyFunctor( DegreeZeroYonedaProjection( Y ), t ) );
 true
-gap> List( MinimalSetOfDefiningRelationsOfAlgebroid( P ), r -> r[4] );
+gap> T.generated_in_degree_one and T.quadratic and T.relations = [] and T.truncation_degrees = [4];
+true
+gap> List( MinimalSetOfDefiningRelationsOfAlgebroid( T.presentation ), r -> r[4] );
 [ [ [ 0, 0, 0, 0 ] ] ]
+
+# The simple over k[x]/(x^3) has identical dimensions but different multiplication.
+gap> YonedaExtDimensions( s3, s3 );
+[ 1, 1, 1, 1, 1 ]
+gap> [ R.generator_degrees, R.generated_in_degree_one, R.quadratic ];
+[ [ 1, 2 ], false, false ]
+gap> [ R.relation_degrees, R.truncation_degrees ];
+[ [ 2, 3 ], [ 5, 6 ] ]
+gap> List( R.relations, r -> r[4] );
+[ [ [ 0, 0 ] ], [ [ 0, 1 ], [ 1, 0 ] ] ]
+gap> IsZeroForMorphisms( PreCompose( u, u ) ) and PreCompose( u, v ) = PreCompose( v, u );
+true
+gap> not IsZeroForMorphisms( PreCompose( u, v ) ) and not IsZeroForMorphisms( PreCompose( v, v ) );
+true
+gap> Set( DegreesOfBasesElements( R.presentation )[1][1] );
+[ 0, 1, 2, 3, 4 ]
+gap> checkBound := function( d )
+>     local Y, r;
+>     Y := TruncatedYonedaCategory( C3, d );
+>     r := GradedYonedaPresentation( Y, [ ObjectConstructor( Y, SimpleObjects( C3 )[1] ) ] );
+>     Assert( 0, r.generated_in_degree_one = ( d < 2 ) and r.quadratic = ( d < 2 ) );
+>     Assert( 0, r.relation_degrees = Filtered( [2,3], n -> n <= d ) );
+> end;;
+gap> Perform( [0,1,2,3], checkBound );
 
 # Off-diagonal degree-one maps on two copies of the simple.
 gap> inc := List( [1,2], i -> InjectionOfCofactorOfDirectSum( [s,s], i ) );;
@@ -36,13 +62,16 @@ true
 # A nonzero Yoneda product between distinct simples, and its truncation.
 gap> ReadPackage( "FunctorCategories", "examples/AuslanderReitenAndExt.g" );;
 gap> checkDegree := function( C, S, d )
->     local Y, L, a, b, p;
+>     local Y, L, a, b, p, r;
 >     Y := TruncatedYonedaCategory( C, d );
 >     L := List( S, x -> ObjectConstructor( Y, x ) );
 >     a := HomogeneousYonedaMorphism( L[3], L[2], 1, v );
 >     b := HomogeneousYonedaMorphism( L[2], L[1], 1, w );
 >     p := PreCompose( a, b );
 >     Assert( 0, IsZeroForMorphisms( p ) = (d = 1) );
+>     r := GradedYonedaPresentation( Y, L );
+>     Assert( 0, r.quadratic and r.generator_degrees = [1,1] and r.relations = [] );
+>     Assert( 0, Length( r.truncation_relations ) = 2-d );
 >     if d = 2 then
 >         Assert( 0, YonedaCoordinates( p ) = [ [], [], vw ] );
 >         Assert( 0, Length( BasisOfRadicalOfExternalHom( L[3], L[1] ) ) = 1 );

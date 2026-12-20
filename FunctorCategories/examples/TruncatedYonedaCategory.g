@@ -31,13 +31,31 @@ YonedaCoordinates( PreCompose( f, f ) );
 InverseForMorphisms( f ) = id - t + t2 - t3;
 #! true
 #! @EndExample
-#! Form the full subcategory on the simple and pass to its minimal
-#! presentation before computing defining relations. The sole generator
-#! has index zero in the relation data.
+#! The only minimal relation is forced by truncation. It gives no
+#! obstruction to quadraticity through degree three.
 #! @Example
-B := AlgebroidFromDataTables( DataTablesOfLinearCategory( Y, [ s ] ) );;
-P := MinimalPresentationOfAlgebroid( B );;
-MinimalSetOfDefiningRelationsOfAlgebroid( P );
-#! [ [ 0, 0, [ 1 ], [ [ 0, 0, 0, 0 ] ] ] ]
+T := GradedYonedaPresentation( Y, [ s ] );;
+[ T.generator_degrees, T.relations, T.truncation_degrees, T.quadratic ];
+#! [ [ 1 ], [  ], [ 4 ], true ]
 #! @EndExample
+#! For $k[x]/(x^3)$ the Ext dimensions are again one in every degree,
+#! but the square of the degree-one class vanishes. We need a second
+#! generator in degree two. Write $u,v$ for the two generators.
+#! @Example
+A3 := AlgebroidFromDataTables( U / [ U.x^3 ] );;
+C3 := PreSheaves( A3 : check_admissibility := true );;
+Y3 := TruncatedYonedaCategory( C3, 4 );;
+s3 := ObjectConstructor( Y3, SimpleObjects( C3 )[1] );;
+R := GradedYonedaPresentation( Y3, [ s3 ] );;
+[ R.generator_degrees, R.generated_in_degree_one, R.quadratic ];
+#! [ [ 1, 2 ], false, false ]
+u := R.generators[1];;
+v := R.generators[2];;
+[ IsZeroForMorphisms( PreCompose( u, u ) ), PreCompose( u, v ) = PreCompose( v, u ) ];
+#! [ true, true ]
+[ R.relation_degrees, R.truncation_degrees ];
+#! [ [ 2, 3 ], [ 5, 6 ] ]
+#! @EndExample
+#! Thus through degree four the minimal relations are $u^2=0$ and
+#! $uv=vu$. The cutoff also kills $vuv$ and $v^3$.
 #! @EndChunk
