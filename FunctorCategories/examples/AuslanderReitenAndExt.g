@@ -80,4 +80,17 @@ List( xi, f -> [ dimvec( Source( f ) ), dimvec( Range( f ) ) ] );
   Length( BasisOfExtByInjectives( C, S[3], S[1], 2 ) ) ];
 #! [ 1, 1 ]
 #! @EndExample
+#! Compose in the order of the Ext arguments. The rightmost short exact
+#! sequence in the splice is applied first. Compare the resulting class
+#! with the explicit splice, then reconstruct a representative.
+#! @Example
+v := CoefficientsOfExtension( C, S[3], S[2], 1, beta );;
+w := CoefficientsOfExtension( C, S[2], S[1], 1, alpha );;
+vw := YonedaProduct( C, [ S[3], S[2], S[1] ], 1, 1, v, w );;
+vw = CoefficientsOfExtension( C, S[3], S[1], 2, [ alpha[1], differential, beta[2] ] );
+#! true
+eta := ExtensionFromCoefficients( C, S[3], S[1], 2, vw );;
+CoefficientsOfExtension( C, S[3], S[1], 2, eta ) = vw;
+#! true
+#! @EndExample
 #! @EndChunk

@@ -32,4 +32,12 @@ gap> Length( T.ext2[1][1].basis );
 gap> p := YonedaProductOfArrowClasses( C, 1, 1 );;
 gap> p.coordinates = [ Zero( k ) ] and IsZeroForMorphisms( C, p.representative );
 true
+gap> simple := T.simples[1];;
+gap> DimensionOfExt( C, simple, simple, 2 ) = 1 and YonedaProduct( C, [ simple, simple, simple ], 1, 1, [ One( k ) ], [ One( k ) ] ) = [ Zero( k ) ];
+true
+
+# A nonzero restriction from the projective represents the zero class.
+gap> u := SyzygyEmbedding( C, simple );;
+gap> not IsZeroForMorphisms( u ) and ExtCoefficientsOfProjectiveRepresentative( C, simple, Range( u ), 1, u ) = [];
+true
 gap> STOP_TEST( "RelationExtComparison", 1 );

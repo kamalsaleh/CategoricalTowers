@@ -3,7 +3,7 @@ gap> LoadPackage( "FunctorCategories", false );;
 gap> START_TEST( "MeshExtB2" );
 gap> ReadPackage( "FunctorCategories", "examples/ValuedMeshesB2.g" );;
 gap> checkMeshExt := function( C, L )
->     local T, D, dims, I, pairs, products, i, block, rows;
+>     local T, D, dims, I, pairs, products, i, block, rows, arrow, coords, change, h, pair;
 >     T := MeshExtComparison( C, L );
 >     D := T.category;
 >     dims := blocks -> List( blocks, row -> List( row, b -> Length( b.basis ) ) );
@@ -17,12 +17,38 @@ gap> checkMeshExt := function( C, L )
 >     Assert( 0, Length( products ) = 8 );
 >     Assert( 0, ForAll( products, p -> p.coordinates = p.mesh_coordinates ) );
 >     Assert( 0, Number( products, p -> IsZeroForMorphisms( D, p.representative ) ) = 2 );
+>     # Change from the minimal mesh resolution to CAP's chosen Ext basis.
+>     arrow := function( h )
+>         local i, j, d, b, f;
+>         i := T.sources[h];
+>         j := T.targets[h];
+>         d := T.resolutions[j];
+>         b := T.ext1[j][i];
+>         f := b.dual_basis[Position( b.indices, h )];
+>         return CoefficientsOfExtension( D, T.simples[j], T.simples[i], 1,
+>             FC_AR_PUSHOUT( D, d.top, d.omega1, f ) );
+>     end;
+>     coords := List( I, arrow );
+>     change := function( i, f )
+>         local d, seq;
+>         d := T.resolutions[i+2];
+>         seq := FC_AR_PUSHOUT( D, d.cover, d.omega2, f );
+>         return CoefficientsOfExtension( D, T.simples[i+2], T.simples[i], 2,
+>             [ seq[1], PreCompose( D, seq[2], d.omega1 ), d.top ] );
+>     end;
 >     for i in [ 1, 2 ] do
 >         block := T.ext2[i+2][i];
 >         rows := Filtered( products, p -> p.indices = block.indices );
 >         Assert( 0, RankMat( List( rows, p -> p.coordinates ) ) = 3-i );
 >         Assert( 0, ForAll( rows, p -> IsCongruentForMorphisms( D,
 >             p.representative, block.from_dual( p.mesh_coordinates ) ) ) );
+>         rows := List( block.dual_basis, f -> change( i, f ) );
+>         Assert( 0, RankMat( rows ) = Length( rows ) );
+>         for h in PositionsProperty( products, p -> p.indices = block.indices ) do
+>             pair := pairs[h];
+>             Assert( 0, YonedaProduct( D, T.simples{[i+2,i+1,i]}, 1, 1, coords[pair[2]], coords[pair[1]] )
+>                 = products[h].mesh_coordinates * rows );
+>         od;
 >     od;
 > end;;
 gap> checkMeshExt( C, L );
