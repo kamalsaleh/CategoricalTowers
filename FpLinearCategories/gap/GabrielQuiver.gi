@@ -587,11 +587,11 @@ BindGlobal( "FP_LINEAR_INDEPENDENT_RELATIONS",
 end );
 
 # Rows with different endpoints are independent. In the graded case
-# different path lengths also belong to separate blocks.
+# different homogeneous degrees also belong to separate blocks.
 InstallMethod( MinimalSetOfDefiningRelationsOfAlgebroid,
         [ IsFpAlgebroidFromDataTables and IsFpAlgebroidFromDataTablesOverField ],
   function ( A )
-    local k, relations, degree, homogeneous, key, blocks, bound, select, selected, block, exact, paths;
+    local k, relations, weight, weights, degree, homogeneous, key, blocks, bound, select, selected, block, exact, paths;
 
     k := CommutativeSemiringOfLinearCategory( A );
     relations := Filtered( SetOfDefiningLinearRelationsOfLinearCategory( A ), r -> not IsEmpty( r[4] ) );
@@ -601,10 +601,22 @@ InstallMethod( MinimalSetOfDefiningRelationsOfAlgebroid,
     if ForAny( relations, r -> ForAny( r[4], w -> Length( w ) < 2 ) ) then
         Error( "expected relations in the square of the arrow ideal" );
     fi;
-    degree := r -> Maximum( List( r[4], Length ) );
+    weight := Length;
+    if HasDegreesOfGeneratingMorphisms( A ) then
+        weights := DegreesOfGeneratingMorphisms( A );
+        if Length( weights ) <> Length( SetOfGeneratingMorphisms( A ) ) or not ForAll( weights, IsPosInt ) then
+            Error( "expected one positive degree per generating morphism" );
+        fi;
+        weight := w -> Sum( w, i -> weights[i+1] );
+    fi;
+    degree := r -> Maximum( List( r[4], weight ) );
     StableSortBy( relations, degree );
+    # Positive weights bound path length even for mixed-length homogeneous relations.
     bound := degree( Last( relations ) );
-    homogeneous := ForAll( relations, r -> Length( Set( r[4], Length ) ) = 1 );
+    homogeneous := ForAll( relations, r -> Length( Set( r[4], weight ) ) = 1 );
+    if not homogeneous and HasDegreesOfGeneratingMorphisms( A ) then
+        Error( "the defining relations must respect the supplied grading" );
+    fi;
     if homogeneous then
         key := r -> [ r[1], r[2], degree( r ) ];
     else
@@ -622,7 +634,7 @@ InstallMethod( MinimalSetOfDefiningRelationsOfAlgebroid,
     end;
     selected := Concatenation( List( blocks, select ) );
 
-    # In the graded case induction on path length proves generation.
+    # In the graded case induction on degree proves generation.
     # Otherwise prove every original relation lies in the ordinary ideal,
     # retaining only whole multiples, never their truncated images.
     if not homogeneous and Length( selected ) < Length( relations ) then
@@ -640,4 +652,55 @@ InstallMethod( MinimalSetOfDefiningRelationsOfAlgebroid,
         od;
     fi;
     return selected;
+end );
+
+InstallMethod( GradedYonedaPresentation, [ IsTruncatedYonedaCategory, IsDenseList ],
+  function ( Y, objects )
+    local data, A, P, realize, lift, generators, degree, weights,
+          path_degree, relations, degrees, d, inside, outside, linear;
+
+    if IsEmpty( objects ) or not ForAll( objects, x ->
+        IsCapCategoryObject( x ) and IsIdenticalObj( CapCategory( x ), Y ) ) then
+        Error( "expected a nonempty list of objects of the given Yoneda category" );
+    fi;
+    if List( objects, x -> List( objects, y -> YonedaExtDimensions( x, y )[1] ) )
+        <> IdentityMat( Length( objects ) ) then
+        Error( "the degree-zero category must consist of pairwise orthogonal bricks with scalar endomorphisms" );
+    fi;
+
+    # The positive part is precisely the radical. The table construction
+    # only replaces degree-zero basis vectors by identities, so choosing
+    # a subsequence modulo the radical square preserves homogeneity.
+    data := DataTablesOfLinearCategory( Y, objects );
+    A := AlgebroidFromDataTables( data );
+    P := MinimalPresentationOfAlgebroid( A );
+    realize := RealizationFunctorOfMinimalPresentation( P );
+    lift := f -> data[8].embedding_on_morphisms( objects[ObjectIndex( Source( f ) )],
+        f, objects[ObjectIndex( Target( f ) )] );
+    generators := List( SetOfGeneratingMorphisms( P ), a -> lift( ApplyFunctor( realize, a ) ) );
+    degree := function ( f )
+        local support;
+        support := PositionsProperty( YonedaCoordinates( f ), row -> ForAny( row, c -> not IsZero( c ) ) );
+        if Length( support ) <> 1 or support[1] = 1 then
+            Error( "expected homogeneous generators of positive degree" );
+        fi;
+        return support[1] - 1;
+    end;
+    weights := List( generators, degree );
+    SetDegreesOfGeneratingMorphisms( P, weights );
+    # Basis paths are one-based, defining relations are zero-based.
+    path_degree := w -> Sum( w, i -> weights[i] );
+    SetDegreesOfBasesElements( P, List( DecompositionIndicesOfBasesElements( P ),
+        row -> List( row, paths -> List( paths, path_degree ) ) ) );
+    relations := MinimalSetOfDefiningRelationsOfAlgebroid( P );
+    degrees := List( relations, r -> Sum( r[4][1], i -> weights[i+1] ) );
+    d := YonedaTruncationDegree( Y );
+    inside := PositionsProperty( degrees, n -> n <= d );
+    outside := PositionsProperty( degrees, n -> n > d );
+    linear := ForAll( weights, n -> n = 1 );
+    return rec( presentation := P, bound := d, generators := generators,
+        generator_degrees := weights, relations := relations{inside},
+        relation_degrees := degrees{inside}, truncation_relations := relations{outside},
+        truncation_degrees := degrees{outside}, generated_in_degree_one := linear,
+        quadratic := linear and ForAll( degrees{inside}, n -> n = 2 ) );
 end );

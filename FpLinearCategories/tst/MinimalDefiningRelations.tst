@@ -26,6 +26,12 @@ gap> [ Length( R ), Length( S ), ForAll( S, r -> r in R ) ];
 gap> SortedList( List( S, r -> SortedList( List( r[4], Length ) ) ) );
 [ [ 2 ], [ 2 ], [ 2, 3 ] ]
 
+# With weights 3 and 2, both terms of the mixed-length relation have degree six.
+gap> B := AlgebroidFromDataTables( T / [ T.x^2-T.y^3, T.x*T.y, T.y*T.x, T.y^4 ] );;
+gap> SetDegreesOfGeneratingMorphisms( B, [ 3, 2 ] );
+gap> Set( MinimalSetOfDefiningRelationsOfAlgebroid( B ) ) = Set( S );
+true
+
 # A genuinely minimal cubic relation survives over a finite field.
 gap> k := HomalgRingOfIntegers( 5 );;
 gap> T := k[PathCategory( FinQuiver( "loop(u)[x:u->u]" ) )];;

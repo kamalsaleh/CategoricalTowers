@@ -183,3 +183,25 @@ DeclareAttribute( "FP_LINEAR_RADICAL_FILTRATION", IsFpAlgebroidFromDataTables );
 #! @Arguments A
 #! @Returns a list of defining linear relations
 DeclareAttribute( "MinimalSetOfDefiningRelationsOfAlgebroid", IsFpAlgebroidFromDataTables );
+
+#! @Description
+#!  Positive weights in the order of <C>SetOfGeneratingMorphisms</C>
+#!  for a homogeneous presentation.
+#! @Arguments P
+DeclareAttribute( "DegreesOfGeneratingMorphisms", IsFpAlgebroidFromDataTables );
+
+#! @Description
+#!  Compute the minimal graded presentation on a nonempty family of objects
+#!  in a truncated Yoneda category over a field. In degree zero require
+#!  only scalar endomorphisms and no maps between distinct entries.
+#!  The record contains <C>presentation</C>, actual Yoneda <C>generators</C>,
+#!  <C>generator_degrees</C>, <C>relations</C>, <C>relation_degrees</C>,
+#!  <C>truncation_relations</C> and <C>truncation_degrees</C>. Relations use
+#!  the zero-based format of <C>MinimalSetOfDefiningRelationsOfAlgebroid</C>.
+#!  Above <C>bound</C> vanishing is forced and says nothing about the
+#!  untruncated algebra. The flags <C>generated_in_degree_one</C> and
+#!  <C>quadratic</C> concern only degrees through the bound. Quadraticity
+#!  requires generation in degree one and relations generated in degree two.
+#! @Arguments Y, objects
+#! @Returns a record
+DeclareOperation( "GradedYonedaPresentation", [ IsTruncatedYonedaCategory, IsDenseList ] );
