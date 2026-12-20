@@ -540,57 +540,6 @@ BindGlobal( "FP_LINEAR_LIFT_PROJECTORS",
     return result;
 end );
 
-# The matrices in each block represent the external Hom basis in
-# precomposition order. Check that the map onto the product of blocks
-# is multiplicative and surjective with radical kernel before lifting.
-BindGlobal( "FP_LINEAR_PROJECTORS_FROM_BLOCKS_OR_FAIL",
-  function ( A, X, blocks )
-    local basis, d, valid, matrices, images, size, i, j, block, offset,
-          representatives, lift, units;
-
-    if not IsIdenticalObj( FP_LINEAR_ENDOMORPHISM_FIELD( A ), Rationals ) then
-        Error( "the split quotient method requires rational coefficients" );
-    fi;
-    basis := BasisOfExternalHom( A, X, X );
-    d := Length( basis );
-    if d = 0 and IsEmpty( blocks ) then
-        return [];
-    fi;
-    valid := B -> IsDenseList( B ) and Length( B ) = d and
-        ForAll( B, m -> IsMatrix( m ) and Length( m ) = Length( B[1] ) and
-            Length( m[1] ) = Length( m ) and ForAll( Flat( m ), IsRat ) );
-    if d = 0 or IsEmpty( blocks ) or not IsDenseList( blocks ) or not ForAll( blocks, valid ) then
-        return fail;
-    fi;
-    matrices := FP_LINEAR_RIGHT_MULTIPLICATION_MATRICES( A, basis );
-    images := List( [ 1 .. d ], i -> Flat( List( blocks, B -> B[i] ) ) );
-    size := Length( images[1] );
-    # Surjectivity onto a semisimple algebra kills the radical.
-    # Equality of dimensions then identifies the kernel.
-    if RankMat( images ) <> size or
-       d - size <> Dimension( RadicalOfAlgebra( AlgebraWithOne( Rationals, matrices, "basis" ) ) ) then
-        return fail;
-    fi;
-    for i in [ 1 .. d ] do
-        for j in [ 1 .. d ] do
-            if matrices[j][i] * images <> Flat( List( blocks, B -> B[i] * B[j] ) ) then
-                return fail;
-            fi;
-        od;
-    od;
-    representatives := [];
-    offset := 0;
-    units := IdentityMat( size );
-    for block in blocks do
-        for i in [ 1 .. Length( block[1] ) ] do
-            lift := SolutionMat( images, units[offset + ( i - 1 ) * Length( block[1] ) + i] );
-            Add( representatives, Sum( ListN( lift, matrices, { c, m } -> c*m ) ) );
-        od;
-        offset := offset + Length( block[1] )^2;
-    od;
-    return FP_LINEAR_LIFT_PROJECTORS( A, X, basis, representatives );
-end );
-
 BindGlobal( "FP_LINEAR_TEST_PRIMITIVITY",
   function ( A, e )
     local X, basis, combine, corner, test;
