@@ -155,7 +155,7 @@ BindGlobal( "FP_LINEAR_PRIMITIVE_PROJECTORS",
         return [];
     fi;
     combine := row -> LinearCombinationOfMorphisms( A, X, row, basis, X );
-    if FP_LINEAR_HECKE.worker <> fail and IsIdenticalObj( F, Rationals ) and Length( basis ) > 1 then
+    if IsIdenticalObj( F, Rationals ) and Length( basis ) > 1 and FP_LINEAR_HAVE_HECKE() then
         rows := FP_LINEAR_HECKE_FAMILY( FP_LINEAR_RIGHT_MULTIPLICATION_MATRICES( A, basis ) );
         if rows <> fail then
             return List( rows, combine );
@@ -393,7 +393,7 @@ AddDerivationToCAP( NontrivialIdempotentOfObjectOrFail,
     F := FP_LINEAR_ENDOMORPHISM_FIELD( cat );
     matrices := FP_LINEAR_RIGHT_MULTIPLICATION_MATRICES( cat, basis );
     rows := fail;
-    if FP_LINEAR_HECKE.worker <> fail and IsIdenticalObj( F, Rationals ) then
+    if IsIdenticalObj( F, Rationals ) and FP_LINEAR_HAVE_HECKE() then
         rows := FP_LINEAR_HECKE_FAMILY( matrices );
     fi;
     if rows = fail then

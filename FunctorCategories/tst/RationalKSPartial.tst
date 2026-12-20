@@ -2,6 +2,7 @@
 gap> START_TEST( "RationalKSPartial" );
 gap> LoadPackage( "FunctorCategories", false );;
 gap> ReadPackage( "FunctorCategories", "tst/QuaternionPresheaves.g" );;
+gap> PushOptions( rec( UseHecke := false ) );
 gap> obj := DirectSum( C, [ M, N ] );;
 gap> Assert( 0, ForAll( [ M, N, obj ], IsWellDefined ) );
 gap> Assert( 0, List( [ M, N, obj ], Y -> Length( BasisOfExternalHom( C, Y, Y ) ) ) = [ 8, 1, 9 ] );
@@ -46,7 +47,6 @@ gap> Assert( 0, IsCongruentForMorphisms( C, es[1] + es[2], IdentityMorphism( C, 
 gap> Assert( 0, IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( C, obj, es ) = true );
 gap> Print( SortedList( List( summands, x -> DimensionOfExternalHom( C, x, x ) ) ), "\n" );
 [ 1, 8 ]
-
 gap> # No real place of Q(sqrt(-7)) can certify this quaternion algebra.
 gap> cneg := SimpleComponentsOfEndomorphismAlgebra( Mneg )[1];;
 gap> [ SignatureOfRegularTraceForm( cneg ), SchurIndexOfSimpleComponent( cneg ) ];
@@ -60,4 +60,5 @@ gap> KrullSchmidtDecompositionOfObjectOrFail( C, unknown );
 fail
 gap> Assert( 0, not HasIsLocalEndomorphismRing( Mneg ) and not HasIsIndecomposableObject( Mneg ) );
 gap> Assert( 0, not HasPrimitiveIdempotentsOfIdentity( unknown ) and not HasKrullSchmidtDecompositionOfObject( unknown ) );
+gap> PopOptions();
 gap> STOP_TEST( "RationalKSPartial" );

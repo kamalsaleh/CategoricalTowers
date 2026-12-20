@@ -79,10 +79,10 @@ DeclareGlobalFunction( "FP_LINEAR_WEDDERBURN_PROJECTORS_OR_FAIL" );
 #! @Description
 #! Start an optional Julia worker for rational Schur indices, locality
 #! and primitive projector families. Pass the Julia executable name or
-#! path. Instantiate the Hecke project first. Start before computing
+#! path. The worker starts automatically on first use. Start before computing
 #! attributes, since switching backends does not invalidate GAP caches.
-#! Set <C>UseDefaultJuliaEnvironment := true</C> to use Julia's version-specific
-#! default environment. Stop an existing worker before switching environments.
+#! Julia's default environment is used unless <C>JuliaProject</C> specifies
+#! a directory. Stop an existing worker before switching environments.
 #! Startup waits up to 60 seconds. Set the positive integer option
 #! <C>HeckeStartupTimeout</C> to change this limit in seconds.
 #! This preserves the distinction between total and partial methods.
@@ -91,6 +91,13 @@ DeclareGlobalFunction( "FP_LINEAR_WEDDERBURN_PROJECTORS_OR_FAIL" );
 DeclareGlobalFunction( "StartHeckeForFpLinearCategories" );
 
 #! @Description
-#! Stop the optional Julia worker and return to GAP computations.
+#! Explicitly install Hecke in Julia's default environment and start the worker.
+#! Requires Julia on PATH. This can download packages and change the default environment.
+#! @Arguments
+#! @Returns true or fail
+DeclareGlobalFunction( "InstallHeckeForFpLinearCategories" );
+
+#! @Description
+#! Stop the worker and disable automatic startup until explicitly restarted.
 #! @Arguments
 DeclareGlobalFunction( "StopHeckeForFpLinearCategories" );

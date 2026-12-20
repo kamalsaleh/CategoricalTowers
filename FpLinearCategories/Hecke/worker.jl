@@ -1,5 +1,8 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
+# Check before import so an absent optional package exits quietly.
+VERSION >= v"1.11" && Base.find_package("Hecke") !== nothing || exit(1)
 using Hecke
+v"0.41.4" <= pkgversion(Hecke) < v"0.42" || exit(1)
 include("Projectors.jl")
 
 function rational(s)

@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-# One optional worker per GAP session. Load IO only on explicit request.
-BindGlobal( "FP_LINEAR_HECKE", rec( worker := fail ) );
+# One optional worker per GAP session. Remember unsuccessful discovery for this GAP session.
+BindGlobal( "FP_LINEAR_HECKE", rec( worker := fail, attempted := false ) );
 
 InstallGlobalFunction( StopHeckeForFpLinearCategories, function()
     local proc;
+    FP_LINEAR_HECKE.attempted := true;
     proc := FP_LINEAR_HECKE.worker;
     if proc <> fail then
         FP_LINEAR_HECKE.worker := fail;
@@ -12,8 +13,8 @@ InstallGlobalFunction( StopHeckeForFpLinearCategories, function()
     fi;
 end );
 
-InstallGlobalFunction( StartHeckeForFpLinearCategories, function( executable )
-    local dir, proc, path, timeout, deadline, remaining, c, byte, ready, project, use_default;
+BindGlobal( "FP_LINEAR_START_HECKE", function( executable, automatic )
+    local dir, proc, path, timeout, deadline, remaining, c, byte, ready, project;
     timeout := ValueOption( "HeckeStartupTimeout" );
     if timeout = fail then
         timeout := 60;
@@ -23,6 +24,10 @@ InstallGlobalFunction( StartHeckeForFpLinearCategories, function( executable )
     if FP_LINEAR_HECKE.worker <> fail then
         return true;
     fi;
+    FP_LINEAR_HECKE.attempted := true;
+    if automatic and Filename( DirectoriesSystemPrograms(), "julia" ) = fail then
+        return fail;
+    fi;
     if LoadPackage( "io", false ) <> true then
         return fail;
     fi;
@@ -31,20 +36,21 @@ InstallGlobalFunction( StartHeckeForFpLinearCategories, function( executable )
         return fail;
     fi;
     dir := DirectoriesPackageLibrary( "FpLinearCategories", "Hecke" )[1];
-    use_default := ValueOption( "UseDefaultJuliaEnvironment" );
-    if use_default = true then
-        project := "--project=@v#.#";
-    elif use_default = false or use_default = fail then
-        project := Concatenation( "--project=", Filename( dir, "" ) );
-    else
-        Error( "UseDefaultJuliaEnvironment must be a boolean" );
+    project := ValueOption( "JuliaProject" );
+    if project = fail then
+        project := "@v#.#";
+    elif not IsString( project ) or IsEmpty( project ) then
+        Error( "JuliaProject must be a nonempty directory name" );
     fi;
+    project := Concatenation( "--project=", project );
     proc := ValueGlobal( "IO_Popen2" )( path, [ "--startup-file=no",
         project, Filename( dir, "worker.jl" ) ] );
     if proc = fail then
         return fail;
     fi;
-    Print( "Loading Hecke in Julia (timeout ", timeout, " s)...\n" );
+    if not automatic then
+        Print( "Loading Hecke in Julia (timeout ", timeout, " s)...\n" );
+    fi;
     # A partial greeting must not leave GAP blocked in IO_ReadLine.
     deadline := NanosecondsSinceEpoch() + timeout * 10^9;
     for c in "FPHecke1\n" do
@@ -65,7 +71,9 @@ InstallGlobalFunction( StartHeckeForFpLinearCategories, function( executable )
         fi;
         ValueGlobal( "IO_Close" )( proc.stdin );
         ValueGlobal( "IO_Close" )( proc.stdout );
-        if ready = 0 then
+        if automatic then
+            return fail;
+        elif ready = 0 then
             Print( "Hecke startup timed out. Precompile the Julia project or increase HeckeStartupTimeout.\n" );
         else
             Print( "Hecke startup failed. Check the Julia project and diagnostics.\n" );
@@ -74,6 +82,38 @@ InstallGlobalFunction( StartHeckeForFpLinearCategories, function( executable )
     od;
     FP_LINEAR_HECKE.worker := proc;
     return true;
+end );
+
+InstallGlobalFunction( StartHeckeForFpLinearCategories, function( executable )
+    return FP_LINEAR_START_HECKE( executable, false );
+end );
+
+BindGlobal( "FP_LINEAR_HAVE_HECKE", function()
+    if ValueOption( "UseHecke" ) = false then
+        return false;
+    elif not FP_LINEAR_HECKE.attempted then
+        return FP_LINEAR_START_HECKE( "julia", true ) = true;
+    fi;
+    return FP_LINEAR_HECKE.worker <> fail;
+end );
+
+InstallGlobalFunction( InstallHeckeForFpLinearCategories, function()
+    local path, status;
+    path := Filename( DirectoriesSystemPrograms(), "julia" );
+    if path = fail then
+        Print( "Julia was not found on PATH. GAP methods remain available.\n" );
+        return fail;
+    fi;
+    if FP_LINEAR_HECKE.worker <> fail then
+        return true;
+    fi;
+    status := Process( DirectoryCurrent(), path, InputTextNone(), OutputTextUser(),
+        [ "--startup-file=no", "--project=@v#.#", "-e",
+          "using Pkg; Pkg.add(PackageSpec(name=\"Hecke\",version=\"0.41.4-0.41\"); preserve=Pkg.PRESERVE_ALL)" ] );
+    if status <> 0 then
+        return fail;
+    fi;
+    return StartHeckeForFpLinearCategories( path );
 end );
 
 # matrices[j][i] contains the coordinates of b_i*b_j. The bridge

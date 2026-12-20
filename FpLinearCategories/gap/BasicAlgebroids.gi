@@ -44,7 +44,7 @@ BindGlobal( "FP_LINEAR_IS_LOCAL_MATRIX_ALGEBRA",
 
     if Length( matrices ) = 1 then
         return true;
-    elif FP_LINEAR_HECKE.worker <> fail and IsIdenticalObj( F, Rationals ) then
+    elif IsIdenticalObj( F, Rationals ) and FP_LINEAR_HAVE_HECKE() then
         answer := FP_LINEAR_HECKE_REQUEST( "local", matrices );
         if not answer in [ "0", "1" ] then
             Error( "invalid locality result from Hecke" );

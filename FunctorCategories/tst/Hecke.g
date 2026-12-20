@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Optional integration test. Start in a fresh GAP process.
 LoadPackage( "FunctorCategories", false );;
-Assert( 0, StartHeckeForFpLinearCategories( "julia" ) = true );
+Assert( 0, not FP_LINEAR_HECKE.attempted );
 ReadPackage( "FunctorCategories", "tst/QuaternionPresheaves.g" );;
 component := SimpleComponentsOfEndomorphismAlgebra( Mneg )[1];;
 Assert( 0, SchurIndexOfSimpleComponent( component ) = 2 );
+Assert( 0, FP_LINEAR_HECKE.worker <> fail );
 Assert( 0, IsLocalEndomorphismRingOrFail( C, Mneg ) = true );
 Assert( 0, IsIndecomposableObjectOrFail( C, Mneg ) = true );
 Assert( 0, not CanCompute( C, "KrullSchmidtDecompositionOfObject" ) );

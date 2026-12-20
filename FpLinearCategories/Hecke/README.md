@@ -1,43 +1,52 @@
 # Optional Hecke backend for rational endomorphism algebras
 
-If Hecke 0.41.4 or later in the 0.41 series is already installed in
-Julia's version-specific default environment, you can use it directly.
-This selects `@v#.#` even if JULIA_PROJECT is set. The caller manages
-compatibility in this mode. Stop an existing worker before switching.
+No installation or startup command is needed to use the GAP methods.
+Call `KrullSchmidtDecompositionOfObjectOrFail( C, X )` as usual.
+For rational endomorphism algebras, GAP can additionally use Hecke
+to certify cases that would otherwise return `fail`.
+
+When a computation first needs the backend, GAP looks for `julia` on
+PATH. It uses Julia's version-specific default environment (`@v#.#`)
+with startup files disabled. This requires GAP's IO package, Julia 1.11
+or later and Hecke 0.41.4 or later in the 0.41 series. Missing dependencies
+or a startup timeout leave the GAP methods available. Discovery happens
+once per session. Computations never install packages.
+
+## Optional setup from GAP
+
+If Julia is installed but Hecke is missing, run the following explicitly.
+This can download packages and modifies Julia's default environment.
+It asks Julia to preserve existing dependency versions. A conflict can
+cause installation to fail. The command starts the worker on success.
 
 ```gap
-LoadPackage( "FunctorCategories" );;
-StartHeckeForFpLinearCategories( "julia" : UseDefaultJuliaEnvironment := true );
+LoadPackage( "FpLinearCategories" );;
+InstallHeckeForFpLinearCategories();
 ```
 
-Otherwise, use the dedicated environment. Run the following once from
-the CategoricalTowers repository root. Julia resolves a local manifest
-for the installed Julia version. Keep it locally to reproduce a run.
+To use only GAP, call `StopHeckeForFpLinearCategories();` before the
+first computation. This also stops a running worker and disables further
+automatic attempts. To retry after installation or a timeout, call
+`StartHeckeForFpLinearCategories( "julia" );` explicitly. Startup returns
+`true` or `fail`. It waits up to 60 seconds by default. Allow more time
+with `StartHeckeForFpLinearCategories( "julia" : HeckeStartupTimeout := 180 );`.
 
-The project was tested with Julia 1.11.9 and Hecke 0.41.5 on Linux.
-Julia and GAP must use the same Julia depot. The GAP package IO supplies
-the pipes. The worker does not install dependencies or download code.
+## Development and CI
+
+To use an isolated environment, instantiate it once from the repository root.
+Keep the generated local manifest to reproduce the dependency versions.
 
 ```sh
 julia --project=FpLinearCategories/Hecke -e 'using Pkg; Pkg.instantiate()'
 ```
 
-Start the worker before constructing the category in a fresh GAP process.
-The argument can also be the full path to the Julia executable.
+Select that directory explicitly before computing. Stop any running
+worker before switching environments. The executable can be an absolute path.
 
 ```gap
-LoadPackage( "FpLinearCategories" );
-StartHeckeForFpLinearCategories( "julia" );
-# Construct objects and call the usual CAP operations here.
-StopHeckeForFpLinearCategories();
+LoadPackage( "FpLinearCategories" );;
+StartHeckeForFpLinearCategories( "julia" : JuliaProject := "FpLinearCategories/Hecke" );
 ```
-
-Startup returns true on success and fail if the worker is unavailable.
-Startup waits up to 60 seconds for the greeting. If it times out, run
-`julia --startup-file=no --project=FpLinearCategories/Hecke -e 'using Pkg; Pkg.instantiate(); Pkg.precompile(); using Hecke'`
-from the repository root to see compilation progress and errors. Retry with
-`StartHeckeForFpLinearCategories( "julia" : HeckeStartupTimeout := 180 );`
-if more time is needed. This timeout only applies to startup.
 
 A single Julia process serves subsequent requests in this GAP session.
 The first computation includes Julia compilation. Starting or stopping
@@ -77,11 +86,13 @@ miss alone says nothing about indecomposability.
 ## Tests
 
 ```sh
-julia --project=FpLinearCategories/Hecke FpLinearCategories/Hecke/runtests.jl
+julia --startup-file=no --project=@v#.# FpLinearCategories/Hecke/runtests.jl
 gap -q -A FunctorCategories/tst/Hecke.g
 ```
 
 The optional GAP test needs FunctorCategories and Julia on PATH. It checks
 the three-arrow example over Q with a quaternion division factor over
 Q(sqrt(-7)), including both splitting identities. The ordinary GAP test
-suites use the default backend and require no Julia.
+suites use the available methods and require no Julia.
+In a fresh session without Julia or Hecke run
+`gap -q -A FpLinearCategories/tst/HeckeFallback.g` to check native fallback.

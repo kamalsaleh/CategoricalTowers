@@ -230,7 +230,7 @@ InstallMethod( SchurIndexOfSimpleComponent, [ IsRecord ],
     local basis, matrices, index;
     if component.degree = 1 then
         return 1;
-    elif FP_LINEAR_HECKE.worker <> fail then
+    elif IsIdenticalObj( LeftActingDomain( component.algebra ), Rationals ) and FP_LINEAR_HAVE_HECKE() then
         basis := Basis( component.algebra );
         matrices := List( basis, b -> List( basis, c -> Coefficients( basis, c*b ) ) );
         index := Int( FP_LINEAR_HECKE_REQUEST( "index", matrices ) );
