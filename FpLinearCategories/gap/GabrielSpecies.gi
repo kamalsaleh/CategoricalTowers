@@ -62,6 +62,10 @@ InstallMethod( ResidueDivisionAlgebraBasis, [ IsFinQuiverObject ],
   function ( v )
     local C, x, lifts, radical, matrices, D;
 
+    if IsBound( FP_LINEAR_SPECIES_DATA( CapCategory( v ) ).model ) then
+        return ResidueDivisionAlgebraBasis( SetOfObjects(
+            FP_LINEAR_SPECIES_DATA( CapCategory( v ) ).model )[ObjectIndex( v )] );
+    fi;
     x := SpeciesRepresentative( v );
     C := CapCategory( x );
     radical := BasisOfRadicalOfExternalHom( C, x, x );
@@ -97,6 +101,9 @@ end );
 BindGlobal( "FP_LINEAR_SPECIES_ACTION", function ( a, at_source )
     local x, y, C, basis, lifts, square;
 
+    if IsBound( FP_LINEAR_SPECIES_DATA( CapCategory( a ) ).model ) then
+        a := SetOfMorphisms( FP_LINEAR_SPECIES_DATA( CapCategory( a ) ).model )[MorphismIndex( a )];
+    fi;
     x := SpeciesRepresentative( Source( a ) );
     y := SpeciesRepresentative( Range( a ) );
     C := CapCategory( x );

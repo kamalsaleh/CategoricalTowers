@@ -27,19 +27,53 @@ end );
 InstallMethod( AuslanderAlgebra, [ IsCapCategory ],
     C -> FP_LINEAR_AR_TABLES( C, Immutable( CertifiedAdditiveGenerators( C ) ) ).algebra );
 
-InstallMethodWithCache( FP_LINEAR_AR_DATA, [ IsCapCategory, IsDenseList ],
+# Use the same ordered lifts for the table actions and the ambient maps.
+BindGlobal( "FP_LINEAR_AR_LIFT", function ( data, L, a )
+    return data.coordinates.embedding_on_morphisms(
+        L[ObjectIndex( Source( a ) )], a, L[ObjectIndex( Range( a ) )] );
+end );
+
+InstallMethod( AuslanderReitenSpecies, [ IsCapCategory, IsDenseList ],
+    { C, L } -> FP_LINEAR_AR_SPECIES( C, Immutable( L ) ) );
+
+InstallMethodWithCache( FP_LINEAR_AR_SPECIES, [ IsCapCategory, IsDenseList ],
   function ( C, L )
-    local data, B, Q, maps;
+    local data, B, model, S, lift;
 
     data := FP_LINEAR_AR_TABLES( C, L );
     B := data.algebra;
-    if not IsSplitBasicAlgebroid( B ) then
-        Error( "expected pairwise non-isomorphic nonzero indecomposables with split residue fields" );
+    if not IsBasicAlgebroid( B ) then
+        Error( "expected pairwise non-isomorphic nonzero indecomposables" );
     fi;
-    Q := GabrielQuiver( B );
-    maps := List( MinimalSetOfGeneratingMorphisms( B ), a ->
-        data.coordinates.embedding_on_morphisms( L[ObjectIndex( Source( a ) )], a, L[ObjectIndex( Range( a ) )] ) );
-    return rec( algebra := B, quiver := Q, maps := maps, coordinates := data.coordinates );
+    model := GabrielSpecies( B );
+    S := FinQuiver( QuiverDatum( model ) );
+    lift := f -> FP_LINEAR_AR_LIFT( data, L, f );
+    SetFP_LINEAR_SPECIES_DATA( S, rec( model := model, objects := L,
+        residues := List( SetOfObjects( model ), v -> List( ResidueBasisLifts( v ), lift ) ),
+        spaces := List( SetOfMorphisms( model ), a -> List( IrreducibleMorphismBasis( a ), lift ) ) ) );
+    return S;
+end );
+
+InstallMethodWithCache( FP_LINEAR_AR_DATA, [ IsCapCategory, IsDenseList ],
+  function ( C, L )
+    local data, B, Q, maps, split, indices;
+
+    data := FP_LINEAR_AR_TABLES( C, L );
+    B := data.algebra;
+    split := IsSplitBasicAlgebroid( B );
+    if split then
+        Q := GabrielQuiver( B );
+        indices := [ 1 .. NumberOfMorphisms( Q ) ];
+        maps := List( MinimalSetOfGeneratingMorphisms( B ), a -> FP_LINEAR_AR_LIFT( data, L, a ) );
+    else
+        Q := AuslanderReitenSpecies( C, L );
+        maps := List( SetOfMorphisms( Q ), IrreducibleMorphismBasis );
+        indices := Concatenation( List( [ 1 .. Length( maps ) ],
+            r -> ListWithIdenticalEntries( Length( maps[r] ), r ) ) );
+        maps := Concatenation( maps );
+    fi;
+    return rec( algebra := B, quiver := Q, maps := maps, coordinates := data.coordinates, split := split,
+        sources := IndicesOfSources( Q ){indices}, targets := IndicesOfTargets( Q ){indices} );
 end );
 
 BindGlobal( "FP_LINEAR_AR_INDEX", function ( C, data, X )
@@ -63,7 +97,7 @@ InstallMethod( IrreducibleMorphismsEndingIn, [ IsCapCategory, IsDenseList, IsCap
     local data;
 
     data := FP_LINEAR_AR_DATA( C, Immutable( L ) );
-    return data.maps{Positions( IndicesOfTargets( data.quiver ), FP_LINEAR_AR_INDEX( C, data, X ) )};
+    return data.maps{Positions( data.targets, FP_LINEAR_AR_INDEX( C, data, X ) )};
 end );
 
 InstallMethod( IrreducibleMorphismsStartingIn, [ IsCapCategory, IsDenseList, IsCapCategoryObject ],
@@ -71,7 +105,7 @@ InstallMethod( IrreducibleMorphismsStartingIn, [ IsCapCategory, IsDenseList, IsC
     local data;
 
     data := FP_LINEAR_AR_DATA( C, Immutable( L ) );
-    return data.maps{Positions( IndicesOfSources( data.quiver ), FP_LINEAR_AR_INDEX( C, data, X ) )};
+    return data.maps{Positions( data.sources, FP_LINEAR_AR_INDEX( C, data, X ) )};
 end );
 
 # Give CAP the ordered additive generators and the chosen arrow lifts
@@ -81,8 +115,8 @@ InstallMethodWithCache( FP_LINEAR_AR_CATEGORY, [ IsCapCategory, IsDenseList ],
     local W, data, sources, targets;
 
     data := FP_LINEAR_AR_DATA( C, L );
-    sources := IndicesOfSources( data.quiver );
-    targets := IndicesOfTargets( data.quiver );
+    sources := data.sources;
+    targets := data.targets;
     W := WrapperCategory( C, rec( ) : FinalizeCategory := false );
     AddAdditiveGenerators( W, cat -> List( L, x -> AsObjectInWrapperCategory( cat, x ) ) );
     AddBasisOfIrreducibleMorphisms( W, function ( cat, x, y )
@@ -114,11 +148,50 @@ BindGlobal( "FP_LINEAR_AR_IDENTIFICATION", function ( C, L, Y )
     Error( "no representative of the translate found; check completeness of the list" );
 end );
 
+# The incoming basis over each source division algebra gives a minimal
+# right almost split map. It is epic precisely at nonprojective vertices.
+InstallMethodWithCache( FP_LINEAR_VALUED_SEQUENCE, [ IsCapCategory, IsDenseList, IsPosInt ],
+  function ( C, L, j )
+    local S, incoming, select, indices, maps, factors, p, kernel, iso;
+
+    S := AuslanderReitenSpecies( C, L );
+    incoming := Positions( IndicesOfTargets( S ), j );
+    select := function ( r )
+        local a, basis;
+        a := SetOfMorphisms( S )[r];
+        basis := CAP_INTERNAL_INDEPENDENT_ORBIT_INDICES( SourceActionMatrices( a ) );
+        if Length( basis ) <> ArrowValuations( S )[r][1] then
+            Error( "inconsistent source multiplicity" );
+        fi;
+        return List( basis, i -> [ r, i ] );
+    end;
+    indices := Concatenation( List( incoming, select ) );
+    if IsEmpty( indices ) then
+        return fail;
+    fi;
+    maps := List( indices, p -> IrreducibleMorphismBasis( SetOfMorphisms( S )[p[1]] )[p[2]] );
+    factors := List( maps, Source );
+    p := UniversalMorphismFromDirectSum( C, factors, L[j], maps );
+    if not IsEpimorphism( C, p ) then
+        return fail;
+    fi;
+    kernel := KernelEmbedding( C, p );
+    iso := FP_LINEAR_AR_IDENTIFICATION( C, L, Source( kernel ) );
+    return rec( pair := [ PreCompose( C, iso, kernel ), p ],
+        indices := indices, factors := factors, maps := maps );
+end );
+
 InstallMethodWithCache( FP_LINEAR_AR_SEQUENCE, [ IsCapCategory, IsDenseList, IsPosInt ],
   function ( C, L, j )
     local W, pair, iso;
 
-    if CanCompute( C, "AlmostSplitSequenceEndingInOrFail" ) then
+    if not FP_LINEAR_AR_DATA( C, L ).split then
+        pair := FP_LINEAR_VALUED_SEQUENCE( C, L, j );
+        if pair = fail then
+            return fail;
+        fi;
+        return pair.pair;
+    elif CanCompute( C, "AlmostSplitSequenceEndingInOrFail" ) then
         pair := AlmostSplitSequenceEndingInOrFail( C, L[j] );
     else
         W := FP_LINEAR_AR_CATEGORY( C, L );
@@ -150,7 +223,13 @@ InstallMethod( AuslanderReitenTranslate, [ IsAbelianCategory, IsDenseList, IsCap
     objects := Immutable( L );
     data := FP_LINEAR_AR_DATA( C, objects );
     j := FP_LINEAR_AR_INDEX( C, data, X );
-    if CanCompute( C, "AuslanderReitenTranslateOrFail" ) then
+    if not data.split then
+        translate := FP_LINEAR_VALUED_SEQUENCE( C, objects, j );
+        if translate = fail then
+            return fail;
+        fi;
+        return Source( translate.pair[1] );
+    elif CanCompute( C, "AuslanderReitenTranslateOrFail" ) then
         translate := AuslanderReitenTranslateOrFail( C, objects[j] );
     else
         W := FP_LINEAR_AR_CATEGORY( C, objects );
@@ -171,10 +250,13 @@ InstallMethod( MeshRelations, [ IsAbelianCategory, IsDenseList ],
 
     objects := Immutable( L );
     data := FP_LINEAR_AR_DATA( C, objects );
+    if not data.split then
+        return ValuedMeshRelations( C, objects );
+    fi;
     B := data.algebra;
     vertices := SetOfObjects( B );
-    sources := IndicesOfSources( data.quiver );
-    targets := IndicesOfTargets( data.quiver );
+    sources := data.sources;
+    targets := data.targets;
     ambient := CanCompute( C, "BasisOfIrreducibleMorphisms" ) and
                CanCompute( C, "CoefficientsOfMorphismModuloRadicalSquare" );
     inverse := fail;
@@ -245,4 +327,66 @@ InstallMethod( MeshRelations, [ IsAbelianCategory, IsDenseList ],
                     terms := List( terms, t -> [ scale * t[1], t[2] ] ) );
     end;
     return Filtered( List( [ 1 .. Length( objects ) ], mesh ), m -> m <> fail );
+end );
+
+InstallMethod( ValuedMeshRelations, [ IsAbelianCategory ],
+    C -> ValuedMeshRelations( C, CertifiedAdditiveGenerators( C ) ) );
+
+InstallMethod( ValuedMeshRelations, [ IsAbelianCategory, IsDenseList ],
+  function ( C, L )
+    local data, B, vertices, S, mesh;
+
+    L := Immutable( L );
+    S := AuslanderReitenSpecies( C, L );
+    data := FP_LINEAR_AR_TABLES( C, L );
+    B := data.algebra;
+    vertices := SetOfObjects( B );
+    mesh := function ( j )
+        local seq, kernel, i, components, expand, terms, sum, legs, a, rows, action, orbit;
+
+        seq := FP_LINEAR_VALUED_SEQUENCE( C, L, j );
+        if seq = fail then
+            return fail;
+        fi;
+        kernel := seq.pair[1];
+        i := FP_LINEAR_AR_INDEX( C, data, Source( kernel ) );
+        components := List( [ 1 .. Length( seq.maps ) ], r ->
+            [ PreCompose( C, kernel, ProjectionInFactorOfDirectSum( C, seq.factors, r ) ), seq.maps[r] ] );
+        sum := Sum( List( components, p -> PreCompose( C, p[1], p[2] ) ) );
+        if not IsZeroForMorphisms( C, sum ) then
+            Error( "the lifted mesh does not vanish" );
+        fi;
+        expand := function ( r )
+            local last, m, first, leg, f, row;
+
+            last := seq.indices[r];
+            m := IndicesOfSources( S )[last[1]];
+            first := Intersection( Positions( IndicesOfSources( S ), i ), Positions( IndicesOfTargets( S ), m ) );
+            if Length( first ) <> 1 then
+                Error( "missing arrow from the translate to the middle summand" );
+            fi;
+            leg := components[r][1];
+            f := MorphismConstructor( B, vertices[i], data.coordinates.inverse_on_morphisms( i, leg, m ), vertices[m] );
+            row := CoefficientsOfMorphismModuloRadicalSquare( B, f );
+            if ForAll( row, IsZero ) then
+                Error( "a component of the minimal left almost split map is zero modulo the radical square" );
+            fi;
+            return rec( arrow := first[1], row := row, last := last );
+        end;
+        legs := List( [ 1 .. Length( components ) ], expand );
+        # Check the other half of the mesh: the kernel components must
+        # form a basis over the division algebra at each middle vertex.
+        for a in Positions( IndicesOfSources( S ), i ) do
+            rows := List( Filtered( legs, l -> l.arrow = a ), l -> l.row );
+            action := TargetActionMatrices( SetOfMorphisms( S )[a] );
+            orbit := Concatenation( List( rows, row -> List( action, M -> row * M ) ) );
+            if Length( rows ) <> ArrowValuations( S )[a][2] or RankMat( orbit ) <> Length( orbit ) then
+                Error( "the kernel components do not give a basis over the target division algebra" );
+            fi;
+        od;
+        terms := Concatenation( List( legs, l -> List( PositionsProperty( l.row, c -> not IsZero( c ) ),
+            h -> [ l.row[h], [ [ l.arrow, h ], l.last ] ] ) ) );
+        return rec( source := i, target := j, terms := terms, components := components );
+    end;
+    return Filtered( List( [ 1 .. Length( L ) ], mesh ), m -> m <> fail );
 end );

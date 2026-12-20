@@ -27,11 +27,13 @@ DeclareAttribute( "AuslanderAlgebra", IsCapCategory );
 #!  Return the underlying Auslander-Reiten quiver of a Hom-finite
 #!  Krull-Schmidt category <A>C</A> of finite type over a field.
 #!  Supply a complete list <A>L</A> of representatives of the nonzero
-#!  indecomposables, with residue division rings equal to the ground field.
-#!  The operations in this section check split basicness of the data tables.
+#!  indecomposables. The data tables must be basic. For nonsplit residues
+#!  the result is the valued quiver <C>AuslanderReitenSpecies( C, L )</C>,
+#!  with one arrow per nonzero irreducible space. The operations returning
+#!  irreducible maps flatten the ground-field bases in arrow order.
 #!  Completeness is a hypothesis supplied by the caller. Omitting objects
 #!  can change the radical square and produce extra arrows.
-#!  Vertex $i$ represents $L_i$. Arrows are chosen lifts of bases of
+#!  Vertex $i$ represents $L_i$. For split residues arrows are chosen lifts of bases of
 #!  $\operatorname{rad}(L_i,L_j)/\operatorname{rad}^2(L_i,L_j)$.
 #!  When available, <C>BasisOfIrreducibleMorphisms</C> in <A>C</A>
 #!  determines the lifts and their order for each pair of representatives.
@@ -59,7 +61,9 @@ DeclareOperation( "IrreducibleMorphismsStartingIn", [ IsCapCategory, IsDenseList
 #!  For abelian <A>C</A>, return the two maps $[u,p]$ in the almost
 #!  split sequence $0\to\tau X\xrightarrow{u}E\xrightarrow{p}X\to 0$,
 #!  or <K>fail</K> for a projective representative <A>X</A>.
-#!  Use <C>AlmostSplitSequenceEndingInOrFail</C> in <A>C</A> when available.
+#!  For nonsplit residues take the kernel of the incoming row over the
+#!  source division algebras. For split residues use
+#!  <C>AlmostSplitSequenceEndingInOrFail</C> in <A>C</A> when available.
 #!  Otherwise a wrapper uses <A>L</A> as additive generators and the chosen
 #!  arrows as irreducible representatives. The first object is identified
 #!  with its representative in <A>L</A>.
@@ -68,7 +72,8 @@ DeclareOperation( "IrreducibleMorphismsStartingIn", [ IsCapCategory, IsDenseList
 DeclareOperation( "AlmostSplitSequenceEndingIn", [ IsCapCategory, IsDenseList, IsCapCategoryObject ] );
 
 #! @Description
-#!  Compute the translate using <C>AuslanderReitenTranslateOrFail</C> in
+#!  For nonsplit residues use the first term of the valued sequence.
+#!  For split residues use <C>AuslanderReitenTranslateOrFail</C> in
 #!  the ambient category or the wrapper associated with <A>L</A>.
 #!  Return the representative of $\tau X$ in <A>L</A> for abelian <A>C</A>,
 #!  or <K>fail</K> if <A>X</A> is projective.
@@ -78,7 +83,8 @@ DeclareOperation( "AuslanderReitenTranslate", [ IsCapCategory, IsDenseList, IsCa
 
 #! @Description
 #!  For abelian <A>C</A>, return one record per nonprojective vertex
-#!  in vertex order. The fields <C>source</C> and <C>target</C> are the
+#!  in vertex order. For nonsplit residues this returns
+#!  <C>ValuedMeshRelations( C, L )</C>. For split residues the fields <C>source</C> and <C>target</C> are the
 #!  indices of $\tau X$ and $X$. Each entry of <C>terms</C> is a pair
 #!  consisting of a coefficient and a path of one-based arrow indices
 #!  in traversal order in <C>AuslanderReitenQuiver</C>.
@@ -92,3 +98,29 @@ DeclareOperation( "AuslanderReitenTranslate", [ IsCapCategory, IsDenseList, IsCa
 #! @Arguments C, L
 #! @Returns a list of records
 DeclareOperation( "MeshRelations", [ IsCapCategory, IsDenseList ] );
+
+#! @Description
+#! Return the Gabriel species of the full subcategory on the ordered
+#! complete list <A>L</A> of nonzero indecomposables up to isomorphism.
+#! Vertex representatives, residue lifts and irreducible lifts live in
+#! <A>C</A>. The division algebras and actions use the same bases in the
+#! full subcategory, even when radical powers are unavailable in <A>C</A>.
+#! @Arguments C, L
+DeclareOperation( "AuslanderReitenSpecies", [ IsCapCategory, IsDenseList ] );
+
+DeclareOperation( "FP_LINEAR_AR_SPECIES", [ IsCapCategory, IsDenseList ] );
+DeclareOperation( "FP_LINEAR_VALUED_SEQUENCE", [ IsCapCategory, IsDenseList, IsPosInt ] );
+
+#! @Description
+#! Return one mesh per nonprojective vertex of <C>AuslanderReitenSpecies</C>.
+#! Each term is a scalar and two pairs [arrow index, basis index].
+#! In the summand through $Y$, choose a basis of $\mathrm{Irr}(Y,X)$
+#! over $D_Y$ by independent source orbits. This gives coordinates in
+#! $\mathrm{Irr}(\tau X,Y)\otimes_{D_Y}\mathrm{Irr}(Y,X)$.
+#! The field <C>terms</C> describes the quadratic class. The field
+#! <C>components</C> contains the actual pairs of morphisms in <A>C</A>
+#! whose composites sum to zero, retaining all higher radical terms.
+#! With one argument use <C>CertifiedAdditiveGenerators</C>.
+#! @Arguments C[, L]
+DeclareOperation( "ValuedMeshRelations", [ IsCapCategory, IsDenseList ] );
+DeclareOperation( "ValuedMeshRelations", [ IsCapCategory ] );
