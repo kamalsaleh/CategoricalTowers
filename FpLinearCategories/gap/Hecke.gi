@@ -13,7 +13,7 @@ InstallGlobalFunction( StopHeckeForFpLinearCategories, function()
 end );
 
 InstallGlobalFunction( StartHeckeForFpLinearCategories, function( executable )
-    local dir, proc, path, timeout, deadline, remaining, c, byte, ready;
+    local dir, proc, path, timeout, deadline, remaining, c, byte, ready, project, use_default;
     timeout := ValueOption( "HeckeStartupTimeout" );
     if timeout = fail then
         timeout := 60;
@@ -31,8 +31,16 @@ InstallGlobalFunction( StartHeckeForFpLinearCategories, function( executable )
         return fail;
     fi;
     dir := DirectoriesPackageLibrary( "FpLinearCategories", "Hecke" )[1];
+    use_default := ValueOption( "UseDefaultJuliaEnvironment" );
+    if use_default = true then
+        project := "--project=@v#.#";
+    elif use_default = false or use_default = fail then
+        project := Concatenation( "--project=", Filename( dir, "" ) );
+    else
+        Error( "UseDefaultJuliaEnvironment must be a boolean" );
+    fi;
     proc := ValueGlobal( "IO_Popen2" )( path, [ "--startup-file=no",
-        Concatenation( "--project=", Filename( dir, "" ) ), Filename( dir, "worker.jl" ) ] );
+        project, Filename( dir, "worker.jl" ) ] );
     if proc = fail then
         return fail;
     fi;

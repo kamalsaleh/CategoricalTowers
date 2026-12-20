@@ -2,5 +2,5 @@
 Hecke = "3e1990a7-5d81-5526-99ce-9ba3ff248f21"
 
 [compat]
-Hecke = "0.41.5"
+Hecke = "0.41.4"
 julia = "1.11"

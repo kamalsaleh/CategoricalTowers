@@ -1,6 +1,19 @@
 # Optional Hecke backend for rational endomorphism algebras
 
-Run the following once from the CategoricalTowers repository root.
+If Hecke 0.41.4 or later in the 0.41 series is already installed in
+Julia's version-specific default environment, you can use it directly.
+This selects `@v#.#` even if JULIA_PROJECT is set. The caller manages
+compatibility in this mode. Stop an existing worker before switching.
+
+```gap
+LoadPackage( "FunctorCategories" );;
+StartHeckeForFpLinearCategories( "julia" : UseDefaultJuliaEnvironment := true );
+```
+
+Otherwise, use the dedicated environment. Run the following once from
+the CategoricalTowers repository root. Julia resolves a local manifest
+for the installed Julia version. Keep it locally to reproduce a run.
+
 The project was tested with Julia 1.11.9 and Hecke 0.41.5 on Linux.
 Julia and GAP must use the same Julia depot. The GAP package IO supplies
 the pipes. The worker does not install dependencies or download code.
