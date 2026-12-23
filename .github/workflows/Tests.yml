@@ -47,7 +47,6 @@ jobs:
           git clone --depth 1 -vv https://github.com/homalg-project/homalg_project.git
           git clone --depth 1 -vv https://github.com/homalg-project/CAP_project.git
           git clone --depth 1 -vv https://github.com/homalg-project/QPA2.git
-          git clone --depth 1 -vv https://github.com/homalg-project/FinSetsForCAP.git
           git clone --depth 1 -vv https://github.com/homalg-project/ArangoDBInterface.git
           git clone --depth 1 -vv https://github.com/homalg-project/ParallelizedIterators.git
           git clone --depth 1 -vv https://github.com/homalg-project/alcove.git
@@ -71,7 +70,6 @@ jobs:
             homalg_project/ \
             CAP_project/ \
             QPA2/ \
-            FinSetsForCAP/ \
             ArangoDBInterface/ \
             ParallelizedIterators/ \
             alcove/ \

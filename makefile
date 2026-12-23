@@ -70,6 +70,11 @@ doc_ZariskiFrames:
 	$(MAKE) -C ZariskiFrames doc
 
 ################################
+PJ_PACKAGES := Algebroids CategoriesWithAmbientObjects CatReps ExteriorPowersCategories FiniteCocompletions FpCategories FpLinearCategories FunctorCategories GradedCategories InternalModules IntrinsicCategories IntrinsicGradedModules IntrinsicModules LazyCategories LocalesForCAP PresheafCategories QuotientCategories SliceCategories SubcategoriesForCAP ToolsForCategoricalTowers ZariskiFrames
+.PHONY: test-parallel test-failed
+test-parallel test-failed: doc
+	python3 $(firstword $(PJ_PACKAGES))/tst/parallel_tests.py $(PJ_PACKAGES) $(if $(filter test-failed,$@),--failed)
+
 test: doc test_Algebroids test_CategoriesWithAmbientObjects test_CatReps test_ExteriorPowersCategories test_FiniteCocompletions test_FpCategories test_FpLinearCategories test_FunctorCategories test_GradedCategories test_InternalModules test_IntrinsicCategories test_IntrinsicGradedModules test_IntrinsicModules test_LazyCategories test_LocalesForCAP test_PresheafCategories test_QuotientCategories test_SliceCategories test_SubcategoriesForCAP test_ToolsForCategoricalTowers test_ZariskiFrames
 
 test_Algebroids:
