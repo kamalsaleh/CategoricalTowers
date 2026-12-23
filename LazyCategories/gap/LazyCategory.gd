@@ -109,6 +109,8 @@ DeclareOperation( "\/",
 # =#
 
 #!
+#! With <C>optimize := 0</C>, the optional <C>operation_basis</C> list of names
+#! restricts forwarded operations. CAP can still derive other operations.
 DeclareOperation( "LazyCategory",
                   [ IsCapCategory ] );
 
@@ -122,9 +124,10 @@ DeclareOperation( "EmbeddingFunctorOfUnderlyingCategory",
 #
 ####################################
 
-#!
-DeclareOperation( "SetLabel",
-                [ IsCellInLazyCategory, IsString ] );
+# Use the attribute setter shared with QPA2 and AutoDoc in either load order.
+#! @Description
+#! A display label for a lazy cell. Use <C>SetLabel</C> to change it.
+DeclareAttribute( "Label", IsCellInLazyCategory );
 
 #!
 DeclareOperation( "GetLabel",

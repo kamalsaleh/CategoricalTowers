@@ -121,6 +121,7 @@ InstallMethod( SetLabel,
   function( c, str )
     
     c!.Label := str;
+    SetFilterObj( c, HasLabel );
     
 end );
 
@@ -132,6 +133,7 @@ InstallMethod( SetLabel,
   function( c, str )
     
     c!.Label := str;
+    SetFilterObj( c, HasLabel );
     
 end );
 
@@ -438,6 +440,7 @@ InstallMethod( LazyCategory,
         [ "optimize", 2 ],
         [ "show_evaluation", false ],
         [ "primitive_operations", false ],
+        [ "operation_basis", fail ],
         [ "cache", true ],
         [ "print", false ],
         [ "lazify_range_of_hom_structure", false ],
@@ -548,6 +551,15 @@ InstallMethod( LazyCategory,
         list_of_operations_to_install := ListInstalledOperationsOfCategory( C );
     fi;
     
+    # Limit forwarding before CategoryConstructor runs CAP derivations.
+    if CAP_NAMED_ARGUMENTS.operation_basis <> fail then
+        if CAP_NAMED_ARGUMENTS.optimize <> 0 then
+            Error( "operation_basis requires optimize := 0 to prevent optimized overrides" );
+        fi;
+        list_of_operations_to_install := Filtered( list_of_operations_to_install,
+            name -> name in CAP_NAMED_ARGUMENTS.operation_basis );
+    fi;
+
     list_of_operations_to_install := ShallowCopy( list_of_operations_to_install );
     
     skip := [ "IsWellDefinedForObjects",
